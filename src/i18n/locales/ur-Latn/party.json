@@ -68,11 +68,21 @@
   "detail": {
     "editA11y": "Party edit karein",
     "deleteA11y": "Party delete karein",
+    "actionsTitle": "Quick actions",
     "report": "Report",
     "setReminder": "Reminder Date set karein",
     "whatsapp": "WhatsApp Reminder",
     "sms": "SMS",
     "searchEntries": "Entries mein dhoondein (qism ya note)",
+    "sortA11y": "Entries sort karein",
+    "sort": {
+      "title": "Entries sort karein",
+      "subtitle": "Is party ke khate ki tarteeb chunein.",
+      "currentOrder": "Maujooda tarteeb",
+      "newest": "Naye pehle",
+      "oldest": "Purane pehle",
+      "optionsTitle": "Tarteeb chunein"
+    },
     "empty": "Koi entry nahi mili. Neeche se pehli entry add karein.",
     "gaveButton": "Aap ne diye Rs",
     "gotButton": "Aap ko mile Rs",

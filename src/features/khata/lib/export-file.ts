@@ -25,16 +25,14 @@ const UTI: Record<string, string> = {
 export type DeliverMode = "save" | "save-new" | "share"; // save-new = ignore the remembered folder and ask again
 export type DeliverResult = "saved" | "shared" | "cancelled";
 type Data = string | Uint8Array;
+type DataEncoding = "base64";
+type FileData = { name: string; mime: string } & (
+    | { data: Uint8Array; encoding?: never }
+    | { data: string; encoding?: DataEncoding }
+);
 
 const DIR_KEY = "khata-export-dir";
 const isCancel = (e: unknown) => /cancel/i.test(e instanceof Error ? e.message : String(e));
-
-function base64ToBytes(b64: string) {
-    const bin = atob(b64);
-    const out = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-    return out;
-}
 
 /* ------------------------------ SAVE ------------------------------ */
 /**
@@ -42,11 +40,12 @@ function base64ToBytes(b64: string) {
  * The folder is remembered, so later exports save with no picker (and no trip to the background).
  * If the remembered folder stops working (permission revoked, folder deleted), we ask again.
  */
-async function saveCopy(data: Data, name: string, mime: string, forcePick: boolean): Promise<DeliverResult> {
+async function saveCopy(data: Data, name: string, mime: string, forcePick: boolean, encoding?: DataEncoding): Promise<DeliverResult> {
     const savedUri = forcePick ? null : await AsyncStorage.getItem(DIR_KEY);
+    const writeOptions = encoding ? { encoding } : undefined;
     if (savedUri) {
         try {
-            new Directory(savedUri).createFile(name, mime).write(data);
+            new Directory(savedUri).createFile(name, mime).write(data, writeOptions);
             return "saved";
         } catch {
             await AsyncStorage.removeItem(DIR_KEY);
@@ -61,18 +60,18 @@ async function saveCopy(data: Data, name: string, mime: string, forcePick: boole
         if (isCancel(e)) return "cancelled";
         throw e;
     }
-    dir.createFile(name, mime).write(data);
+    dir.createFile(name, mime).write(data, writeOptions);
     await AsyncStorage.setItem(DIR_KEY, dir.uri);
     return "saved";
 }
 
 /* ------------------------------ SHARE ------------------------------ */
-async function shareCopy(data: Data, name: string, mime: string): Promise<DeliverResult> {
+async function shareCopy(data: Data, name: string, mime: string, encoding?: DataEncoding): Promise<DeliverResult> {
     // sharing needs a file on disk, under the real name
     const file = new File(Paths.cache, name);
     if (file.exists) file.delete();
     file.create();
-    file.write(data);
+    file.write(data, encoding ? { encoding } : undefined);
 
     if (!(await Sharing.isAvailableAsync())) throw new Error("Sharing is not available on this device");
     await suspendLockWhile(() => Sharing.shareAsync(file.uri, { mimeType: mime, UTI: UTI[mime], dialogTitle: name }));
@@ -81,10 +80,12 @@ async function shareCopy(data: Data, name: string, mime: string): Promise<Delive
 
 /* ------------------------------ PUBLIC ------------------------------ */
 export async function deliverFile(
-    { name, mime, data }: { name: string; mime: string; data: Data },
+    { name, mime, data, encoding }: FileData,
     mode: DeliverMode = "share",
 ): Promise<DeliverResult> {
-    return mode === "share" ? shareCopy(data, name, mime) : saveCopy(data, name, mime, mode === "save-new");
+    return mode === "share"
+        ? shareCopy(data, name, mime, encoding)
+        : saveCopy(data, name, mime, mode === "save-new", encoding);
 }
 
 export async function deliverPdf(html: string, name: string, mode: DeliverMode = "share") {
@@ -92,5 +93,5 @@ export async function deliverPdf(html: string, name: string, mode: DeliverMode =
     // A4 in points.
     const { base64 } = await Print.printToFileAsync({ html, width: 595, height: 842, base64: true });
     if (!base64) throw new Error("PDF generation returned no data");
-    return deliverFile({ name, mime: MIME.pdf, data: base64ToBytes(base64) }, mode);
+    return deliverFile({ name, mime: MIME.pdf, data: base64, encoding: "base64" }, mode);
 }

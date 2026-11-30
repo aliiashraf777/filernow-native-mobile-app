@@ -68,11 +68,21 @@
   "detail": {
     "editA11y": "Edit party",
     "deleteA11y": "Delete party",
+    "actionsTitle": "Quick actions",
     "report": "Report",
     "setReminder": "Set Reminder Date",
     "whatsapp": "WhatsApp Reminder",
     "sms": "SMS",
     "searchEntries": "Search entries (type or note)",
+    "sortA11y": "Sort entries",
+    "sort": {
+      "title": "Sort entries",
+      "subtitle": "Choose the order for this party's ledger.",
+      "currentOrder": "Current order",
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "optionsTitle": "Sort order"
+    },
     "empty": "No entries yet. Add the first one below.",
     "gaveButton": "You Gave Rs",
     "gotButton": "You Got Rs",

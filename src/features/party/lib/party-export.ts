@@ -1,10 +1,8 @@
 // nativeApp\src\features\party\lib\party-export.ts
 
-import { File, Paths } from "expo-file-system";
-import * as Print from "expo-print";
-import * as Sharing from "expo-sharing";
 import * as XLSX from "xlsx";
 
+import { deliverFile, deliverPdf, MIME } from "@/features/khata/lib/export-file";
 import { type LedgerRow, debtLabel, partyTypeLabel, pkr } from "@/features/khata/lib/debt";
 import type { IParty } from "@/features/khata/types/types";
 import i18n from "@/i18n";
@@ -112,42 +110,14 @@ tfoot td{background:#F3F4F6;font-weight:bold}
 </body></html>`;
 }
 
-/* ------------------------------ write + share ------------------------------ */
-async function openShare(uri: string, mimeType: string, UTI: string) {
-    if (!(await Sharing.isAvailableAsync())) throw new Error("Sharing is not available on this device");
-    await Sharing.shareAsync(uri, { mimeType, UTI, dialogTitle: x("shareTitle") });
+export async function exportCsv(input: ExportInput, name: string) {
+    await deliverFile({ name, mime: MIME.csv, data: csvText(input) });
 }
 
-async function writeAndShare(name: string, content: string | Uint8Array, mimeType: string, UTI: string) {
-    const file = new File(Paths.cache, name);
-    if (file.exists) file.delete();
-    file.create();
-    await file.write(content);
-    await openShare(file.uri, mimeType, UTI);
+export async function exportXlsx(input: ExportInput, name: string) {
+    await deliverFile({ name, mime: MIME.xlsx, data: xlsxBytes(input) });
 }
-
-export const exportCsv = (input: ExportInput, name: string) =>
-    writeAndShare(name, csvText(input), "text/csv", "public.comma-separated-values-text");
-
-export const exportXlsx = (input: ExportInput, name: string) =>
-    writeAndShare(
-        name,
-        xlsxBytes(input),
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "org.openxmlformats.spreadsheetml.sheet",
-    );
 
 export async function exportPdf(input: ExportInput, name: string) {
-    const { uri } = await Print.printToFileAsync({ html: pdfHtml(input) });
-    let shareUri = uri;
-    try {
-        // give the file a readable name; fall back to the generated one if copying fails
-        const named = new File(Paths.cache, name);
-        if (named.exists) named.delete();
-        new File(uri).copy(named);
-        shareUri = named.uri;
-    } catch {
-        shareUri = uri;
-    }
-    await openShare(shareUri, "application/pdf", "com.adobe.pdf");
+    await deliverPdf(pdfHtml(input), name);
 }

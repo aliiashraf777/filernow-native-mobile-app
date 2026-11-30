@@ -29,21 +29,21 @@ type Props = {
     onDelete?: (entry: IExpenseEntry) => void;
 };
 
-export function LedgerRowItem({ row: { entry, sign, balance }, onEdit, onDelete }: Props) {
+export function LedgerRowItem({ row: { entry, sign, balance }, onEdit, onDelete, isLast = false }: Props & { isLast?: boolean }) {
     const { t } = useTranslation("party", { keyPrefix: "ledger" });
     const amount = entry.amount.toLocaleString("en-PK");
     const chip =
         balance > 0 ? ["bg-danger-bg", "text-danger"] : balance < 0 ? ["bg-success-bg", "text-success"] : ["bg-page-bg", "text-text-secondary"];
 
     return (
-        <View className="flex-row border-b border-border-clr bg-white">
-            <View className="min-w-0 flex-1 px-3 py-2.5">
-                <Text className="font-jakarta text-[11px] text-text-secondary-muter">{entryDateTime(entry)}</Text>
-                <Text numberOfLines={1} className="font-jakarta-semibold text-sm text-text-dark">{debtLabel(entry.categoryId)}</Text>
+        <View className={cn("mx-4 flex-row overflow-hidden border-x border-b border-border-clr bg-white", isLast && "rounded-b-brand-16")}>
+            <View className="min-w-0 flex-1 px-2.5 py-2">
+                <Text className="font-jakarta text-[10px] text-text-secondary-muter">{entryDateTime(entry)}</Text>
+                <Text numberOfLines={1} className="font-jakarta-semibold text-[13px] text-text-dark">{debtLabel(entry.categoryId)}</Text>
                 {entry.description ? (
-                    <Text numberOfLines={1} className="font-jakarta text-xs text-text-secondary-muted">{entry.description}</Text>
+                    <Text numberOfLines={1} className="font-jakarta text-[11px] text-text-secondary-muted">{entry.description}</Text>
                 ) : null}
-                <View className="mt-1 flex-row items-center gap-3">
+                <View className="mt-0.5 flex-row items-center gap-2.5">
                     <View className={cn("rounded-brand-8 px-1.5 py-0.5", chip[0])}>
                         <Text className={cn("font-jakarta-medium text-[11px]", chip[1])}>{t("balance", { amount: pkr(Math.abs(balance)) })}</Text>
                     </View>

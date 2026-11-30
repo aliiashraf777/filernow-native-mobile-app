@@ -4,8 +4,9 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, FlatList, Pressable, Text, View } from "react-native";
+import { FlatList, Pressable, Text, View } from "react-native";
 
+import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { Input } from "@/components/ui/form";
 import { PlaceholderScreen } from "@/components/ui/placeholder-screen";
 import { DataModeBar } from "@/features/khata/components/data-mode-bar";
@@ -14,6 +15,7 @@ import { useKhataStore } from "@/features/khata/store/khata-store";
 import { DEBT_TYPE_META, type IExpenseEntry } from "@/features/khata/types/types";
 import { DebtEntrySheet } from "@/features/party/components/debt-entry-sheet";
 import { LedgerHeader, LedgerRowItem } from "@/features/party/components/ledger";
+import { PartyLedgerSortSheet, type PartyLedgerSortOrder } from "@/features/party/components/party-ledger-sort-sheet";
 import { PartyBalanceCard } from "@/features/party/components/party-balance-card";
 import { PartyFormSheet } from "@/features/party/components/party-form-sheet";
 import { ReminderDateSheet } from "@/features/party/components/reminder-date-sheet";
@@ -25,6 +27,7 @@ import { colors } from "@/theme/tokens";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
 
 type IconName = SymbolViewProps["name"];
+type DeleteTarget = { kind: "party" } | { kind: "entry"; entry: IExpenseEntry };
 
 function ActionButton({ icon, label, sub, disabled, onPress }: { icon: IconName; label: string; sub?: string; disabled?: boolean; onPress: () => void }) {
     return (
@@ -32,11 +35,11 @@ function ActionButton({ icon, label, sub, disabled, onPress }: { icon: IconName;
             accessibilityRole="button"
             accessibilityState={{ disabled: !!disabled }}
             onPress={onPress}
-            className="min-h-[64px] grow basis-[47%] items-center justify-center gap-1 rounded-brand-12 border border-border-clr bg-white py-2 active:opacity-80"
+            className="min-h-14 grow basis-[47%] flex-col items-center justify-center gap-1 rounded-brand-12 border border-border-clr bg-white px-2.5 py-2 active:opacity-80"
             style={{ opacity: disabled ? 0.45 : 1 }}>
             <SymbolView name={icon} size={18} tintColor={colors.warning} />
-            <Text className="font-jakarta-medium text-xs text-text-dark">{label}</Text>
-            {sub ? <Text className="font-jakarta-semibold text-[11px] text-primary">{sub}</Text> : null}
+            <Text numberOfLines={1} adjustsFontSizeToFit className="font-jakarta-medium text-xs text-text-dark">{label}</Text>
+            {sub ? <Text numberOfLines={1} className="font-jakarta-semibold text-[10px] text-primary">{sub}</Text> : null}
         </Pressable>
     );
 }
@@ -60,6 +63,9 @@ export default function PartyDetailScreen() {
     const [partyFormOpen, setPartyFormOpen] = useState(false);
     const [reminderOpen, setReminderOpen] = useState(false);
     const [q, setQ] = useState("");
+    const [sortOpen, setSortOpen] = useState(false);
+    const [sortOrder, setSortOrder] = useState<PartyLedgerSortOrder>("newest");
+    const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
 
     const rows = useMemo(() => buildLedger(entries, party?.id ?? ""), [entries, party?.id]);
     const balance = rows.length ? rows[rows.length - 1].balance : 0;
@@ -73,8 +79,10 @@ export default function PartyDetailScreen() {
     const shown = useMemo(() => {
         const k = q.trim().toLowerCase();
         const list = k ? rows.filter((r) => `${debtLabel(r.entry.categoryId)} ${r.entry.description ?? ""}`.toLowerCase().includes(k)) : rows;
-        return [...list].reverse(); // newest first
-    }, [rows, q]);
+        const sorted = [...list];
+        if (sortOrder === "newest") sorted.reverse();
+        return sorted;
+    }, [rows, q, sortOrder]);
 
     if (!party) return <PlaceholderScreen title={t("notFound")} headerTitle={t("title")} />;
 
@@ -90,27 +98,9 @@ export default function PartyDetailScreen() {
         }
     };
 
-    const confirmDeleteParty = () =>
-        Alert.alert(
-            t("list.deleteTitle"),
-            rows.length > 0 ? t("list.deleteWithEntries", { name: party.name, count: rows.length }) : party.name,
-            [
-                { text: t("common:actions.no"), style: "cancel" },
-                {
-                    text: t("list.yesDelete"),
-                    style: "destructive",
-                    onPress: () => {
-                        if (deleteParty(party.id, true)) router.replace(PARTY_BASE as never);
-                    },
-                },
-            ],
-        );
+    const confirmDeleteParty = () => setDeleteTarget({ kind: "party" });
 
-    const confirmDeleteEntry = (entry: IExpenseEntry) =>
-        Alert.alert(t("detail.deleteEntryTitle"), `${debtLabel(entry.categoryId)} · Rs ${entry.amount.toLocaleString("en-PK")}`, [
-            { text: t("common:actions.no"), style: "cancel" },
-            { text: t("list.yesDelete"), style: "destructive", onPress: () => deleteEntry(entry.id) },
-        ]);
+    const confirmDeleteEntry = (entry: IExpenseEntry) => setDeleteTarget({ kind: "entry", entry });
 
     const defaultCategoryId =
         txn === 1
@@ -150,12 +140,21 @@ export default function PartyDetailScreen() {
                 ListHeaderComponent={
                     <>
                         <DataModeBar />
-                        <View className="gap-3 p-4">
+                        <View className="gap-3 px-4 pt-4">
                             <Text className="font-jakarta text-xs text-text-secondary-muted">
                                 {partyTypeLabel(party.type)} · {party.phone ?? t("noNumber")}
                             </Text>
                             <PartyBalanceCard balance={balance} gave={gave} got={got} count={rows.length} />
+                        </View>
 
+                        {/* Quick Actions */}
+                        <View className="mx-4 mt-3 rounded-brand-16 border border-border-clr bg-white p-2.5">
+                            <View className="mb-2 flex-row items-center gap-2">
+                                <View className="h-7 w-7 items-center justify-center rounded-brand-8 bg-warning-bg">
+                                    <SymbolView name={{ ios: "square.grid.2x2.fill", android: "grid_view", web: "grid_view" }} size={14} tintColor={colors.warning} />
+                                </View>
+                                <Text className="font-jakarta-bold text-xs text-text-dark">{t("detail.actionsTitle")}</Text>
+                            </View>
                             <View className="flex-row flex-wrap gap-2">
                                 <ActionButton
                                     icon={{ ios: "doc.text", android: "description", web: "description" }}
@@ -181,24 +180,52 @@ export default function PartyDetailScreen() {
                                     onPress={() => contact("sms")}
                                 />
                             </View>
-
-                            <Input
-                                icon={{ ios: "magnifyingglass", android: "search", web: "search" }}
-                                placeholder={t("detail.searchEntries")}
-                                value={q}
-                                onChangeText={setQ}
-                                autoCorrect={false}
-                            />
                         </View>
-                        <LedgerHeader count={shown.length} />
+
+                        {/* Search & Entries list */}
+                        <View className="mx-4 mt-3 overflow-hidden rounded-t-brand-16 border-x border-t border-border-clr bg-white">
+                            <View className="p-2">
+                                <View className="flex-row items-center gap-2">
+                                    <View className="flex-1">
+                                        <Input
+                                            icon={{ ios: "magnifyingglass", android: "search", web: "search" }}
+                                            placeholder={t("detail.searchEntries")}
+                                            value={q}
+                                            onChangeText={setQ}
+                                            autoCorrect={false}
+                                        />
+                                    </View>
+                                    <Pressable
+                                        accessibilityRole="button"
+                                        accessibilityLabel={t("detail.sortA11y")}
+                                        onPress={() => setSortOpen(true)}
+                                        className="h-12 w-12 items-center justify-center rounded-brand-8 border border-border-clr bg-white active:bg-page-bg">
+                                        <SymbolView
+                                            name={{ ios: "arrow.up.arrow.down", android: "sort", web: "sort" }}
+                                            size={18}
+                                            tintColor={colors["text-secondary"]}
+                                        />
+                                        {sortOrder === "oldest" ? <View className="absolute right-2 top-2 h-2 w-2 rounded-full bg-primary" /> : null}
+                                    </Pressable>
+                                </View>
+                            </View>
+                            <LedgerHeader count={shown.length} />
+                        </View>
                     </>
                 }
                 ListEmptyComponent={
-                    <Text className="p-8 text-center font-jakarta text-sm text-text-secondary-muted">
-                        {t("detail.empty")}
-                    </Text>
+                    <View className="mx-4 rounded-b-brand-16 border-x border-b border-border-clr bg-white px-3 py-4">
+                        <Text className="text-center font-jakarta text-sm leading-5 text-text-secondary-muted">{t("detail.empty")}</Text>
+                    </View>
                 }
-                renderItem={({ item }) => <LedgerRowItem row={item} onEdit={setEditing} onDelete={confirmDeleteEntry} />}
+                renderItem={({ item, index }) => (
+                    <LedgerRowItem
+                        row={item}
+                        isLast={index === shown.length - 1}
+                        onEdit={setEditing}
+                        onDelete={confirmDeleteEntry}
+                    />
+                )}
             />
 
             <View className="absolute inset-x-0 bottom-0 flex-row gap-3 border-t border-border-clr bg-white p-3">
@@ -246,6 +273,31 @@ export default function PartyDetailScreen() {
                 onClear={() => {
                     updateParty(party.id, { reminderDate: undefined });
                     toast.success(t("detail.reminderCleared"));
+                }}
+            />
+            <PartyLedgerSortSheet
+                visible={sortOpen}
+                value={sortOrder}
+                onChange={setSortOrder}
+                onClose={() => setSortOpen(false)}
+            />
+            <ConfirmModal
+                visible={deleteTarget !== null}
+                title={deleteTarget?.kind === "entry" ? t("detail.deleteEntryTitle") : t("list.deleteTitle")}
+                message={
+                    deleteTarget?.kind === "entry"
+                        ? `${debtLabel(deleteTarget.entry.categoryId)} · Rs ${deleteTarget.entry.amount.toLocaleString("en-PK")}`
+                        : rows.length > 0
+                            ? t("list.deleteWithEntries", { name: party.name, count: rows.length })
+                            : t("list.deleteMessage", { name: party.name })
+                }
+                cancelLabel={t("common:actions.no")}
+                confirmLabel={t("list.yesDelete")}
+                destructive
+                onCancel={() => setDeleteTarget(null)}
+                onConfirm={() => {
+                    if (deleteTarget?.kind === "entry") deleteEntry(deleteTarget.entry.id);
+                    else if (deleteTarget?.kind === "party" && deleteParty(party.id, true)) router.replace(PARTY_BASE as never);
                 }}
             />
         </View>
