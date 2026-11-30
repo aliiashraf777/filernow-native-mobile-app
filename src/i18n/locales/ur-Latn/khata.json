@@ -61,7 +61,11 @@
     },
     "picker": {
       "title": "Party chunein",
-      "new": "+ Nayi party"
+      "subtitle": "Chunein ke yeh entry kis party ke liye hai.",
+      "search": "Naam ya phone se dhoondein",
+      "listTitle": "Aap ki parties",
+      "noResults": "Aap ki talash se koi party nahi mili.",
+      "new": "Nayi party add karein"
     },
     "export": {
       "title": "Udhaar export karein",

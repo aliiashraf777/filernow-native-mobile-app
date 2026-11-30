@@ -6,7 +6,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, FlatList, Pressable, Text, View } from "react-native";
 
-import { OptionSheet } from "@/components/ui/option-sheet";
 import { useActiveBusiness } from "@/features/business/store/business-store";
 import { DataModeBar } from "@/features/khata/components/data-mode-bar";
 import { ExportFlow } from "@/features/khata/components/export-flow";
@@ -27,6 +26,7 @@ import { useKhataStore } from "@/features/khata/store/khata-store";
 import type { IExpenseEntry, IParty, NewParty } from "@/features/khata/types/types";
 import { DebtEntrySheet } from "@/features/party/components/debt-entry-sheet";
 import { PartyFormSheet } from "@/features/party/components/party-form-sheet";
+import { UdhaarPartyPickerSheet } from "@/features/party/components/udhaar-party-picker-sheet";
 import { PARTY_BASE, partyHref } from "@/features/party/lib/party";
 import { localDate } from "@/lib/date-format";
 import { colors } from "@/theme/tokens";
@@ -298,12 +298,11 @@ export default function UdhaarKhataScreen() {
                 </Pressable>
             </View>
 
-            <OptionSheet<string>
+            <UdhaarPartyPickerSheet
                 visible={pickerOpen}
-                title={t("udhaar.picker.title")}
-                options={[...parties.map((p) => ({ value: p.id, label: p.name })), { value: NEW_PARTY, label: t("udhaar.picker.new") }]}
-                value=""
-                onChange={onPickParty}
+                parties={parties}
+                onSelectParty={onPickParty}
+                onAddParty={() => onPickParty(NEW_PARTY)}
                 onClose={() => setPickerOpen(false)}
             />
 

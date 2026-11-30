@@ -61,7 +61,11 @@
     },
     "picker": {
       "title": "Choose a party",
-      "new": "+ New party"
+      "subtitle": "Choose who this entry is for.",
+      "search": "Search by name or phone",
+      "listTitle": "Your parties",
+      "noResults": "No parties match your search.",
+      "new": "Add a new party"
     },
     "export": {
       "title": "Export udhaar",

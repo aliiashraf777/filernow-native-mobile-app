@@ -48,6 +48,7 @@
   },
   "list": {
     "bulkAddA11y": "Bulk add parties",
+    "sectionTitle": "Your parties",
     "search_one": "Search {{count}} party by name or number",
     "search_other": "Search {{count}} parties by name or number",
     "filtersA11y": "Filters",
@@ -56,8 +57,10 @@
     "noEntries": "No entries",
     "add": "Add Party",
     "optionsA11y": "Party options",
+    "manageSubtitle": "Choose an action for this party.",
     "updated": "Party updated",
     "deleteTitle": "Delete party?",
+    "deleteMessage": "Are you sure you want to delete {{name}}? This action cannot be undone.",
     "deleteWithEntries_one": "{{name}} and its {{count}} entry will be deleted.",
     "deleteWithEntries_other": "{{name}} and its {{count}} entries will be deleted.",
     "yesDelete": "Yes, delete"
@@ -108,6 +111,7 @@
   },
   "filter": {
     "title": "Filters",
+    "subtitle": "Choose a balance filter and how to sort your parties.",
     "byBalance": "By balance",
     "all": "All parties",
     "get": "You will get",

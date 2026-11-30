@@ -45,7 +45,7 @@ export function BalanceOverview({ get, give, getCount, giveCount, hidden, onTogg
     const mask = (n: number) => (hidden ? "Rs ••••" : pkr(n));
 
     return (
-        <View className="p-4">
+        <View className="mx-4 mt-3 rounded-brand-16 border border-border-clr bg-white p-3">
             <View className="mb-2 flex-row items-center justify-between">
                 <Text className="font-jakarta-bold text-sm text-text-dark">{t("overview")}</Text>
                 <Pressable accessibilityRole="button" onPress={onToggleHidden} hitSlop={8} className="flex-row items-center gap-1.5">

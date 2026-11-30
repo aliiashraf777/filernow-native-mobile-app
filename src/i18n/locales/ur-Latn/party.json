@@ -48,6 +48,7 @@
   },
   "list": {
     "bulkAddA11y": "Ek saath kai parties add karein",
+    "sectionTitle": "Aap ki parties",
     "search_one": "{{count}} party mein naam ya number se dhoondein",
     "search_other": "{{count}} parties mein naam ya number se dhoondein",
     "filtersA11y": "Filters",
@@ -56,8 +57,10 @@
     "noEntries": "Koi entry nahi",
     "add": "Party add karein",
     "optionsA11y": "Party ke options",
+    "manageSubtitle": "Is party ke liye ek action chunein.",
     "updated": "Party update ho gayi",
     "deleteTitle": "Party delete karein?",
+    "deleteMessage": "Kya aap waqai {{name}} ko delete karna chahte hain? Yeh amal wapas nahi ho sakega.",
     "deleteWithEntries_one": "{{name}} aur uski {{count}} entry delete ho jayegi.",
     "deleteWithEntries_other": "{{name}} aur uski {{count}} entries delete ho jayengi.",
     "yesDelete": "Haan, delete"
@@ -108,6 +111,7 @@
   },
   "filter": {
     "title": "Filters",
+    "subtitle": "Balance filter aur parties ki tarteeb chunein.",
     "byBalance": "Balance ke mutabiq",
     "all": "Sab parties",
     "get": "Aap ko milenge",

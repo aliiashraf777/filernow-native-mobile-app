@@ -58,7 +58,7 @@ export function LocalOnlyNote() {
 
     return (
         <>
-            <View className="mx-4 mt-4 rounded-brand-12 border border-warning/25 bg-warning-bg p-3">
+            <View className="mx-4 mt-3 rounded-brand-12 border border-warning/25 bg-warning-bg p-3">
                 <View className="flex-row items-center gap-2">
                     <View className="h-7 w-7 items-center justify-center rounded-brand-8 bg-white">
                         <ShieldCheck size={15} className="text-warning" strokeWidth={2} />
