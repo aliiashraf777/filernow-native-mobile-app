@@ -69,7 +69,8 @@
       "noEntries": "No entries to export"
     },
     "a11y": {
-      "export": "Export"
+      "export": "Export",
+      "sort": "Sort transactions"
     },
     "guide": {
       "open": "How does this work?",
@@ -135,13 +136,27 @@
       "expense": "Total expense",
       "debt": "Total udhaar"
     },
+    "cards": {
+      "swipeHint": "Swipe to switch cards"
+    },
     "sort": {
       "title": "Sort by",
+      "subtitle": "Choose how entries appear in your list.",
+      "currentOrder": "Current order",
+      "active": "Active",
+      "optionsTitle": "Sort options",
       "date_desc": "Newest first",
       "date_asc": "Oldest first",
       "amount_desc": "Amount: high to low",
       "amount_asc": "Amount: low to high",
-      "subject_asc": "Name (A-Z)"
+      "subject_asc": "Name (A-Z)",
+      "descriptions": {
+        "date_desc": "Put the most recent entries at the top.",
+        "date_asc": "Start with your earliest entries.",
+        "amount_desc": "Show the largest amounts first.",
+        "amount_asc": "Show the smallest amounts first.",
+        "subject_asc": "Sort entry names alphabetically."
+      }
     },
     "add": {
       "income": "Add Income",

@@ -1,8 +1,9 @@
 // nativeApp\src\features\khata\components\cards-manager.tsx
 
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
-import { useState } from "react";
-import { Alert, Pressable, Text, View } from "react-native";
+import { useRef, useState } from "react";
+import { Alert, Pressable, ScrollView, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { useTranslation } from "react-i18next";
 
 import { AtmCard } from "@/features/khata/components/atm-card";
 import { CardFormSheet } from "@/features/khata/components/card-form-sheet";
@@ -29,6 +30,8 @@ function ActionButton({ icon, label, disabled, onPress }: { icon: SymbolViewProp
 }
 
 export function CardsManager() {
+    const { t } = useTranslation("khata");
+    const { width: windowWidth } = useWindowDimensions();
     const { cards, dataMode } = useBusinessData();
     const addCard = useKhataStore((s) => s.addCard);
     const updateCard = useKhataStore((s) => s.updateCard);
@@ -38,9 +41,30 @@ export function CardsManager() {
     const [formOpen, setFormOpen] = useState(false);
     const [editing, setEditing] = useState<ICard | null>(null);
     const [transferOpen, setTransferOpen] = useState(false);
+    const carouselRef = useRef<ScrollView>(null);
 
     const active = cards.find((c) => c.id === selectedId) ?? cards[cards.length - 1];
+    const activeIndex = active ? cards.findIndex((card) => card.id === active.id) : -1;
+    const cardWidth = Math.min(Math.max(windowWidth - 56, 0), 355);
     const atMax = cards.length >= MAX_CARDS;
+
+    const syncCarouselPosition = () => {
+        if (activeIndex >= 0 && cardWidth > 0) {
+            carouselRef.current?.scrollTo({ x: activeIndex * cardWidth, animated: false });
+        }
+    };
+
+    const onCarouselMomentumEnd = ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
+        if (!cardWidth) return;
+        const index = Math.round(nativeEvent.contentOffset.x / cardWidth);
+        const card = cards[index];
+        if (card && card.id !== selectedId) setSelectedId(card.id);
+    };
+
+    const selectCard = (card: ICard, index: number) => {
+        setSelectedId(card.id);
+        carouselRef.current?.scrollTo({ x: index * cardWidth, animated: true });
+    };
 
     const openForm = (card: ICard | null) => {
         setEditing(card);
@@ -86,19 +110,45 @@ export function CardsManager() {
 
             {active ? (
                 <>
-                    <AtmCard card={active} />
+                    <ScrollView
+                        ref={carouselRef}
+                        horizontal
+                        pagingEnabled
+                        bounces={false}
+                        showsHorizontalScrollIndicator={false}
+                        scrollEventThrottle={16}
+                        onMomentumScrollEnd={onCarouselMomentumEnd}
+                        onContentSizeChange={syncCarouselPosition}
+                        style={{ width: cardWidth, height: cardWidth * 0.55, alignSelf: "center" }}>
+                        {cards.map((card) => (
+                            <View key={card.id} style={{ width: cardWidth, height: cardWidth * 0.55 }}>
+                                <AtmCard card={card} />
+                            </View>
+                        ))}
+                    </ScrollView>
                     {cards.length > 1 ? (
-                        <View className="mt-3 flex-row items-center justify-center gap-2">
-                            {cards.map((c) => (
-                                <Pressable
-                                    key={c.id}
-                                    accessibilityRole="button"
-                                    accessibilityLabel={`${c.label} dikhayein`}
-                                    onPress={() => setSelectedId(c.id)}
-                                    hitSlop={10}
-                                    className={cn("h-2 rounded-full", c.id === active.id ? "w-5 bg-primary" : "w-2 bg-border-clr")}
+                        <View className="mt-2">
+                            <View className="mb-1 flex-row items-center justify-center gap-1">
+                                <SymbolView
+                                    name={{ ios: "arrow.left.arrow.right", android: "swap_horiz", web: "swap_horiz" }}
+                                    size={13}
+                                    tintColor={colors["text-secondary-muted"]}
                                 />
-                            ))}
+                                <Text className="font-jakarta text-[10px] text-text-secondary-muted">{t("daily.cards.swipeHint")}</Text>
+                            </View>
+                            <View className="flex-row items-center justify-center">
+                                {cards.map((c, index) => (
+                                    <Pressable
+                                        key={c.id}
+                                        accessibilityRole="button"
+                                        accessibilityLabel={`${c.label} dikhayein`}
+                                        accessibilityState={{ selected: c.id === active.id }}
+                                        onPress={() => selectCard(c, index)}
+                                        className="h-9 min-w-9 items-center justify-center">
+                                        <View className={cn("h-2 rounded-full", c.id === active.id ? "w-5 bg-primary" : "w-2 bg-border-clr")} />
+                                    </Pressable>
+                                ))}
+                            </View>
                         </View>
                     ) : null}
                     <View className="mt-3 flex-row gap-2">

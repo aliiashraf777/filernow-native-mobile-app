@@ -15,9 +15,11 @@ import { StatCard } from "@/features/khata/components/stat-card";
 import { StatsToggleBar } from "@/features/khata/components/stats-toggle-bar";
 import { TransactionListHeader } from "@/features/khata/components/transaction-list-header";
 import { TransactionRow } from "@/features/khata/components/transaction-row";
+import { TransactionSortSheet } from "@/features/khata/components/transaction-sort-sheet";
 import { UdhaarActivityChart } from "@/features/khata/components/udhaar-activity-chart";
 import { UdhaarBalanceRow } from "@/features/khata/components/udhaar-balance-row";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
+import { TRANSACTION_COMPARATORS, type TransactionSortKey } from "@/features/khata/lib/transaction-sort";
 import { useUdhaarStats } from "@/features/khata/hooks/use-udhaar-stats";
 import { debtBalances, debtKey, debtLabel, debtSign, pkr } from "@/features/khata/lib/debt";
 import type { TransactionsExport } from "@/features/khata/lib/export-transactions-data";
@@ -26,7 +28,7 @@ import type { IExpenseEntry, IParty, NewParty } from "@/features/khata/types/typ
 import { DebtEntrySheet } from "@/features/party/components/debt-entry-sheet";
 import { PartyFormSheet } from "@/features/party/components/party-form-sheet";
 import { PARTY_BASE, partyHref } from "@/features/party/lib/party";
-import { entrySortKey, localDate } from "@/lib/date-format";
+import { localDate } from "@/lib/date-format";
 import { colors } from "@/theme/tokens";
 
 import { UdhaarGuideSheet } from "@/features/khata/components/udhaar-guide-sheet";
@@ -58,6 +60,8 @@ export default function UdhaarKhataScreen() {
 
     const [filter, setFilter] = useState<Filter>("all");
     const [q, setQ] = useState("");
+    const [sortKey, setSortKey] = useState<TransactionSortKey>("date_desc");
+    const [sortOpen, setSortOpen] = useState(false);
     const [page, setPage] = useState(1);
     const [exportOpen, setExportOpen] = useState(false);
     const [showStats, setShowStats] = useState(false); // chart is hidden until the user asks
@@ -104,12 +108,12 @@ export default function UdhaarKhataScreen() {
                     (!k || `${e.subject} ${debtLabel(e.categoryId)} ${e.description ?? ""}`.toLowerCase().includes(k))
                 );
             })
-            .sort((a, b) => entrySortKey(b).localeCompare(entrySortKey(a)));
+            .sort(TRANSACTION_COMPARATORS[sortKey]);
         // `t` changes with the language, so translated debt labels re-evaluate for search
-    }, [debtEntries, filter, q, t]);
+    }, [debtEntries, filter, q, sortKey, t]);
 
     // back to page 1 whenever the list itself changes shape
-    useEffect(() => setPage(1), [filter, q]);
+    useEffect(() => setPage(1), [filter, q, sortKey]);
 
     // deleting the last row of the last page must not leave us on an empty page
     const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
@@ -233,6 +237,20 @@ export default function UdhaarKhataScreen() {
                             query={q}
                             onQueryChange={setQ}
                             searchPlaceholder={t("udhaar.list.search")}
+                            action={
+                                <Pressable
+                                    accessibilityRole="button"
+                                    accessibilityLabel={t("udhaar.a11y.sort")}
+                                    onPress={() => setSortOpen(true)}
+                                    className="h-9 w-9 items-center justify-center rounded-brand-8 border border-border-clr bg-white active:bg-page-bg">
+                                    <SymbolView
+                                        name={{ ios: "arrow.up.arrow.down", android: "swap_vert", web: "swap_vert" }}
+                                        size={17}
+                                        tintColor={colors["text-secondary"]}
+                                    />
+                                    {sortKey !== "date_desc" ? <View className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-primary" /> : null}
+                                </Pressable>
+                            }
                         />
                     </View>
                 }
@@ -288,7 +306,11 @@ export default function UdhaarKhataScreen() {
                 onChange={onPickParty}
                 onClose={() => setPickerOpen(false)}
             />
+
+            <TransactionSortSheet visible={sortOpen} value={sortKey} onChange={setSortKey} onClose={() => setSortOpen(false)} />
+
             <UdhaarGuideSheet visible={guideOpen} onClose={() => setGuideOpen(false)} />
+
             <ExportFlow
                 visible={exportOpen}
                 onClose={() => setExportOpen(false)}

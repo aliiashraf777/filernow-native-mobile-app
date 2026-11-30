@@ -69,7 +69,8 @@
       "noEntries": "Export ke liye koi entry nahi hai"
     },
     "a11y": {
-      "export": "Export"
+      "export": "Export",
+      "sort": "Transactions ko tarteeb dein"
     },
     "guide": {
       "open": "Ye kaise kaam karta hai?",
@@ -135,13 +136,27 @@
       "expense": "Kul kharcha",
       "debt": "Kul udhaar"
     },
+    "cards": {
+      "swipeHint": "Card badalne ke liye daayein ya baayein swipe karein"
+    },
     "sort": {
       "title": "Tarteeb",
+      "subtitle": "Chunein ke entries list mein kis tarah dikhai dein.",
+      "currentOrder": "Maujooda tarteeb",
+      "active": "Chuna hua",
+      "optionsTitle": "Tarteeb ke tareeqe",
       "date_desc": "Sab se nayi pehle",
       "date_asc": "Sab se purani pehle",
       "amount_desc": "Raqam: zyada se kam",
       "amount_asc": "Raqam: kam se zyada",
-      "subject_asc": "Naam (A-Z)"
+      "subject_asc": "Naam (A-Z)",
+      "descriptions": {
+        "date_desc": "Sab se nayi entries ko sab se upar rakhein.",
+        "date_asc": "Sab se purani entries se shuru karein.",
+        "amount_desc": "Sab se bari raqam wali entries pehle dikhayein.",
+        "amount_asc": "Sab se chhoti raqam wali entries pehle dikhayein.",
+        "subject_asc": "Entry ke naam ko alphabetically tarteeb dein."
+      }
     },
     "add": {
       "income": "Aamdani add karein",

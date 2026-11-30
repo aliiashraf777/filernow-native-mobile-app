@@ -41,19 +41,19 @@ import { toast } from "@/lib/toast";
  * Where Khata data lives:
  * - income/expense entries, cards, income/expense categories → the server (per business),
  *   cached here so the screens work offline and open instantly;
- * - Udhaar entries and party records → this phone only; income/expense rows may sync an opaque party ID;
+ * - Udhaar entries, party records and income/expense-to-party links → this phone only;
  * - demo data → memory only, per business. It is never saved and never sent to the API. (DEPRECATED)
  * - demo data → a practice copy per business, saved on this phone but never sent to the API. (CURRENT-UPDATED)
  */
 
 /** Phone-only data of ONE business: the "phone notebook". */
-export type LocalData = { entries: IExpenseEntry[]; parties: IParty[] };
+export type LocalData = { entries: IExpenseEntry[]; parties: IParty[]; entryPartyLinks?: Record<string, string> };
 /** Server data of ONE business (last successful sync). */
 export type RemoteData = { entries: IExpenseEntry[]; cards: ICard[]; categories: ICategory[]; syncedAt: string | null };
 export type DataMode = "demo" | "blank";
 export type DemoBusinessData = { entries: IExpenseEntry[]; parties: IParty[]; cards: ICard[]; categories: ICategory[] };
 
-export const EMPTY_LOCAL: LocalData = { entries: [], parties: [] };
+export const EMPTY_LOCAL: LocalData = { entries: [], parties: [], entryPartyLinks: {} };
 export const EMPTY_REMOTE: RemoteData = { entries: [], cards: [], categories: [], syncedAt: null };
 export const EMPTY_DEMO_DATA: DemoBusinessData = { entries: [], parties: [], cards: [], categories: [] };
 
@@ -342,11 +342,16 @@ export const useKhataStore = create<KhataState>()(
                             expensesApi.cards(),
                             expensesApi.transactions(),
                         ]);
+                        const entryPartyLinks = get().data[businessId]?.entryPartyLinks ?? {};
                         const cats = apiCategories.map(toCategory).filter((c): c is ICategory => c !== null);
                         const linked = linkCategories(cats, apiEntries);
                         const entries = apiEntries
                             .map((e) => toEntry(e, linked.idFor(e.expense_type === "Expense" ? "expense" : "income", e.category) ?? ""))
-                            .filter((e): e is IExpenseEntry => e !== null);
+                            .filter((e): e is IExpenseEntry => e !== null)
+                            .map((entry) => ({
+                                ...entry,
+                                partyId: entryPartyLinks[entry.id],
+                            }));
                         const { cardMeta } = get();
                         const cards = apiCards.map((c, i) => toCard(c, i, entries, cardMeta[String(c.id)]));
                         const next: RemoteData = { entries, cards, categories: linked.all, syncedAt: new Date().toISOString() };
@@ -428,13 +433,32 @@ export const useKhataStore = create<KhataState>()(
                         amount: entry.amount,
                         entry_date: entry.date.slice(0, 10),
                         description: entry.description ?? null,
-                        ...(entry.partyId ? { party_id: entry.partyId } : {}),
                     };
+                    const partyId = entry.partyId;
+                    const businessId = activeId();
                     return write(
-                        () =>
-                            entry.kind === "expense"
-                                ? expensesApi.createExpense({ ...form, account_id: Number(entry.cardId) })
-                                : expensesApi.createIncome({ ...form, account_id: entry.cardId ? Number(entry.cardId) : null }),
+                        async () => {
+                            const created = entry.kind === "expense"
+                                ? await expensesApi.createExpense({ ...form, account_id: Number(entry.cardId) })
+                                : await expensesApi.createIncome({ ...form, account_id: entry.cardId ? Number(entry.cardId) : null });
+                            if (partyId) {
+                                set((s) => {
+                                    const current = s.data[businessId] ?? EMPTY_LOCAL;
+                                    return {
+                                        data: {
+                                            ...s.data,
+                                            [businessId]: {
+                                                ...current,
+                                                entryPartyLinks: {
+                                                    ...current.entryPartyLinks,
+                                                    [`${SERVER_ENTRY_PREFIX}${created.id}`]: partyId,
+                                                },
+                                            },
+                                        },
+                                    };
+                                });
+                            }
+                        },
                         t("saved", { name: entry.subject }),
                     );
                 },
@@ -489,7 +513,12 @@ export const useKhataStore = create<KhataState>()(
 
                 deleteParty: (id, withEntries = false) => {
                     const linked = book().entries.filter((e) => e.partyId === id);
-                    if (linked.length && !withEntries) {
+                    const remoteEntryIds = new Set(remote().entries.map((entry) => entry.id));
+                    const linkedServerEntryIds = isDemoMode() ? [] : Object.entries(local().entryPartyLinks ?? {})
+                        .filter(([entryId, partyId]) => remoteEntryIds.has(entryId) && partyId === id)
+                        .map(([entryId]) => entryId);
+                    const linkedCount = linked.length + linkedServerEntryIds.length;
+                    if (linkedCount && !withEntries) {
                         toast.error(t("partyHasEntries"));
                         return false;
                     }
@@ -497,7 +526,15 @@ export const useKhataStore = create<KhataState>()(
                         entries: b.entries.filter((e) => e.partyId !== id),
                         parties: b.parties.filter((p) => p.id !== id),
                     }));
-                    toast.success(linked.length ? t("partyDeletedWithEntries", { count: linked.length }) : t("partyDeleted"));
+                    if (!isDemoMode() && linkedServerEntryIds.length) {
+                        const linkedServerEntryIdSet = new Set(linkedServerEntryIds);
+                        updateLocal((d) => ({
+                            entryPartyLinks: Object.fromEntries(
+                                Object.entries(d.entryPartyLinks ?? {}).filter(([entryId]) => !linkedServerEntryIdSet.has(entryId)),
+                            ),
+                        }));
+                    }
+                    toast.success(linkedCount ? t("partyDeletedWithEntries", { count: linkedCount }) : t("partyDeleted"));
                     return true;
                 },
 

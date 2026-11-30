@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useState } from "react";
 import { Alert, FlatList, Pressable, Text, View } from "react-native";
 
-import { OptionSheet } from "@/components/ui/option-sheet";
 import { useActiveBusiness } from "@/features/business/store/business-store";
 import { AddEntrySheet } from "@/features/khata/components/add-entry-sheet";
 import { CardsManager } from "@/features/khata/components/cards-manager";
@@ -20,17 +19,17 @@ import { StatCard, type StatCtaVariant } from "@/features/khata/components/stat-
 import { StatsToggleBar } from "@/features/khata/components/stats-toggle-bar";
 import { TransactionListHeader } from "@/features/khata/components/transaction-list-header";
 import { TransactionRow } from "@/features/khata/components/transaction-row";
+import { TransactionSortSheet } from "@/features/khata/components/transaction-sort-sheet";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
+import { TRANSACTION_COMPARATORS, type TransactionSortKey } from "@/features/khata/lib/transaction-sort";
 import { useDailyStats } from "@/features/khata/hooks/use-daily-stats";
 import { pkr } from "@/features/khata/lib/debt";
 import type { TransactionsExport } from "@/features/khata/lib/export-transactions-data";
 import { useKhataStore } from "@/features/khata/store/khata-store";
 import type { FilterTab, IExpenseEntry } from "@/features/khata/types/types";
-import { entrySortKey, localDate } from "@/lib/date-format";
+import { localDate } from "@/lib/date-format";
 import { toast } from "@/lib/toast";
 import { colors } from "@/theme/tokens";
-
-type SortKey = "date_desc" | "date_asc" | "amount_desc" | "amount_asc" | "subject_asc";
 
 const PAGE_SIZE = 10;
 /** Add button on the stat cards: "pencil" | "button" | "none". The sticky "+ Add Entry" works either way. */
@@ -39,16 +38,7 @@ const STAT_CTA: StatCtaVariant = "pencil";
 // Two native modals can't swap in the same frame on iOS: let the first one finish closing.
 const afterClose = (fn: () => void) => setTimeout(fn, 350);
 
-const SORT_KEYS: SortKey[] = ["date_desc", "date_asc", "amount_desc", "amount_asc", "subject_asc"];
 const TABS: FilterTab[] = ["all", "income", "expense", "debt"];
-
-const COMPARE: Record<SortKey, (a: IExpenseEntry, b: IExpenseEntry) => number> = {
-    date_desc: (a, b) => entrySortKey(b).localeCompare(entrySortKey(a)),
-    date_asc: (a, b) => entrySortKey(a).localeCompare(entrySortKey(b)),
-    amount_desc: (a, b) => b.amount - a.amount,
-    amount_asc: (a, b) => a.amount - b.amount,
-    subject_asc: (a, b) => a.subject.localeCompare(b.subject),
-};
 
 export default function DailyKhataScreen() {
     const { t } = useTranslation(["khata", "common"]);
@@ -61,7 +51,7 @@ export default function DailyKhataScreen() {
 
     const [filter, setFilter] = useState<FilterTab>("all");
     const [q, setQ] = useState("");
-    const [sortKey, setSortKey] = useState<SortKey>("date_desc");
+    const [sortKey, setSortKey] = useState<TransactionSortKey>("date_desc");
     const [sortOpen, setSortOpen] = useState(false);
     const [exportOpen, setExportOpen] = useState(false);
     const [addOpen, setAddOpen] = useState(false);
@@ -71,7 +61,6 @@ export default function DailyKhataScreen() {
     const [showStats, setShowStats] = useState(false); // charts are hidden until the user asks
     const [page, setPage] = useState(1);
 
-    const sorts = useMemo(() => SORT_KEYS.map((k) => ({ value: k, label: t(`daily.sort.${k}`) })), [t]);
     const categoryLabel = useMemo(() => new Map(categories.map((c) => [c.id, c.label])), [categories]);
     const labelOf = (id: string) => categoryLabel.get(id) ?? t("daily.list.uncategorized");
 
@@ -93,7 +82,7 @@ export default function DailyKhataScreen() {
                     (filter === "all" || e.kind === filter) &&
                     (!k || `${e.subject} ${categoryLabel.get(e.categoryId) ?? ""} ${e.description ?? ""}`.toLowerCase().includes(k)),
             )
-            .sort(COMPARE[sortKey]);
+            .sort(TRANSACTION_COMPARATORS[sortKey]);
     }, [entries, filter, q, sortKey, categoryLabel]);
 
     // back to page 1 whenever the list itself changes shape
@@ -245,7 +234,7 @@ export default function DailyKhataScreen() {
                 }
             />
 
-            <OptionSheet visible={sortOpen} title={t("daily.sort.title")} options={sorts} value={sortKey} onChange={setSortKey} onClose={() => setSortOpen(false)} />
+            <TransactionSortSheet visible={sortOpen} value={sortKey} onChange={setSortKey} onClose={() => setSortOpen(false)} />
 
             <ExportFlow
                 visible={exportOpen}
