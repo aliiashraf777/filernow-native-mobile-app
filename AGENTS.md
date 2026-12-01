@@ -54,3 +54,12 @@ Docs: https://docs.expo.dev/eas/index.md
 - Deletes: prefer `ConfirmModal` over `Alert.alert` in new code.
 - Backend is a separate repo: don't change endpoint shapes without agreement.
 - Known debt: see `docs/TECH-DEBT.md`.
+
+## React rules (enforced by lint; `npm run check` must exit 0)
+- Never call setState in useEffect to reset or derive state. Derive during render, key the component, or use the previous-key pattern. Effects are for external systems only.
+- Never read or write `ref.current` in render. Lazy-init with `const [x] = useState(() => new X())`.
+- Never define components inside components.
+- No impure calls in render (Date.now, Math.random).
+- Don't add useMemo/useCallback by habit (React Compiler is on).
+- Never copy a snippet between files: re-derive variable names from the target file.
+- Done = `npm run check` exits 0. Paste its last lines. Per-file lint or partial checks do not count as done.

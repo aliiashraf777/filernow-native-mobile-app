@@ -38,9 +38,8 @@ export function BulkPartySheet({ visible, existing, defaultType = "customer", on
     if (visible !== wasVisible) {
         setWasVisible(visible);
         if (visible) {
-            setFromId("");
-            setToId("");
-            setAmount("");
+            setText("");
+            setType(defaultType);
         }
     }
 

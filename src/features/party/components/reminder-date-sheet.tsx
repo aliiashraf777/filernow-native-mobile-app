@@ -32,11 +32,7 @@ export function ReminderDateSheet({ visible, name, current, onSave, onClear, onC
     const [wasVisible, setWasVisible] = useState(visible);
     if (visible !== wasVisible) {
         setWasVisible(visible);
-        if (visible) {
-            setFromId("");
-            setToId("");
-            setAmount("");
-        }
+        if (visible) setSel(current ?? "");
     }
 
     const options = [
