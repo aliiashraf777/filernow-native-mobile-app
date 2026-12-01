@@ -1,6 +1,6 @@
 // nativeApp\src\features\khata\components\transfer-sheet.tsx
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { ChipGroup } from "@/components/ui/chip-group";
@@ -19,13 +19,15 @@ export function TransferSheet({ visible, onClose }: Props) {
     const [amount, setAmount] = useState("");
     const [saving, setSaving] = useState(false);
 
-    useEffect(() => {
+    const [wasVisible, setWasVisible] = useState(visible);
+    if (visible !== wasVisible) {
+        setWasVisible(visible);
         if (visible) {
             setFromId("");
             setToId("");
             setAmount("");
         }
-    }, [visible]);
+    }
 
     const from = cards.find((c) => c.id === fromId) ?? cards[0];
     const destinations = cards.filter((c) => c.id !== from?.id);

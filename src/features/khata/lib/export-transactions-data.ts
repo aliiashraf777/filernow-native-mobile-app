@@ -2,13 +2,9 @@
 
 import * as XLSX from "xlsx";
 
-// import { pkr } from "@/features/khata/lib/debt";
-// import { debtBalances, debtSign, debtTotals, pkr } from "@/features/khata/lib/debt";
 import { cashFlow, debtBalances, debtTotals, pkr } from "@/features/khata/lib/debt";
 import type { IExpenseEntry } from "@/features/khata/types/types";
 import { entryTime } from "@/lib/date-format";
-// import { MIME, shareBytes, sharePdf } from "@/lib/share-file";
-// import { MIME, shareBytes, sharePdf } from "./share-file";
 import { type DeliverMode, MIME, deliverFile, deliverPdf } from "./export-file";
 import { colors } from "@/theme/tokens";
 
@@ -118,10 +114,6 @@ function pdfHtml(i: TransactionsExport) {
 
     const body = rowsOf(i)
         .map((r) => {
-            // const sign = r.type === "income" ? "+" : "-";
-            // const cls = r.type === "income" ? "inc" : r.type === "expense" ? "exp" : "";
-            // const sign = r.credit ? "+" : "-";
-            // const cls = r.credit ? "inc" : r.type === "expense" ? "exp" : "";
             const sign = r.flow > 0 ? "+" : r.flow < 0 ? "-" : "";
             const cls = r.flow > 0 ? "inc" : r.flow < 0 ? "exp" : "";
             return (

@@ -1,3 +1,5 @@
+<!-- nativeApp\AGENTS.md -->
+
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
 ## Expo has changed — do not trust your training data
@@ -39,3 +41,16 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Project conventions (apply to every contributor and every AI tool)
+
+- `src/app/` = thin routes: `export { default } from "@/features/<f>/screens/<x>-screen"`. No logic.
+- `src/features/<f>/{screens,components,hooks,lib,api,store,data,types}`; shared code in `src/components/ui`, `src/lib`, `src/stores`.
+- Alias `@/*` → `src/*`. Kebab-case files; first line is a path comment (`// nativeApp\src\...`).
+- Styles: tokens from `src/theme/tokens.js` only (no raw hex/radii in new code). RTL: logical classes (ms-/me-/ps-/pe-), `flipInRTL` for directional icons.
+- Text: no hardcoded user-facing strings. Add the key to `en` first, then `ur` and `ur-Latn` with identical key order. Run `npm run check:i18n`.
+- Khata data: read only via `useBusinessData()`. Domain types only in `features/khata/types/types.ts`. HTTP only via `apiRequest`; server→app mapping in `khata/lib/server-mapping.ts`. Udhaar sign/cash rules only in `khata/lib/debt.ts`. If a persisted store shape changes, bump `version` + `migrate`.
+- Lists paginate (10/page, `PaginationBar`). Sheets use `BottomSheet`; chained modals use the existing `afterClose` / 350ms pattern.
+- Deletes: prefer `ConfirmModal` over `Alert.alert` in new code.
+- Backend is a separate repo: don't change endpoint shapes without agreement.
+- Known debt: see `docs/TECH-DEBT.md`.

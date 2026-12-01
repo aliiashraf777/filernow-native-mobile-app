@@ -1,6 +1,6 @@
 // nativeApp\src\features\party\components\reminder-date-sheet.tsx
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
@@ -29,9 +29,15 @@ export function ReminderDateSheet({ visible, name, current, onSave, onClear, onC
     const { t } = useTranslation("party", { keyPrefix: "reminder" });
     const [sel, setSel] = useState("");
 
-    useEffect(() => {
-        if (visible) setSel(current ?? "");
-    }, [visible, current]);
+    const [wasVisible, setWasVisible] = useState(visible);
+    if (visible !== wasVisible) {
+        setWasVisible(visible);
+        if (visible) {
+            setFromId("");
+            setToId("");
+            setAmount("");
+        }
+    }
 
     const options = [
         { label: t("nextWeek"), date: addDays(7) },

@@ -1,6 +1,6 @@
 // nativeApp\src\features\khata\components\card-form-sheet.tsx
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
@@ -35,15 +35,19 @@ export function CardFormSheet({ visible, card, onClose, onSubmit }: Props) {
     // the server can't rename a card or change its number; balance/expiry/colour can change
     const locked = !!card;
 
-    useEffect(() => {
-        if (!visible) return;
-        setLabel(card?.label ?? "");
-        setBalance(card ? String(card.balance) : "");
-        setLast4(card?.last4 ?? "");
-        setMonth(card?.expiryMonth != null ? String(card.expiryMonth) : "");
-        setYear(card?.expiryYear != null ? String(card.expiryYear) : "");
-        setGradient(card?.gradient ?? "primary");
-    }, [visible, card]);
+    const openKey = visible ? (card?.id ?? "new") : null;
+    const [prevOpenKey, setPrevOpenKey] = useState(openKey);
+    if (openKey !== prevOpenKey) {
+        setPrevOpenKey(openKey);
+        if (openKey !== null) {
+            setLabel(card?.label ?? "");
+            setBalance(card ? String(card.balance) : "");
+            setLast4(card?.last4 ?? "");
+            setMonth(card?.expiryMonth != null ? String(card.expiryMonth) : "");
+            setYear(card?.expiryYear != null ? String(card.expiryYear) : "");
+            setGradient(card?.gradient ?? "primary");
+        }
+    }
 
     const balanceNum = balance === "" ? 0 : Number(balance);
     const m = Number(month);

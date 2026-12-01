@@ -1,5 +1,5 @@
 import { ArrowDownLeft, ArrowUpRight, ChevronDown, UserRound, UserRoundPlus } from "lucide-react-native";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, TextInput, View } from "react-native";
 
@@ -78,32 +78,34 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
         setTimeout(() => setPaused(false), SHEET_SWAP_DELAY);
     };
 
-    useEffect(() => {
-        if (!visible) return;
-        setErrors({});
-        const first = categoryOptions[0]?.id ?? "";
-        if (editing) {
-            setSubject(editing.subject);
-            setCategoryId(categoryOptions.some((c) => c.id === editing.categoryId) ? editing.categoryId : first);
-            setAmount(String(editing.amount));
-            setDate(editing.date.slice(0, 10));
-            setTime(entryTime(editing) || localTime());
-            setCardId(editing.cardId ?? "");
-            setPartyId(editing.partyId ?? "");
-            setNote(editing.description ?? "");
-        } else {
-            setSubject("");
-            setCategoryId(first);
-            setAmount("");
-            setDate(localDate());
-            setTime(localTime());
-            setCardId(kind === "expense" ? (cards[0]?.id ?? "") : "");
-            setPartyId("");
-            setNote("");
+    const openKey = visible ? `${editing?.id ?? "new"}:${kind}` : null;
+    const [prevOpenKey, setPrevOpenKey] = useState(openKey);
+    if (openKey !== prevOpenKey) {
+        setPrevOpenKey(openKey);
+        if (openKey !== null) {
+            setErrors({});
+            const first = categoryOptions[0]?.id ?? "";
+            if (editing) {
+                setSubject(editing.subject);
+                setCategoryId(categoryOptions.some((c) => c.id === editing.categoryId) ? editing.categoryId : first);
+                setAmount(String(editing.amount));
+                setDate(editing.date.slice(0, 10));
+                setTime(entryTime(editing) || localTime());
+                setCardId(editing.cardId ?? "");
+                setPartyId(editing.partyId ?? "");
+                setNote(editing.description ?? "");
+            } else {
+                setSubject("");
+                setCategoryId(first);
+                setAmount("");
+                setDate(localDate());
+                setTime(localTime());
+                setCardId(kind === "expense" ? (cards[0]?.id ?? "") : "");
+                setPartyId("");
+                setNote("");
+            }
         }
-        // reset only when the sheet opens or a different entry is edited
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [visible, editing?.id, kind]);
+    }
 
     const submit = async () => {
         if (saving) return;

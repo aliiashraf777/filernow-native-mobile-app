@@ -2,7 +2,7 @@
 
 import * as DocumentPicker from "expo-document-picker";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, TextInput, View } from "react-native";
 
@@ -34,12 +34,15 @@ export function BulkPartySheet({ visible, existing, defaultType = "customer", on
     const [text, setText] = useState("");
     const [type, setType] = useState<PartyType>(defaultType);
 
-    useEffect(() => {
+    const [wasVisible, setWasVisible] = useState(visible);
+    if (visible !== wasVisible) {
+        setWasVisible(visible);
         if (visible) {
-            setText("");
-            setType(defaultType);
+            setFromId("");
+            setToId("");
+            setAmount("");
         }
-    }, [visible, defaultType]);
+    }
 
     const rows = useMemo(() => parseBulkParties(text, existing), [text, existing]);
     const ok = rows.filter((r) => r.status === "ok");

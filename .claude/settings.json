@@ -1,5 +1,7 @@
 {
-  "enabledPlugins": {
-    "expo@claude-plugins-official": true
+  "enabledPlugins": { "expo@claude-plugins-official": true },
+  "permissions": {
+    "deny": ["Read(./.env*)", "Edit(./ios/**)", "Edit(./android/**)"],
+    "allow": ["Bash(npm run check)", "Bash(npm run lint)", "Bash(npx tsc --noEmit)", "Bash(git status)", "Bash(git diff:*)", "Bash(git log:*)"]
   }
 }

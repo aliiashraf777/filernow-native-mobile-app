@@ -1,7 +1,7 @@
 // nativeApp\src\features\party\components\debt-entry-sheet.tsx
 
 import { ChevronDown, HandCoins, UserRound } from "lucide-react-native";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, TextInput, View } from "react-native";
 
@@ -63,25 +63,27 @@ export function DebtEntrySheet({ visible, party, sign, editing, defaultCategoryI
         setTimeout(() => setPaused(false), SHEET_SWAP_DELAY);
     };
 
-    useEffect(() => {
-        if (!visible) return;
-        setErrors({});
-        if (editing) {
-            setCategoryId(editing.categoryId);
-            setAmount(String(editing.amount));
-            setDate(editing.date.slice(0, 10));
-            setTime(entryTime(editing) || localTime());
-            setNote(editing.description ?? "");
-        } else {
-            setCategoryId(defaultCategoryId ?? options[0]?.categoryId ?? "");
-            setAmount("");
-            setDate(localDate());
-            setTime(localTime());
-            setNote("");
+    const openKey = visible ? (editing?.id ?? "new") : null;
+    const [prevOpenKey, setPrevOpenKey] = useState(openKey);
+    if (openKey !== prevOpenKey) {
+        setPrevOpenKey(openKey);
+        if (openKey !== null) {
+            setErrors({});
+            if (editing) {
+                setCategoryId(editing.categoryId);
+                setAmount(String(editing.amount));
+                setDate(editing.date.slice(0, 10));
+                setTime(entryTime(editing) || localTime());
+                setNote(editing.description ?? "");
+            } else {
+                setCategoryId(defaultCategoryId ?? options[0]?.categoryId ?? "");
+                setAmount("");
+                setDate(localDate());
+                setTime(localTime());
+                setNote("");
+            }
         }
-        // reset only when the sheet opens or a different entry is edited
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [visible, editing?.id]);
+    }
 
     const submit = () => {
         const value = Number(amount);

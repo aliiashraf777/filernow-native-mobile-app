@@ -1,6 +1,6 @@
 // nativeApp\src\features\khata\components\blinking-dot.tsx
 
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, View } from "react-native";
 
 import { cn } from "@/lib/cn";
@@ -14,7 +14,7 @@ type Props = {
 
 /** A small status dot that gently blinks to draw the eye. Decorative: the label beside it carries the meaning. */
 export function BlinkingDot({ className, period = 1200 }: Props) {
-    const opacity = useRef(new Animated.Value(1)).current;
+    const opacity = useState(new Animated.Value(1));
 
     useEffect(() => {
         let loop: Animated.CompositeAnimation | undefined;

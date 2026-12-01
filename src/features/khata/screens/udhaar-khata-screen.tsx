@@ -2,7 +2,7 @@
 
 import { Stack, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, FlatList, Pressable, Text, View } from "react-native";
 
@@ -109,11 +109,15 @@ export default function UdhaarKhataScreen() {
                 );
             })
             .sort(TRANSACTION_COMPARATORS[sortKey]);
-        // `t` changes with the language, so translated debt labels re-evaluate for search
-    }, [debtEntries, filter, q, sortKey, t]);
+    }, [debtEntries, filter, q, sortKey]);
 
     // back to page 1 whenever the list itself changes shape
-    useEffect(() => setPage(1), [filter, q, sortKey]);
+    const listKey = `${filter}|${q}|${sortKey}`;
+    const [pageKey, setPageKey] = useState(listKey);
+    if (pageKey !== listKey) {
+        setPageKey(listKey);
+        setPage(1);
+    }
 
     // deleting the last row of the last page must not leave us on an empty page
     const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
