@@ -43,7 +43,7 @@ type Props = { visible: boolean; onClose: () => void };
 
 export function CategoryManagerSheet({ visible, onClose }: Props) {
     const { t } = useTranslation(["khata", "common"]);
-    const { categories } = useBusinessData();
+    const { categories, dataMode } = useBusinessData();
     const addCategory = useKhataStore((s) => s.addCategory);
     const deleteCategory = useKhataStore((s) => s.deleteCategory);
 
@@ -167,7 +167,8 @@ export function CategoryManagerSheet({ visible, onClose }: Props) {
                 {list.length ? (
                     <View className="gap-2">
                         {list.map((category) => {
-                            const locked = category.kind === "debt" || category.label === "Other";
+                            const localOnly = dataMode !== "demo" && (category.localOnly || !/^\d+$/.test(category.id));
+                            const locked = category.kind === "debt" || category.label === "Other" || localOnly;
                             return (
                                 <View
                                     key={category.id}
@@ -182,7 +183,7 @@ export function CategoryManagerSheet({ visible, onClose }: Props) {
                                         <View className="flex-row items-center gap-1 rounded-full bg-page-bg px-2 py-1">
                                             <LockKeyhole size={12} className="text-text-secondary-muted" />
                                             <Text className="font-jakarta-medium text-[10px] text-text-secondary-muted">
-                                                {t("categoryManager.builtIn")}
+                                                {localOnly ? t("categoryManager.localOnly") : t("categoryManager.builtIn")}
                                             </Text>
                                         </View>
                                     ) : (

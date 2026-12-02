@@ -1,3 +1,3 @@
 <!-- nativeApp\.github\copilot-instructions.md -->
 
-Follow the "Project conventions" section in AGENTS.md. Key rules: tokens only for styling, no hardcoded text (add i18n keys to en, ur and ur-Latn in the same order), read Khata data via useBusinessData(), types only in features/khata/types, paginate lists. Structural changes (new folders, moving files, new stores) are fine: keep the feature-folder layout and update imports.
+Follow the "Project conventions" and "React rules" sections in AGENTS.md. Structural changes (new folders, moving files, new stores) are fine: keep the feature-folder layout and update imports.

@@ -61,8 +61,10 @@
     "updated": "Party updated",
     "deleteTitle": "Delete party?",
     "deleteMessage": "Are you sure you want to delete {{name}}? This action cannot be undone.",
-    "deleteWithEntries_one": "{{name}} and its {{count}} entry will be deleted.",
-    "deleteWithEntries_other": "{{name}} and its {{count}} entries will be deleted.",
+    "deleteWithDebtEntries_one": "{{name}} and its {{count}} debt entry will be deleted.",
+    "deleteWithDebtEntries_other": "{{name}} and its {{count}} debt entries will be deleted.",
+    "unlinkEntries_one": "{{count}} income/expense entry will remain on the server and be unlinked.",
+    "unlinkEntries_other": "{{count}} income/expense entries will remain on the server and be unlinked.",
     "yesDelete": "Yes, delete"
   },
   "detail": {

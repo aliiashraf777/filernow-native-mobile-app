@@ -46,7 +46,9 @@ export function CardsManager() {
     const active = cards.find((c) => c.id === selectedId) ?? cards[cards.length - 1];
     const activeIndex = active ? cards.findIndex((card) => card.id === active.id) : -1;
     const cardWidth = Math.min(Math.max(windowWidth - 56, 0), 355);
-    const atMax = cards.length >= MAX_CARDS;
+    const serverCards = dataMode === "demo" ? cards : cards.filter((card) => !card.localOnly);
+    const activeIsLocalOnly = dataMode !== "demo" && !!active?.localOnly;
+    const atMax = serverCards.length >= MAX_CARDS;
 
     const syncCarouselPosition = () => {
         if (activeIndex >= 0 && cardWidth > 0) {
@@ -152,15 +154,30 @@ export function CardsManager() {
                         </View>
                     ) : null}
                     <View className="mt-3 flex-row gap-2">
-                        <ActionButton icon={{ ios: "pencil", android: "edit", web: "edit" }} label="Edit" onPress={() => openForm(active)} />
-                        <ActionButton icon={{ ios: "trash", android: "delete", web: "delete" }} label="Delete" onPress={() => confirmDelete(active)} />
+                        <ActionButton
+                            icon={{ ios: "pencil", android: "edit", web: "edit" }}
+                            label="Edit"
+                            disabled={activeIsLocalOnly}
+                            onPress={() => openForm(active)}
+                        />
+                        <ActionButton
+                            icon={{ ios: "trash", android: "delete", web: "delete" }}
+                            label="Delete"
+                            disabled={dataMode !== "demo"}
+                            onPress={() => confirmDelete(active)}
+                        />
                         <ActionButton
                             icon={{ ios: "arrow.left.arrow.right", android: "swap_horiz", web: "swap_horiz" }}
                             label="Transfer"
-                            disabled={cards.length < 2}
+                            disabled={activeIsLocalOnly || serverCards.length < 2}
                             onPress={() => setTransferOpen(true)}
                         />
                     </View>
+                    {activeIsLocalOnly ? (
+                        <Text className="mt-2 text-center font-jakarta text-[10px] text-text-secondary-muted">
+                            {t("backup.phoneOnlyCard")}
+                        </Text>
+                    ) : null}
                 </>
             ) : (
                 <View className="items-center gap-1.5 py-6">

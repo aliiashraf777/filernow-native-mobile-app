@@ -191,7 +191,7 @@
       "chooseCard": "Card chunein",
       "incomeCardLabel": "Kis mein mili",
       "expenseCardLabel": "Kis card se ada ki",
-      "balanceHint": "Card ka balance khud update ho jayega.",
+      "balanceHint": "Cash ya card chunein. Card ka balance khud update ho jayega.",
       "cash": "Cash",
       "date": "Tareekh",
       "time": "Waqt",
@@ -205,9 +205,7 @@
       "errors": {
         "subject": "Kam az kam 2 harf likhein.",
         "amount": "Durust raqam likhein.",
-        "category": "Category chunein.",
-        "card": "Card chunein.",
-        "noCards": "Pehle My Cards mein card add karein."
+        "category": "Category chunein."
       }
     },
     "tabs": {
@@ -252,7 +250,8 @@
   },
   "backup": {
     "title": "Apni records mehfooz karein",
-    "note": "Sirf is phone mein save hain. Reinstall karne ya device badalne se pehle apna data backup karein.",
+    "note": "App reinstall ya phone badalne se pehle tamam Live entries, categories, cards aur parties ka backup lein. Demo data shamil nahi hota.",
+    "demoNote": "Demo data sirf practice ke liye hai aur shamil nahi hota. Backup aur restore sirf is business ke Live records ke liye hain.",
     "backup": "Backup lein",
     "backupHint": "Backup file banayein",
     "restore": "Restore karein",
@@ -260,7 +259,8 @@
     "nothing": "Abhi backup ke liye kuch nahi",
     "failed": "Backup nahi ban saka. Dobara koshish karein.",
     "invalid": "Ye Khata backup file sahi nahi hai",
-    "restored": "Restore ho gaya: {{entries}} entries, {{parties}} parties",
+    "restored": "Restore ho gaya: {{entries}} entries, {{categories}} categories, {{cards}} cards aur {{parties}} parties",
+    "phoneOnlyCard": "Ye restored card sirf phone ki copy hai aur server card se linked nahi.",
     "upToDate": "Is backup mein kuch naya nahi",
     "howTo": "Backup kaise kaam karta hai?",
     "guide": {
@@ -277,8 +277,8 @@
       "step3Title": "3. Na kuch zaya, na double",
       "step3": "Restore sirf wo cheezein add karta hai jo maujood nahi. Ye maujooda cheezein kabhi delete ya replace nahi karta, is liye do baar restore karna bhi mehfooz hai.",
       "step4Title": "4. Phone aur computer",
-      "step4": "Wahi file web dashboard mein bhi chalti hai. Phone ka backup aap ka Udhaar aur parties rakhta hai.",
-      "note": "Demo data sirf practice ke liye hai, is liye uska backup nahi hota."
+      "step4": "Wahi JSON file web dashboard ke saath bhi chalti hai. Is mein entries, categories, cards aur parties hoti hain.",
+      "note": "File mein Live server entries, phone entries, categories, cards aur parties shamil hain. Restore missing records sirf is phone mein add karta hai, server par upload nahi. Demo data shamil nahi. Unknown expiry wale card ko current dashboard ke liye 00/00 likha jata hai."
     }
   },
   "addEntry": {
@@ -301,6 +301,7 @@
     "saving": "Add ho rahi hai...",
     "listTitle": "Aap ki categories",
     "builtIn": "Built in",
+    "localOnly": "Sirf phone mein",
     "fixedTitle": "Udhaar categories fixed hain",
     "fixedDescription": "Ye categories party balances ko durust rakhti hain aur inhein badla nahi ja sakta.",
     "empty": "Is section mein abhi koi category nahi.",
@@ -332,16 +333,19 @@
     "demoLoaded": "Demo data load ho gaya. Aap ka asli data mehfooz hai.",
     "cleared": "Demo band ho gaya. Aap ka asli data wapas aa gaya.",
     "saved": "{{name}} save ho gaya",
+    "savedOnDevice": "{{name}} is phone mein save ho gaya",
     "updated": "{{name}} update ho gaya",
     "deleted": "{{name}} delete ho gaya",
     "partyAdded": "{{name}} add ho gaya",
     "partiesAdded_one": "{{count}} party add ho gayi",
     "partiesAdded_other": "{{count}} parties add ho gayin",
     "partyHasEntries": "Is party ki entries maujood hain, pehle woh delete karein",
-    "partyDeletedWithEntries_one": "Party aur {{count}} entry delete ho gayi",
-    "partyDeletedWithEntries_other": "Party aur {{count}} entries delete ho gayin",
+    "partyDeletedWithEntries_one": "Party aur {{count}} udhaar entry delete ho gayi",
+    "partyDeletedWithEntries_other": "Party aur {{count}} udhaar entries delete ho gayin",
     "partyDeleted": "Party delete ho gayi",
     "categoryExists": "\"{{name}}\" pehle se maujood hai",
+    "categoryMissing": "Ye category available nahi. Koi aur category chunein.",
+    "categoryUnavailable": "Ye category abhi server par available nahi.",
     "categoryAdded": "{{name}} category add ho gayi",
     "debtCategoryLocked": "Udhaar categories delete nahi ho sakti",
     "otherCategoryLocked": "\"Other\" category delete nahi ho sakti",
@@ -353,7 +357,6 @@
     "differentCards": "Alag alag cards chunein",
     "notEnoughBalance": "{{name}} me itna balance nahi hai",
     "transferred": "{{amount}} {{from}} se {{to}} me transfer hue",
-    "cardRequired": "Card chunein: har kharche ke liye card zaroori hai",
     "notEditable": "Save ki hui entries abhi edit nahi ho sakti",
     "notDeletable": "Save ki hui entries abhi delete nahi ho sakti",
     "categoryRemoved": "{{name}} delete ho gayi",
@@ -363,6 +366,18 @@
   "sync": {
     "loading": "Aap ka khata load ho raha hai…",
     "offline": "Refresh nahi ho saka. Aakhri saved data dikhaya ja raha hai.",
-    "retry": "Dobara koshish"
+    "button": "Server se Khata sync karein",
+    "syncing": "Sync ho raha hai…",
+    "pending": "{{count}} entries is phone mein save hain aur sync hone ki muntazir hain.",
+    "localOnly": "{{count}} restored records sirf phone mein hain. Sync queue wali entries hi upload karta hai.",
+    "upToDate": "Tamam saved entries sync hain.",
+    "noPending": "Aap ka Khata up to date hai.",
+    "completed": "{{count}} entries server ke saath sync ho gayin.",
+    "partial": "{{synced}} sync ho gayin. {{remaining}} is phone mein saved hain.",
+    "failed": "Abhi sync nahi ho saka. Aap ki {{count}} entries is phone mein mehfooz hain.",
+    "signIn": "Sync karne ke liye sign in karein. Aap ki entries is phone mein mehfooz hain.",
+    "demoMode": "Demo entries alag rehti hain. Ye button sirf saved Live entries sync karta hai.",
+    "cardUnavailable": "Ye card server account se linked nahi. Save karne se pehle Cash ya server card chunein.",
+    "wait": "Queue mein maujood entry badalne se pehle sync mukammal hone ka intezar karein."
   }
 }

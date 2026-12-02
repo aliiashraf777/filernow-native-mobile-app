@@ -225,8 +225,8 @@ export default function DailyKhataScreen() {
                     <TransactionRow
                         entry={item}
                         categoryLabel={labelOf(item.categoryId)}
-                        onDelete={confirmDelete}
-                        onEdit={item.kind === "debt" ? undefined : setEditing}
+                        onDelete={item.remote ? undefined : confirmDelete}
+                        onEdit={item.kind === "debt" || item.remote ? undefined : setEditing}
                         inSection
                     />
                 )}

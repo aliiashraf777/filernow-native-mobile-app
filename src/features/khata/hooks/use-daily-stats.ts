@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
 import { cashFlow, debtBalances, debtTotals, netUdhaar, pkr } from "@/features/khata/lib/debt";
 import type { EntryKind, FilterTab, IExpenseEntry, IExpenseStatItem } from "@/features/khata/types/types";
+import { lastMonthEnd } from "@/lib/date-format";
 
 export type StatItem = IExpenseStatItem & { filter: FilterTab; ctaLabel?: string };
 
@@ -78,11 +79,9 @@ export function useDailyStats(): StatItem[] {
         const exp = monthlyDelta(entries, "expense");
 
         // The card shows NET udhaar |get - give|, so its trend compares that exposure now with the end of last month.
-        const today = new Date();
-        const last = new Date(today.getFullYear(), today.getMonth(), 0); // day 0 = last day of last month
-        const lastMonthEnd = `${last.getFullYear()}-${String(last.getMonth() + 1).padStart(2, "0")}-${String(last.getDate()).padStart(2, "0")}`;
+        const cutoff = lastMonthEnd();
         const exposureNow = Math.abs(netUdhaar(entries));
-        const exposureBefore = Math.abs(netUdhaar(entries, lastMonthEnd));
+        const exposureBefore = Math.abs(netUdhaar(entries, cutoff));
         const debt: Delta =
             exposureBefore === 0
                 ? FLAT

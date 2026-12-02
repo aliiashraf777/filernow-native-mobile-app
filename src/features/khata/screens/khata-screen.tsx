@@ -7,6 +7,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { DataModeBar } from "@/features/khata/components/data-mode-bar";
 import { KhataSyncBar } from "@/features/khata/components/khata-sync-bar";
+import { KhataBackupPanel } from "@/features/khata/components/khata-backup-panel";
 
 import { colors } from "@/theme/tokens";
 
@@ -42,6 +43,7 @@ export default function KhataCardScreen() {
         <ScrollView className="flex-1 bg-page-bg">
             <KhataSyncBar />
             <DataModeBar />
+            <KhataBackupPanel />
             <View className="flex-row flex-wrap gap-3 p-4">
                 {SECTIONS.map((s) => (
                     <Link key={s.key} href={s.href} asChild>

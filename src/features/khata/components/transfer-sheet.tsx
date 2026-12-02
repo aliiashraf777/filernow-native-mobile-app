@@ -12,7 +12,7 @@ import { useKhataStore } from "@/features/khata/store/khata-store";
 type Props = { visible: boolean; onClose: () => void };
 
 export function TransferSheet({ visible, onClose }: Props) {
-    const { cards } = useBusinessData();
+    const { cards, dataMode } = useBusinessData();
     const transferBetweenCards = useKhataStore((s) => s.transferBetweenCards);
     const [fromId, setFromId] = useState("");
     const [toId, setToId] = useState("");
@@ -29,8 +29,9 @@ export function TransferSheet({ visible, onClose }: Props) {
         }
     }
 
-    const from = cards.find((c) => c.id === fromId) ?? cards[0];
-    const destinations = cards.filter((c) => c.id !== from?.id);
+    const availableCards = dataMode === "demo" ? cards : cards.filter((card) => !card.localOnly);
+    const from = availableCards.find((c) => c.id === fromId) ?? availableCards[0];
+    const destinations = availableCards.filter((c) => c.id !== from?.id);
     const to = destinations.find((c) => c.id === toId) ?? destinations[0];
     const value = Number(amount);
     const tooMuch = value > (from?.balance ?? 0);
@@ -58,7 +59,7 @@ export function TransferSheet({ visible, onClose }: Props) {
                 />
             }>
             <Field label="Kis card se (From)">
-                <ChipGroup options={cards.map(option)} value={from?.id ?? ""} onChange={setFromId} />
+                <ChipGroup options={availableCards.map(option)} value={from?.id ?? ""} onChange={setFromId} />
             </Field>
             <Field label="Kis card mein (To)">
                 <ChipGroup options={destinations.map(option)} value={to?.id ?? ""} onChange={setToId} />

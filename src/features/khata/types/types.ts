@@ -28,6 +28,7 @@ export interface ICategory {
     label: string;
     kind: EntryKind;
     color: "primary" | "secondary" | "warning" | "info" | "danger" | "neutral";
+    localOnly?: boolean;
 }
 
 export interface IExpenseEntry {
@@ -70,6 +71,7 @@ export interface ICard {
     label: string;
     balance: number;
     last4: string;
+    localOnly?: boolean;
     /** Only known if the card was added on this phone (the server doesn't return expiry). */
     expiryMonth?: number;
     expiryYear?: number;

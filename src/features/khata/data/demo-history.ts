@@ -1,10 +1,9 @@
 // nativeApp\src\features\khata\data\demo-history.ts
 
 import { DEBT_TYPE_META, type DebtType, type IExpenseEntry, type IParty } from "@/features/khata/types/types";
+import { localDate } from "@/lib/date-format";
 import { newId } from "@/lib/id";
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const parse = (s: string) => {
     const [y, m, d] = s.slice(0, 10).split("-").map(Number);
     return new Date(y, m - 1, d);
@@ -25,7 +24,7 @@ function rebaseDates(entries: IExpenseEntry[]): IExpenseEntry[] {
     return entries.map((e) => {
         const d = parse(e.date);
         d.setDate(d.getDate() + shiftDays);
-        return { ...e, date: ymd(d) + e.date.slice(10) }; // keep any time suffix
+        return { ...e, date: localDate(d) + e.date.slice(10) }; // keep any time suffix
     });
 }
 
@@ -53,7 +52,7 @@ function extraUdhaar(parties: IParty[]): IExpenseEntry[] {
             partyId: party.id,
             categoryId: DEBT_TYPE_META[x.type].categoryId,
             amount: x.amount,
-            date: ymd(when),
+            date: localDate(when),
             createdAt: when.toISOString(),
         };
         return [entry];

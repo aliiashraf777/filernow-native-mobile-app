@@ -191,7 +191,7 @@
       "chooseCard": "Choose a card",
       "incomeCardLabel": "Received into",
       "expenseCardLabel": "Paid from",
-      "balanceHint": "Card balance updates automatically.",
+      "balanceHint": "Choose Cash or a card. Card balances update automatically.",
       "cash": "Cash",
       "date": "Date",
       "time": "Time",
@@ -205,9 +205,7 @@
       "errors": {
         "subject": "Enter at least 2 characters.",
         "amount": "Enter a valid amount.",
-        "category": "Choose a category.",
-        "card": "Choose a card.",
-        "noCards": "Add a card in My Cards first."
+        "category": "Choose a category."
       }
     },
     "tabs": {
@@ -252,7 +250,8 @@
   },
   "backup": {
     "title": "Protect your records",
-    "note": "Stored only on this phone. Back up your data before reinstalling or changing devices.",
+    "note": "Back up all Live entries, categories, cards and parties before reinstalling or changing devices. Demo data is excluded.",
+    "demoNote": "Demo data is for practice and isn't included. Backup and restore use this business's Live records only.",
     "backup": "Back up",
     "backupHint": "Create a backup file",
     "restore": "Restore",
@@ -260,7 +259,8 @@
     "nothing": "Nothing to back up yet",
     "failed": "Couldn't create the backup. Please try again.",
     "invalid": "This isn't a valid Khata backup file",
-    "restored": "Restored {{entries}} entries and {{parties}} parties",
+    "restored": "Restored {{entries}} entries, {{categories}} categories, {{cards}} cards and {{parties}} parties",
+    "phoneOnlyCard": "This restored card is a phone-only copy and is not linked to a server card.",
     "upToDate": "Nothing new in this backup",
     "howTo": "How does backup work?",
     "guide": {
@@ -277,8 +277,8 @@
       "step3Title": "3. Nothing is lost or doubled",
       "step3": "Restore only adds what is missing. It never deletes or replaces what you already have, so restoring twice is safe.",
       "step4Title": "4. Phone and computer",
-      "step4": "The same file works in the web dashboard. A phone backup carries your Udhaar and parties.",
-      "note": "Demo data is only for practice, so it is never backed up."
+      "step4": "The same JSON file works with the web dashboard. It carries entries, categories, cards and parties.",
+      "note": "The file includes Live server entries, phone entries, categories, cards and parties. Restore adds missing records to this phone; it does not upload them. Demo data is excluded. A card with unknown expiry uses 00/00 so the current dashboard can read it."
     }
   },
   "addEntry": {
@@ -301,6 +301,7 @@
     "saving": "Adding...",
     "listTitle": "Your categories",
     "builtIn": "Built in",
+    "localOnly": "Phone only",
     "fixedTitle": "Udhaar categories are fixed",
     "fixedDescription": "These categories keep party balances accurate and cannot be changed.",
     "empty": "No categories in this section yet.",
@@ -332,16 +333,19 @@
     "demoLoaded": "Demo data loaded. Your live data is safe.",
     "cleared": "Demo closed. Your live data is back.",
     "saved": "{{name}} saved",
+    "savedOnDevice": "{{name}} saved on this phone",
     "updated": "{{name}} updated",
     "deleted": "{{name}} deleted",
     "partyAdded": "{{name}} added",
     "partiesAdded_one": "{{count}} party added",
     "partiesAdded_other": "{{count}} parties added",
     "partyHasEntries": "This party has entries. Delete them first.",
-    "partyDeletedWithEntries_one": "Party and {{count}} entry deleted",
-    "partyDeletedWithEntries_other": "Party and {{count}} entries deleted",
+    "partyDeletedWithEntries_one": "Party and {{count}} debt entry deleted",
+    "partyDeletedWithEntries_other": "Party and {{count}} debt entries deleted",
     "partyDeleted": "Party deleted",
     "categoryExists": "\"{{name}}\" already exists",
+    "categoryMissing": "This category is unavailable. Choose another category.",
+    "categoryUnavailable": "This category is not available on the server yet.",
     "categoryAdded": "{{name}} category added",
     "debtCategoryLocked": "Udhaar categories can't be deleted",
     "otherCategoryLocked": "The \"Other\" category can't be deleted",
@@ -353,7 +357,6 @@
     "differentCards": "Choose two different cards",
     "notEnoughBalance": "{{name}} doesn't have enough balance",
     "transferred": "{{amount}} moved from {{from}} to {{to}}",
-    "cardRequired": "Choose a card: every expense needs one",
     "notEditable": "Saved entries can’t be edited yet",
     "notDeletable": "Saved entries can’t be deleted yet",
     "categoryRemoved": "{{name}} deleted",
@@ -363,6 +366,18 @@
   "sync": {
     "loading": "Loading your khata…",
     "offline": "Couldn’t refresh. Showing your last saved data.",
-    "retry": "Retry"
+    "button": "Sync Khata with server",
+    "syncing": "Syncing…",
+    "pending": "{{count}} entries are saved on this phone and waiting to sync.",
+    "localOnly": "{{count}} restored records are phone-only. Sync uploads queued entries, not these records.",
+    "upToDate": "All saved entries are synced.",
+    "noPending": "Your Khata is up to date.",
+    "completed": "Synced {{count}} entries with the server.",
+    "partial": "{{synced}} synced. {{remaining}} remain saved on this phone.",
+    "failed": "Couldn’t sync yet. Your {{count}} entries are safe on this phone.",
+    "signIn": "Sign in to sync. Your entries are safe on this phone.",
+    "demoMode": "Demo records stay separate. This button syncs saved Live entries only.",
+    "cardUnavailable": "This card is not linked to a server account. Choose Cash or a server card before saving.",
+    "wait": "Wait for syncing to finish before changing a queued entry."
   }
 }

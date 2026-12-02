@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
 import { debtBalances, debtTotals, pkr } from "@/features/khata/lib/debt";
 import type { IExpenseEntry, IExpenseStatItem } from "@/features/khata/types/types";
+import { lastMonthEnd } from "@/lib/date-format";
 
 const ICONS = {
     net: { ios: "arrow.left.arrow.right", android: "swap_horiz", web: "swap_horiz" },
@@ -14,9 +15,6 @@ const ICONS = {
     give: { ios: "arrow.up.right", android: "north_east", web: "north_east" },
     settled: { ios: "checkmark.circle", android: "check_circle", web: "check_circle" },
 } as const satisfies Record<string, SymbolViewProps["name"]>;
-
-const pad = (n: number) => String(n).padStart(2, "0");
-const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 type Snapshot = { get: number; give: number; net: number; settled: number };
 
@@ -51,10 +49,9 @@ export function useUdhaarStats(): IExpenseStatItem[] {
     const { entries } = useBusinessData();
 
     return useMemo<IExpenseStatItem[]>(() => {
-        const now = new Date();
-        const lastMonthEnd = ymd(new Date(now.getFullYear(), now.getMonth(), 0)); // day 0 = last day of previous month
+        const cutoff = lastMonthEnd();
         const cur = snapshot(entries);
-        const prev = snapshot(entries, lastMonthEnd);
+        const prev = snapshot(entries, cutoff);
 
         const net = change(cur.net, prev.net);
         const get = change(cur.get, prev.get);

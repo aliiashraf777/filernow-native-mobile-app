@@ -32,7 +32,6 @@ import { localDate } from "@/lib/date-format";
 import { colors } from "@/theme/tokens";
 
 import { UdhaarGuideSheet } from "@/features/khata/components/udhaar-guide-sheet";
-import { LocalOnlyNote } from "../components/local-only-note";
 
 type Filter = "all" | "gave" | "got";
 /** The add/edit sheet. party/editing are kept after closing so the sheet can animate out with its content. */
@@ -183,7 +182,6 @@ export default function UdhaarKhataScreen() {
                 ListHeaderComponent={
                     <View>
                         <DataModeBar />
-                        <LocalOnlyNote />
 
                         <View className="flex-row flex-wrap gap-3 px-4 pt-4">
                             {stats.map((item) => (

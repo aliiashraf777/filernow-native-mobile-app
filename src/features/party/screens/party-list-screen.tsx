@@ -30,9 +30,8 @@ import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
 import { colors } from "@/theme/tokens";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
-import { LocalOnlyNote } from "@/features/khata/components/local-only-note";
 
-type Row = { party: IParty; balance: number; last?: IExpenseEntry; count: number };
+type Row = { party: IParty; balance: number; last?: IExpenseEntry; debtCount: number; unlinkCount: number };
 type Tab = "all" | PartyType;
 
 // labels: party:typesPlural.<key>
@@ -65,10 +64,13 @@ export default function PartyListScreen() {
     const rows = useMemo<Row[]>(() => {
         const balances = debtBalances(entries);
         const last = new Map<string, IExpenseEntry>();
-        const counts = new Map<string, number>();
+        const counts = new Map<string, { debtCount: number; unlinkCount: number }>();
         for (const e of entries) {
             if (!e.partyId) continue;
-            counts.set(e.partyId, (counts.get(e.partyId) ?? 0) + 1);
+            const count = counts.get(e.partyId) ?? { debtCount: 0, unlinkCount: 0 };
+            if (e.kind === "debt") count.debtCount++;
+            else if (e.remote) count.unlinkCount++;
+            counts.set(e.partyId, count);
             const cur = last.get(e.partyId);
             if (!cur || entrySortKey(e) > entrySortKey(cur)) last.set(e.partyId, e);
         }
@@ -76,7 +78,7 @@ export default function PartyListScreen() {
             party,
             balance: balances.get(party.id) ?? 0,
             last: last.get(party.id),
-            count: counts.get(party.id) ?? 0,
+            ...(counts.get(party.id) ?? { debtCount: 0, unlinkCount: 0 }),
         }));
     }, [parties, entries]);
 
@@ -215,7 +217,6 @@ export default function PartyListScreen() {
                 contentContainerStyle={{ paddingBottom: 96 }}
                 ListHeaderComponent={
                     <View>
-                        <LocalOnlyNote />
                         <BalanceOverview
                             get={get}
                             give={give}
@@ -298,11 +299,16 @@ export default function PartyListScreen() {
             <ConfirmModal
                 visible={deleteTarget !== null}
                 title={t("list.deleteTitle")}
-                message={
-                    deleteTarget && deleteTarget.count > 0
-                        ? t("list.deleteWithEntries", { name: deleteTarget.party.name, count: deleteTarget.count })
-                        : t("list.deleteMessage", { name: deleteTarget?.party.name ?? "" })
-                }
+                message={deleteTarget
+                    ? [
+                        deleteTarget.debtCount > 0
+                            ? t("list.deleteWithDebtEntries", { name: deleteTarget.party.name, count: deleteTarget.debtCount })
+                            : t("list.deleteMessage", { name: deleteTarget.party.name }),
+                        ...(deleteTarget.unlinkCount > 0
+                            ? [t("list.unlinkEntries", { count: deleteTarget.unlinkCount })]
+                            : []),
+                    ].join("\n")
+                    : ""}
                 cancelLabel={t("common:actions.no")}
                 confirmLabel={t("list.yesDelete")}
                 destructive

@@ -61,8 +61,10 @@
     "updated": "پارٹی اپ ڈیٹ ہو گئی",
     "deleteTitle": "پارٹی حذف کریں؟",
     "deleteMessage": "کیا آپ واقعی {{name}} کو حذف کرنا چاہتے ہیں؟ یہ عمل واپس نہیں ہو سکے گا۔",
-    "deleteWithEntries_one": "{{name}} اور اس کا {{count}} اندراج حذف ہو جائے گا۔",
-    "deleteWithEntries_other": "{{name}} اور اس کے {{count}} اندراجات حذف ہو جائیں گے۔",
+    "deleteWithDebtEntries_one": "{{name}} اور اس کا {{count}} ادھار کا اندراج حذف ہو جائے گا۔",
+    "deleteWithDebtEntries_other": "{{name}} اور اس کے {{count}} ادھار کے اندراجات حذف ہو جائیں گے۔",
+    "unlinkEntries_one": "{{count}} آمدنی/خرچ کا اندراج سرور پر رہے گا اور پارٹی سے اس کا تعلق ختم ہو جائے گا۔",
+    "unlinkEntries_other": "{{count}} آمدنی/خرچ کے اندراجات سرور پر رہیں گے اور پارٹی سے ان کا تعلق ختم ہو جائے گا۔",
     "yesDelete": "ہاں، حذف کریں"
   },
   "detail": {

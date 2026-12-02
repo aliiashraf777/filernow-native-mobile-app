@@ -36,7 +36,7 @@ const HEADER_BG_HEIGHT = 280;
 
 type Sheet = "language" | "currency" | "app-lock" | null;
 
-/** "More" page (header Apps button): backup, shortcuts, settings, support, logout, socials. */
+/** "More" page (header Apps button): shortcuts, settings, support, logout, socials. */
 export default function MoreScreen() {
     const insets = useSafeAreaInsets();
     const { t } = useTranslation(["more", "common", "auth"]);
@@ -115,29 +115,6 @@ export default function MoreScreen() {
                 </View>
 
                 <View className="gap-4 px-4">
-                    {/* Backup */}
-                    <MoreCard>
-                        <MoreRow
-                            icon="backup"
-                            tint="#E8F2FF"
-                            label={t("backup")}
-                            labelExtra={
-                                <Text className="font-jakarta-medium text-[#16A34A]" style={{ fontSize: 14 }}>
-                                    {t("backupSuccessful")}
-                                </Text>
-                            }
-                            onPress={() => soon(t("backup"))}
-                        />
-                        {/* <View
-                            className="flex-row items-center bg-[#FFF1EC]"
-                            style={{ paddingHorizontal: 20, paddingVertical: 14, gap: 12 }}>
-                            <Image source={emIcons.googleDrive} contentFit="contain" style={{ width: 30, height: 30 }} />
-                            <Text className="flex-1 font-jakarta text-para-small text-[#6E6669]">
-                                We&apos;re excited to offer Google Drive backup! This feature helps you securely save your data.
-                            </Text>
-                        </View> */}
-                    </MoreCard>
-
                     {/* Shortcuts */}
                     <View className="flex-row gap-3">
                         <MoreTile icon="expenseCard" label={t("expenseCard")} onPress={() => soon(t("expenseCard"))} />

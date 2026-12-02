@@ -31,3 +31,6 @@ export function formatDateTime(date: string, time?: string) {
 }
 
 export const entryDateTime = (e: Stamped) => formatDateTime(e.date.slice(0, 10), entryTime(e) || undefined);
+
+/** "YYYY-MM-DD" of the last day of the previous month (local time). */
+export const lastMonthEnd = (now = new Date()) => localDate(new Date(now.getFullYear(), now.getMonth(), 0));

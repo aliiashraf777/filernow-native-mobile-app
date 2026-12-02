@@ -27,6 +27,7 @@ export type ApiEntry = {
     description: string | null;
     created_at: string;
     updated_at: string;
+    client_request_id?: string | null;
 };
 
 export type NewExpense = {
@@ -34,8 +35,9 @@ export type NewExpense = {
     category: string;
     amount: number;
     entry_date: string; // YYYY-MM-DD
-    account_id: number; // required by the API for expenses
+    account_id?: number | null; // omitted for Cash
     description?: string | null;
+    client_request_id: string;
 };
 
 export type NewIncome = Omit<NewExpense, "account_id"> & { account_id?: number | null };

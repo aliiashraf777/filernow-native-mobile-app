@@ -18,7 +18,7 @@ import { colors } from "@/theme/tokens";
 
 type Kind = "income" | "expense";
 type Props = { visible: boolean; kind: Kind; editing?: IExpenseEntry | null; onClose: () => void };
-type Errors = { subject?: string; amount?: string; category?: string; card?: string };
+type Errors = { subject?: string; amount?: string; category?: string };
 type Picker = "party" | "category" | "card";
 
 const SHEET_SWAP_DELAY = 350;
@@ -28,7 +28,7 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
     const addEntry = useKhataStore((s) => s.addEntry);
     const updateEntry = useKhataStore((s) => s.updateEntry);
     const addParty = useKhataStore((s) => s.addParty);
-    const { cards, categories, parties } = useBusinessData();
+    const { cards, categories, parties, dataMode } = useBusinessData();
     const categoryOptions = useMemo(() => categories.filter((c) => c.kind === kind), [categories, kind]);
 
     const [subject, setSubject] = useState("");
@@ -52,8 +52,10 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
     const selectedCategory = categoryOptions.find((category) => category.id === categoryId);
     const selectedCard = cards.find((card) => card.id === cardId);
     const cardOptions = [
-        ...(income ? [{ value: "", label: t("daily.entry.cash") }] : []),
-        ...cards.map((card) => ({ value: card.id, label: `${card.label} · ${pkr(card.balance)}` })),
+        { value: "", label: t("daily.entry.cash") },
+        ...cards
+            .filter((card) => dataMode === "demo" || !card.localOnly)
+            .map((card) => ({ value: card.id, label: `${card.label} · ${pkr(card.balance)}` })),
     ];
 
     const openPicker = (next: Picker) => {
@@ -100,7 +102,7 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
                 setAmount("");
                 setDate(localDate());
                 setTime(localTime());
-                setCardId(kind === "expense" ? (cards[0]?.id ?? "") : "");
+                setCardId("");
                 setPartyId("");
                 setNote("");
             }
@@ -114,9 +116,6 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
         if (subject.trim().length < 2) next.subject = t("daily.entry.errors.subject");
         if (!(value > 0)) next.amount = t("daily.entry.errors.amount");
         if (!categoryId) next.category = t("daily.entry.errors.category");
-        if (kind === "expense" && !cardId) {
-            next.card = cards.length ? t("daily.entry.errors.card") : t("daily.entry.errors.noCards");
-        }
         setErrors(next);
         if (Object.keys(next).length) return;
 
@@ -227,15 +226,13 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
 
                 <Field
                     label={t(`daily.entry.${kind}CardLabel`)}
-                    required={kind === "expense"}
-                    error={errors.card}
                     hint={t("daily.entry.balanceHint")}>
                     <Pressable
                         accessibilityRole="button"
                         onPress={() => openPicker("card")}
                         className="min-h-12 flex-row items-center justify-between rounded-brand-12 border border-border-clr bg-white px-3 active:bg-page-bg">
-                        <Text numberOfLines={1} className={cn("flex-1 font-jakarta text-sm", selectedCard || (income && !cardId) ? "text-text-dark" : "text-text-secondary-muted")}>
-                            {selectedCard ? `${selectedCard.label} · ${pkr(selectedCard.balance)}` : income && !cardId ? t("daily.entry.cash") : t("daily.entry.choose")}
+                        <Text numberOfLines={1} className={cn("flex-1 font-jakarta text-sm", selectedCard || !cardId ? "text-text-dark" : "text-text-secondary-muted")}>
+                            {selectedCard ? `${selectedCard.label} · ${pkr(selectedCard.balance)}` : !cardId ? t("daily.entry.cash") : t("daily.entry.choose")}
                         </Text>
                         <ChevronDown size={16} className="text-text-secondary-muted" />
                     </Pressable>

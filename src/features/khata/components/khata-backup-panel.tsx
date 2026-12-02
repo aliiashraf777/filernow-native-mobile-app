@@ -1,4 +1,4 @@
-// nativeApp\src\features\khata\components\local-only-note.tsx
+// nativeApp\src\features\khata\components\khata-backup-panel.tsx
 
 import * as DocumentPicker from "expo-document-picker";
 import { ChevronRight, ShieldCheck } from "lucide-react-native";
@@ -9,29 +9,76 @@ import { Pressable, Text, View } from "react-native";
 import { suspendLockWhile } from "@/features/app-lock/lib/lock-suspension";
 import { useBusinessStore } from "@/features/business/store/business-store";
 import { BackupGuideSheet } from "@/features/khata/components/backup-guide-sheet";
-import { useBusinessData } from "@/features/khata/hooks/use-business-data";
+import { composeBusinessData } from "@/features/khata/hooks/use-business-data";
 import { MIME, deliverFile } from "@/features/khata/lib/export-file";
 import { buildBackup, parseBackup } from "@/features/khata/lib/khata-backup";
-import { EMPTY_LOCAL, useKhataStore } from "@/features/khata/store/khata-store";
+import { EMPTY_DEMO_DATA, EMPTY_LOCAL, EMPTY_REMOTE, useKhataStore } from "@/features/khata/store/khata-store";
 import { localDate } from "@/lib/date-format";
 import { toast } from "@/lib/toast";
 
-/** Warns that Udhaar + parties are saved on this phone only, and offers a backup file as the safety net. */
-export function LocalOnlyNote() {
+/** Offers a portable backup of the live Khata snapshot, including server and phone records. */
+export function KhataBackupPanel() {
     const { t } = useTranslation("khata", { keyPrefix: "backup" });
-    const { dataMode } = useBusinessData();
     const businessId = useBusinessStore((s) => s.activeId);
+    const dataMode = useKhataStore((s) => s.dataMode[businessId] ?? "blank");
     const local = useKhataStore((s) => s.data[businessId] ?? EMPTY_LOCAL);
+    const remote = useKhataStore((s) => s.remote[businessId] ?? EMPTY_REMOTE);
+    const categories = useKhataStore((s) => s.categories);
     const restoreLocalData = useKhataStore((s) => s.restoreLocalData);
     const [guideOpen, setGuideOpen] = useState(false);
-
-    if (dataMode !== "blank") return null; // demo data is a practice copy, nothing to protect
+    const liveData = composeBusinessData("blank", EMPTY_DEMO_DATA, local, remote, categories);
 
     const backUp = async () => {
-        if (local.entries.length + local.parties.length === 0) return toast(t("nothing"));
+        const backupCategories = [...liveData.categories];
+        for (const pending of local.pendingEntries ?? []) {
+            if (
+                backupCategories.some(
+                    (category) =>
+                        category.kind === pending.entry.kind &&
+                        category.label.trim().toLowerCase() === pending.categoryName.trim().toLowerCase(),
+                )
+            ) {
+                continue;
+            }
+            backupCategories.push({
+                id: pending.entry.categoryId,
+                label: pending.categoryName,
+                kind: pending.entry.kind,
+                color: pending.categoryColor,
+            });
+        }
+        if (
+            liveData.entries.length +
+                liveData.parties.length +
+                liveData.cards.length +
+                local.categories.length +
+                remote.categories.length ===
+            0
+        ) {
+            return toast(t("nothing"));
+        }
         try {
             await deliverFile(
-                { name: `khata-backup-${localDate()}.json`, mime: MIME.json, data: JSON.stringify(buildBackup(local.entries, local.parties)) },
+                {
+                    name: `khata-backup-${localDate()}.json`,
+                    mime: MIME.json,
+                    data: JSON.stringify(
+                        buildBackup({
+                            entries: liveData.entries,
+                            categories: backupCategories,
+                            cards: liveData.cards,
+                            parties: liveData.parties,
+                            entryPartyLinks: local.entryPartyLinks ?? {},
+                            pendingEntries: (local.pendingEntries ?? []).map((pending) => ({
+                                clientRequestId: pending.clientRequestId,
+                                entryId: pending.entry.id,
+                                categoryName: pending.categoryName,
+                                categoryColor: pending.categoryColor,
+                                serverId: pending.serverId,
+                            })),
+                        }),
+                    ),
+                },
                 "share", // the share sheet lets the user send it to Drive, Files or WhatsApp
             );
         } catch (e) {
@@ -48,7 +95,7 @@ export function LocalOnlyNote() {
             const parsed = parseBackup(await (await fetch(res.assets[0].uri)).text());
             if (!parsed) return toast.error(t("invalid"));
             const added = restoreLocalData(parsed);
-            if (added.entries + added.parties === 0) toast(t("upToDate"));
+            if (added.entries + added.parties + added.categories + added.cards === 0) toast(t("upToDate"));
             else toast.success(t("restored", added));
         } catch (e) {
             console.warn("restore failed", e);
@@ -73,7 +120,9 @@ export function LocalOnlyNote() {
                         <ChevronRight size={12} className="text-text-secondary" strokeWidth={2} />
                     </Pressable>
                 </View>
-                <Text className="mt-2 font-jakarta text-xs leading-4 text-text-secondary">{t("note")}</Text>
+                <Text className="mt-2 font-jakarta text-xs leading-4 text-text-secondary">
+                    {t(dataMode === "demo" ? "demoNote" : "note")}
+                </Text>
                 <View className="mt-3 flex-row gap-2">
                     <Pressable
                         accessibilityRole="button"

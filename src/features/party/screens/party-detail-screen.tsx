@@ -52,6 +52,13 @@ export default function PartyDetailScreen() {
     // const entries = useKhataStore((s) => s.entries);
     const { parties, entries } = useBusinessData();
     const party = parties.find((p) => p.slug === slug || p.id === slug);
+    const partyEntryCounts = useMemo(() => {
+        const linked = entries.filter((entry) => entry.partyId === party?.id);
+        return {
+            debtCount: linked.filter((entry) => entry.kind === "debt").length,
+            unlinkCount: linked.filter((entry) => entry.kind !== "debt" && entry.remote).length,
+        };
+    }, [entries, party?.id]);
     const addEntry = useKhataStore((s) => s.addEntry);
     const updateEntry = useKhataStore((s) => s.updateEntry);
     const deleteEntry = useKhataStore((s) => s.deleteEntry);
@@ -287,9 +294,14 @@ export default function PartyDetailScreen() {
                 message={
                     deleteTarget?.kind === "entry"
                         ? `${debtLabel(deleteTarget.entry.categoryId)} · Rs ${deleteTarget.entry.amount.toLocaleString("en-PK")}`
-                        : rows.length > 0
-                            ? t("list.deleteWithEntries", { name: party.name, count: rows.length })
-                            : t("list.deleteMessage", { name: party.name })
+                        : [
+                            partyEntryCounts.debtCount > 0
+                                ? t("list.deleteWithDebtEntries", { name: party.name, count: partyEntryCounts.debtCount })
+                                : t("list.deleteMessage", { name: party.name }),
+                            ...(partyEntryCounts.unlinkCount > 0
+                                ? [t("list.unlinkEntries", { count: partyEntryCounts.unlinkCount })]
+                                : []),
+                        ].join("\n")
                 }
                 cancelLabel={t("common:actions.no")}
                 confirmLabel={t("list.yesDelete")}
