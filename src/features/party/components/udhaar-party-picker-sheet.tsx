@@ -47,6 +47,7 @@ export function UdhaarPartyPickerSheet({ visible, parties, onSelectParty, onAddP
         <BottomSheet
             visible={visible}
             onClose={close}
+            heightRatio={0.85}
             title={t("udhaar.picker.title")}
             subtitle={t("udhaar.picker.subtitle")}
             footer={

@@ -2,12 +2,12 @@
 
 import { Stack, useLocalSearchParams } from "expo-router";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
-import { Check } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { ChoiceRow } from "@/components/ui/choice-row";
 import { DateTimeField } from "@/components/ui/date-time-field";
 import { Input } from "@/components/ui/form";
 import { PlaceholderScreen } from "@/components/ui/placeholder-screen";
@@ -16,7 +16,6 @@ import { buildLedger, debtLabel } from "@/features/khata/lib/debt";
 import { LedgerHeader, LedgerRowItem } from "@/features/party/components/ledger";
 import { PartyBalanceCard } from "@/features/party/components/party-balance-card";
 import { type ExportInput, exportCsv, exportPdf, exportXlsx } from "@/features/party/lib/party-export";
-import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
 import { colors } from "@/theme/tokens";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
@@ -203,32 +202,18 @@ export default function PartyReportScreen() {
             />
             <BottomSheet visible={sideOpen} onClose={() => setSideOpen(false)} title={t("report.which")}>
                 <View className="gap-2">
-                    {SIDES.map((s) => {
-                        const selected = side === s;
-                        return (
-                            <Pressable
-                                key={s}
-                                accessibilityRole="radio"
-                                accessibilityState={{ checked: selected }}
-                                onPress={() => {
-                                    setSide(s);
-                                    setSideOpen(false);
-                                }}
-                                className={cn(
-                                    "min-h-12 flex-row items-center justify-between rounded-brand-12 border px-3",
-                                    selected ? "border-primary/25 bg-primary-tint" : "border-border-clr bg-white",
-                                )}>
-                                <Text className={cn("font-jakarta-semibold text-sm", selected ? "text-primary" : "text-text-dark")}>
-                                    {sideLabel(s)}
-                                </Text>
-                                {selected ? (
-                                    <View className="h-6 w-6 items-center justify-center rounded-full bg-primary">
-                                        <Check size={14} color="white" strokeWidth={3} />
-                                    </View>
-                                ) : <View className="h-5 w-5 rounded-full border border-border-strong" />}
-                            </Pressable>
-                        );
-                    })}
+                    {SIDES.map((s) => (
+                        <ChoiceRow
+                            key={s}
+                            compact
+                            label={sideLabel(s)}
+                            selected={side === s}
+                            onPress={() => {
+                                setSide(s);
+                                setSideOpen(false);
+                            }}
+                        />
+                    ))}
                 </View>
             </BottomSheet>
         </View>

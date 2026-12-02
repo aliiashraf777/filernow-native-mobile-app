@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, Text, TextInput, View } from "react-native";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { DateTimeField } from "@/components/ui/date-time-field";
+import { DateTimeFields } from "@/components/ui/date-time-fields";
 import { Field, FormButton, Input } from "@/components/ui/form";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { debtLabel, debtSign } from "@/features/khata/lib/debt";
@@ -17,12 +17,11 @@ import {
 } from "@/features/khata/types/types";
 import { cn } from "@/lib/cn";
 import { entryTime, localDate, localTime } from "@/lib/date-format";
+import { useSheetSwap } from "@/lib/sheet-swap";
 import { colors } from "@/theme/tokens";
 
 export type DebtEntryPayload = Omit<IExpenseEntry, "id">;
 type Errors = { amount?: string; type?: string };
-
-const SHEET_SWAP_DELAY = 350;
 
 type Props = {
     visible: boolean;
@@ -46,21 +45,17 @@ export function DebtEntrySheet({ visible, party, sign, editing, defaultCategoryI
     const [time, setTime] = useState(localTime());
     const [note, setNote] = useState("");
     const [errors, setErrors] = useState<Errors>({});
-    const [paused, setPaused] = useState(false);
     const [typePickerOpen, setTypePickerOpen] = useState(false);
+    const swap = useSheetSwap();
 
     const selectedType = options.find((option) => option.categoryId === categoryId);
     const typeOptions = options.map((option) => ({ value: option.categoryId, label: debtLabel(option.categoryId) }));
 
-    const openTypePicker = () => {
-        if (paused) return;
-        setPaused(true);
-        setTimeout(() => setTypePickerOpen(true), SHEET_SWAP_DELAY);
-    };
+    const openTypePicker = () => swap.open(() => setTypePickerOpen(true));
 
     const closeTypePicker = () => {
         setTypePickerOpen(false);
-        setTimeout(() => setPaused(false), SHEET_SWAP_DELAY);
+        swap.back();
     };
 
     const openKey = visible ? (editing?.id ?? "new") : null;
@@ -112,8 +107,9 @@ export function DebtEntrySheet({ visible, party, sign, editing, defaultCategoryI
     return (
         <>
             <BottomSheet
-                visible={visible && !paused}
+                visible={visible && !swap.paused}
                 onClose={onClose}
+                heightRatio={0.85}
                 title={t(gave ? "entry.gaveTitle" : "entry.gotTitle", { name: party.name })}
                 subtitle={editing ? t("entry.editSubtitle") : t("entry.subtitle")}
                 headerLeading={
@@ -171,18 +167,16 @@ export function DebtEntrySheet({ visible, party, sign, editing, defaultCategoryI
                     </View>
                 </View>
 
-                <View className="mb-4 flex-row gap-3">
-                    <View className="flex-1">
-                        <Field label={t("entry.date")} required className="mb-0">
-                            <DateTimeField mode="date" value={date} onChange={setDate} placeholder={t("entry.choose")} />
-                        </Field>
-                    </View>
-                    <View className="flex-1">
-                        <Field label={t("entry.time")} className="mb-0">
-                            <DateTimeField mode="time" value={time} onChange={setTime} placeholder={t("entry.choose")} />
-                        </Field>
-                    </View>
-                </View>
+                <DateTimeFields
+                    dateLabel={t("entry.date")}
+                    dateValue={date}
+                    onDateChange={setDate}
+                    datePlaceholder={t("entry.choose")}
+                    timeLabel={t("entry.time")}
+                    timeValue={time}
+                    onTimeChange={setTime}
+                    timePlaceholder={t("entry.choose")}
+                />
 
                 <Field label={t("entry.note")} hint={t("entry.noteHint")}>
                     <TextInput

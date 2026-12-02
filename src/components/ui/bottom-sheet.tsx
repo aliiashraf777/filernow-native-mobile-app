@@ -16,12 +16,12 @@ const OPEN_MS = 300;
 const CLOSE_MS = 220;
 const DISMISS_DISTANCE = 110; // px dragged down before release closes the sheet
 const DISMISS_VELOCITY = 900;
-/** Every sheet opens at the same height (share of the screen) so they all feel consistent; content scrolls inside. */
-const SHEET_HEIGHT_RATIO = 0.5;
 
 type Props = {
     visible: boolean;
     onClose: () => void;
+    /** Share of the screen height for the sheet; content scrolls inside. */
+    heightRatio?: number;
     title?: string;
     subtitle?: string;
     headerLeading?: ReactNode;
@@ -41,14 +41,25 @@ type Props = {
  *
  * Controlled: flip `visible` to open/close; the exit animation plays before the modal unmounts.
  */
-export function BottomSheet({ visible, onClose, title, subtitle, headerLeading, children, footer, headerAction, hideCloseButton }: Props) {
+export function BottomSheet({
+    visible,
+    onClose,
+    heightRatio = 0.5,
+    title,
+    subtitle,
+    headerLeading,
+    children,
+    footer,
+    headerAction,
+    hideCloseButton,
+}: Props) {
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
     const { height } = useWindowDimensions();
     const { onAreaLayout, resetBase, keyboardOpen, overlap, maxSheet } = useSheetKeyboardLayout();
     const [mounted, setMounted] = useState(visible);
     // Fixed height; only shrinks when the keyboard leaves less room.
-    const sheetHeight = Math.min(maxSheet, Math.round(height * SHEET_HEIGHT_RATIO));
+    const sheetHeight = Math.min(maxSheet, Math.round(height * heightRatio));
 
     const progress = useSharedValue(0); // 0 = hidden, 1 = open
     const drag = useSharedValue(0); // finger offset while dragging down

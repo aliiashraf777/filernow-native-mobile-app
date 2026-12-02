@@ -10,6 +10,7 @@ import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { Input } from "@/components/ui/form";
 import { PlaceholderScreen } from "@/components/ui/placeholder-screen";
 import { DataModeBar } from "@/features/khata/components/data-mode-bar";
+import { SortButton } from "@/features/khata/components/sort-button";
 import { buildLedger, debtLabel, partyTypeLabel } from "@/features/khata/lib/debt";
 import { useKhataStore } from "@/features/khata/store/khata-store";
 import { DEBT_TYPE_META, type IExpenseEntry } from "@/features/khata/types/types";
@@ -202,18 +203,13 @@ export default function PartyDetailScreen() {
                                             autoCorrect={false}
                                         />
                                     </View>
-                                    <Pressable
-                                        accessibilityRole="button"
-                                        accessibilityLabel={t("detail.sortA11y")}
+                                    <SortButton
+                                        active={sortOrder === "oldest"}
                                         onPress={() => setSortOpen(true)}
-                                        className="h-12 w-12 items-center justify-center rounded-brand-8 border border-border-clr bg-white active:bg-page-bg">
-                                        <SymbolView
-                                            name={{ ios: "arrow.up.arrow.down", android: "sort", web: "sort" }}
-                                            size={18}
-                                            tintColor={colors["text-secondary"]}
-                                        />
-                                        {sortOrder === "oldest" ? <View className="absolute right-2 top-2 h-2 w-2 rounded-full bg-primary" /> : null}
-                                    </Pressable>
+                                        label={t("detail.sortA11y")}
+                                        size="large"
+                                        androidIcon="sort"
+                                    />
                                 </View>
                             </View>
                             <LedgerHeader count={shown.length} />
@@ -306,7 +302,7 @@ export default function PartyDetailScreen() {
                 cancelLabel={t("common:actions.no")}
                 confirmLabel={t("list.yesDelete")}
                 destructive
-                onCancel={() => setDeleteTarget(null)}
+                onClose={() => setDeleteTarget(null)}
                 onConfirm={() => {
                     if (deleteTarget?.kind === "entry") deleteEntry(deleteTarget.entry.id);
                     else if (deleteTarget?.kind === "party" && deleteParty(party.id, true)) router.replace(PARTY_BASE as never);

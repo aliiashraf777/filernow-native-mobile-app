@@ -45,6 +45,7 @@ export function PartyFormSheet({ visible, party, defaultType = "customer", onClo
         <BottomSheet
             visible={visible}
             onClose={onClose}
+            heightRatio={0.85}
             title={party ? t("form.editTitle") : t("form.addTitle")}
             subtitle={t("form.subtitle")}
             footer={

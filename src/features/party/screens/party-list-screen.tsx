@@ -312,7 +312,7 @@ export default function PartyListScreen() {
                 cancelLabel={t("common:actions.no")}
                 confirmLabel={t("list.yesDelete")}
                 destructive
-                onCancel={() => setDeleteTarget(null)}
+                onClose={() => setDeleteTarget(null)}
                 onConfirm={() => {
                     if (deleteTarget) deleteParty(deleteTarget.party.id, true);
                 }}

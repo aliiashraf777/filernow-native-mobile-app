@@ -53,7 +53,7 @@ export function DataModeBar() {
                 message={t(isDemo ? "mode.startFreshMessage" : "mode.loadDemoMessage")}
                 cancelLabel={t("common:actions.no")}
                 confirmLabel={t("common:actions.yes")}
-                onCancel={() => setConfirmOpen(false)}
+                onClose={() => setConfirmOpen(false)}
                 onConfirm={apply}
                 destructive={isDemo}
             />

@@ -9,7 +9,7 @@ type Props = {
     message: string;
     cancelLabel: string;
     confirmLabel: string;
-    onCancel: () => void;
+    onClose: () => void;
     onConfirm: () => void;
     destructive?: boolean;
 };
@@ -20,7 +20,7 @@ export function ConfirmModal({
     message,
     cancelLabel,
     confirmLabel,
-    onCancel,
+    onClose,
     onConfirm,
     destructive = false,
 }: Props) {
@@ -30,12 +30,12 @@ export function ConfirmModal({
             transparent
             animationType="fade"
             statusBarTranslucent
-            onRequestClose={onCancel}>
+            onRequestClose={onClose}>
             <View className="flex-1 items-center justify-center bg-text-dark/55 px-5">
                 <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={cancelLabel}
-                    onPress={onCancel}
+                    onPress={onClose}
                     className="absolute inset-0"
                 />
                 <View className="w-full max-w-[420px] rounded-brand-24 bg-white p-5">
@@ -54,7 +54,7 @@ export function ConfirmModal({
                         <Pressable
                             accessibilityRole="button"
                             accessibilityLabel={cancelLabel}
-                            onPress={onCancel}
+                            onPress={onClose}
                             hitSlop={8}
                             className="ml-auto h-10 w-10 items-center justify-center rounded-brand-12 bg-surface-muted active:opacity-70">
                             <X size={18} className="text-text-secondary" strokeWidth={2.2} />
@@ -73,7 +73,7 @@ export function ConfirmModal({
                     <View className="mt-5 flex-row gap-3">
                         <Pressable
                             accessibilityRole="button"
-                            onPress={onCancel}
+                            onPress={onClose}
                             className="min-h-12 flex-1 items-center justify-center rounded-brand-12 border border-border-strong bg-white active:bg-page-bg">
                             <Text className="font-jakarta-semibold text-sm text-text-secondary">
                                 {cancelLabel}
@@ -83,7 +83,7 @@ export function ConfirmModal({
                             accessibilityRole="button"
                             onPress={() => {
                                 onConfirm();
-                                onCancel();
+                                onClose();
                             }}
                             className={cn(
                                 "min-h-12 flex-1 items-center justify-center rounded-brand-12 active:opacity-85",

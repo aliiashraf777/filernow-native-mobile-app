@@ -72,6 +72,7 @@ export function BulkPartySheet({ visible, existing, defaultType = "customer", on
         <BottomSheet
             visible={visible}
             onClose={onClose}
+            heightRatio={0.85}
             title={t("title")}
             subtitle={t("subtitle")}
             footer={

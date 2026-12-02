@@ -84,6 +84,7 @@ export function BusinessSwitcherSheet({ visible, mode, onModeChange, onClose }: 
             <BottomSheet
                 visible={visible}
                 onClose={close}
+                heightRatio={0.85}
                 title={t("addTitle")}
                 subtitle={t("addSubtitle")}
                 footer={

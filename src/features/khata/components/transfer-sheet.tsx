@@ -43,6 +43,7 @@ export function TransferSheet({ visible, onClose }: Props) {
         <BottomSheet
             visible={visible}
             onClose={onClose}
+            heightRatio={0.85}
             title="Paisay Transfer Karein"
             subtitle="Ek card se doosre card mein"
             footer={

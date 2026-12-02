@@ -29,25 +29,25 @@ export function TransactionSortSheet({ visible, value, onChange, onClose }: Prop
         <BottomSheet
             visible={visible}
             onClose={onClose}
-            title={t("daily.sort.title")}
-            subtitle={t("daily.sort.subtitle")}>
+            title={t("sort.title")}
+            subtitle={t("sort.subtitle")}>
             <View className="mb-4 flex-row items-center gap-3 rounded-brand-12 border border-primary/15 bg-primary-tint p-3">
                 <View className="h-10 w-10 items-center justify-center rounded-brand-12 bg-white">
                     <ListFilter size={18} className="text-primary" />
                 </View>
                 <View className="flex-1">
-                    <Text className="font-jakarta-semibold text-[11px] text-text-secondary">{t("daily.sort.currentOrder")}</Text>
+                    <Text className="font-jakarta-semibold text-[11px] text-text-secondary">{t("sort.currentOrder")}</Text>
                     <Text numberOfLines={1} className="mt-0.5 font-jakarta-bold text-sm text-text-dark">
-                        {t(`daily.sort.${value}`)}
+                        {t(`sort.${value}`)}
                     </Text>
                 </View>
                 <View className="rounded-full bg-white px-2.5 py-1">
-                    <Text className="font-jakarta-semibold text-[10px] text-primary">{t("daily.sort.active")}</Text>
+                    <Text className="font-jakarta-semibold text-[10px] text-primary">{t("sort.active")}</Text>
                 </View>
             </View>
 
             <View className="mb-2 flex-row items-center gap-2">
-                <Text className="font-jakarta-bold text-xs text-text-dark">{t("daily.sort.optionsTitle")}</Text>
+                <Text className="font-jakarta-bold text-xs text-text-dark">{t("sort.optionsTitle")}</Text>
                 <View className="rounded-full bg-page-bg px-2 py-0.5">
                     <Text className="font-jakarta-semibold text-[10px] text-text-secondary">{SORT_OPTIONS.length}</Text>
                 </View>
@@ -74,10 +74,10 @@ export function TransactionSortSheet({ visible, value, onChange, onClose }: Prop
                             </View>
                             <View className="flex-1">
                                 <Text className={cn("font-jakarta-semibold text-sm", selected ? "text-primary" : "text-text-dark")}>
-                                    {t(`daily.sort.${option}`)}
+                                    {t(`sort.${option}`)}
                                 </Text>
                                 <Text className="mt-0.5 font-jakarta text-[11px] leading-4 text-text-secondary-muted">
-                                    {t(`daily.sort.descriptions.${option}`)}
+                                    {t(`sort.descriptions.${option}`)}
                                 </Text>
                             </View>
                             {selected ? (

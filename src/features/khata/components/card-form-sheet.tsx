@@ -76,6 +76,7 @@ export function CardFormSheet({ visible, card, onClose, onSubmit }: Props) {
         <BottomSheet
             visible={visible}
             onClose={onClose}
+            heightRatio={0.85}
             title={card ? "Card Edit Karein" : "Naya Card Add Karein"}
             subtitle="Bank ya wallet ka card, balance yahan track hoga"
             footer={<FormButton label={card ? "Update Karein" : "Card Save Karein"} disabled={!valid || saving} onPress={submit} />}>

@@ -15,12 +15,14 @@ import { DataModeBar } from "@/features/khata/components/data-mode-bar";
 import { DetailedEntrySheet } from "@/features/khata/components/detailed-entry-sheet";
 import { ExportFlow } from "@/features/khata/components/export-flow";
 import { PaginationBar } from "@/features/khata/components/pagination-bar";
+import { SortButton } from "@/features/khata/components/sort-button";
 import { StatCard, type StatCtaVariant } from "@/features/khata/components/stat-card";
 import { StatsToggleBar } from "@/features/khata/components/stats-toggle-bar";
 import { TransactionListHeader } from "@/features/khata/components/transaction-list-header";
 import { TransactionRow } from "@/features/khata/components/transaction-row";
 import { TransactionSortSheet } from "@/features/khata/components/transaction-sort-sheet";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
+import { usePagedList } from "@/features/khata/hooks/use-paged-list";
 import { TRANSACTION_COMPARATORS, type TransactionSortKey } from "@/features/khata/lib/transaction-sort";
 import { useDailyStats } from "@/features/khata/hooks/use-daily-stats";
 import { pkr } from "@/features/khata/lib/debt";
@@ -28,15 +30,13 @@ import type { TransactionsExport } from "@/features/khata/lib/export-transaction
 import { useKhataStore } from "@/features/khata/store/khata-store";
 import type { FilterTab, IExpenseEntry } from "@/features/khata/types/types";
 import { localDate } from "@/lib/date-format";
+import { afterSheetClose } from "@/lib/sheet-swap";
 import { toast } from "@/lib/toast";
 import { colors } from "@/theme/tokens";
 
 const PAGE_SIZE = 10;
 /** Add button on the stat cards: "pencil" | "button" | "none". The sticky "+ Add Entry" works either way. */
 const STAT_CTA: StatCtaVariant = "pencil";
-
-// Two native modals can't swap in the same frame on iOS: let the first one finish closing.
-const afterClose = (fn: () => void) => setTimeout(fn, 350);
 
 const TABS: FilterTab[] = ["all", "income", "expense", "debt"];
 
@@ -59,7 +59,6 @@ export default function DailyKhataScreen() {
     const [editing, setEditing] = useState<IExpenseEntry | null>(null);
     const [categoriesOpen, setCategoriesOpen] = useState(false);
     const [showStats, setShowStats] = useState(false); // charts are hidden until the user asks
-    const [page, setPage] = useState(1);
 
     const categoryLabel = useMemo(() => new Map(categories.map((c) => [c.id, c.label])), [categories]);
     const labelOf = (id: string) => categoryLabel.get(id) ?? t("daily.list.uncategorized");
@@ -85,18 +84,7 @@ export default function DailyKhataScreen() {
             .sort(TRANSACTION_COMPARATORS[sortKey]);
     }, [entries, filter, q, sortKey, categoryLabel]);
 
-    // back to page 1 whenever the list itself changes shape
-    const listKey = `${filter}|${q}|${sortKey}`;
-    const [pageKey, setPageKey] = useState(listKey);
-    if (pageKey !== listKey) {
-        setPageKey(listKey);
-        setPage(1);
-    }
-
-    // deleting the last row of the last page must not leave us on an empty page
-    const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
-    const safePage = Math.min(page, pages);
-    const pageRows = useMemo(() => shown.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE), [shown, safePage]);
+    const { page: safePage, setPage, pageRows } = usePagedList(shown, PAGE_SIZE, `${filter}|${q}|${sortKey}`);
 
     const confirmDelete = (entry: IExpenseEntry) =>
         Alert.alert(t("deleteEntry.title"), `${entry.subject} · ${pkr(entry.amount)}`, [
@@ -198,18 +186,7 @@ export default function DailyKhataScreen() {
                             onQueryChange={setQ}
                             searchPlaceholder={t("daily.list.search")}
                             action={
-                                <Pressable
-                                    accessibilityRole="button"
-                                    accessibilityLabel={t("daily.a11y.sort")}
-                                    onPress={() => setSortOpen(true)}
-                                    className="h-9 w-9 items-center justify-center rounded-brand-8 border border-border-clr bg-white active:bg-page-bg">
-                                    <SymbolView
-                                        name={{ ios: "arrow.up.arrow.down", android: "swap_vert", web: "swap_vert" }}
-                                        size={17}
-                                        tintColor={colors["text-secondary"]}
-                                    />
-                                    {sortKey !== "date_desc" ? <View className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-primary" /> : null}
-                                </Pressable>
+                                <SortButton active={sortKey !== "date_desc"} onPress={() => setSortOpen(true)} label={t("daily.a11y.sort")} />
                             }
                         />
                     </View>
@@ -255,7 +232,7 @@ export default function DailyKhataScreen() {
                 visible={addOpen}
                 onSelect={(kind) => {
                     setAddOpen(false);
-                    afterClose(() => onCta(kind));
+                    afterSheetClose(() => onCta(kind));
                 }}
                 onClose={() => setAddOpen(false)}
             />

@@ -68,6 +68,7 @@ export function CategoryManagerSheet({ visible, onClose }: Props) {
             <BottomSheet
                 visible={visible}
                 onClose={onClose}
+                heightRatio={0.85}
                 title={t("categoryManager.title")}
                 subtitle={t("categoryManager.subtitle")}>
                 <View className="mb-4">
@@ -219,7 +220,7 @@ export function CategoryManagerSheet({ visible, onClose }: Props) {
                 cancelLabel={t("common:actions.cancel")}
                 confirmLabel={t("common:actions.delete")}
                 destructive
-                onCancel={() => setDeleting(null)}
+                onClose={() => setDeleting(null)}
                 onConfirm={() => {
                     if (deleting) void deleteCategory(deleting.id);
                 }}

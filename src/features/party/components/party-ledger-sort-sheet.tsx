@@ -1,12 +1,12 @@
 // nativeApp\src\features\party\components\party-ledger-sort-sheet.tsx
 
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, Check } from "lucide-react-native";
+import { ArrowDownWideNarrow, ArrowUpNarrowWide } from "lucide-react-native";
 import type { LucideIcon } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { cn } from "@/lib/cn";
+import { ChoiceRow } from "@/components/ui/choice-row";
 
 export type PartyLedgerSortOrder = "newest" | "oldest";
 
@@ -44,30 +44,16 @@ export function PartyLedgerSortSheet({ visible, value, onChange, onClose }: Prop
                 {OPTIONS.map(({ value: option, icon: Icon }) => {
                     const selected = option === value;
                     return (
-                        <Pressable
+                        <ChoiceRow
                             key={option}
-                            accessibilityRole="radio"
-                            accessibilityState={{ checked: selected }}
+                            icon={Icon}
+                            label={t(option)}
+                            selected={selected}
                             onPress={() => {
                                 onChange(option);
                                 onClose();
                             }}
-                            className={cn(
-                                "min-h-14 flex-row items-center gap-3 rounded-brand-12 border px-3 active:opacity-80",
-                                selected ? "border-primary/25 bg-primary-tint" : "border-border-clr bg-white",
-                            )}>
-                            <View className={cn("h-9 w-9 items-center justify-center rounded-brand-8", selected ? "bg-white" : "bg-page-bg")}>
-                                <Icon size={17} className={selected ? "text-primary" : "text-text-secondary"} />
-                            </View>
-                            <Text className={cn("flex-1 font-jakarta-semibold text-sm", selected ? "text-primary" : "text-text-dark")}>
-                                {t(option)}
-                            </Text>
-                            {selected ? (
-                                <View className="h-6 w-6 items-center justify-center rounded-full bg-primary">
-                                    <Check size={14} color="white" strokeWidth={3} />
-                                </View>
-                            ) : <View className="h-5 w-5 rounded-full border border-border-strong" />}
-                        </Pressable>
+                        />
                     );
                 })}
             </View>

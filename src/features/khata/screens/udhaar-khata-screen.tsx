@@ -10,6 +10,7 @@ import { useActiveBusiness } from "@/features/business/store/business-store";
 import { DataModeBar } from "@/features/khata/components/data-mode-bar";
 import { ExportFlow } from "@/features/khata/components/export-flow";
 import { PaginationBar } from "@/features/khata/components/pagination-bar";
+import { SortButton } from "@/features/khata/components/sort-button";
 import { StatCard } from "@/features/khata/components/stat-card";
 import { StatsToggleBar } from "@/features/khata/components/stats-toggle-bar";
 import { TransactionListHeader } from "@/features/khata/components/transaction-list-header";
@@ -18,6 +19,7 @@ import { TransactionSortSheet } from "@/features/khata/components/transaction-so
 import { UdhaarActivityChart } from "@/features/khata/components/udhaar-activity-chart";
 import { UdhaarBalanceRow } from "@/features/khata/components/udhaar-balance-row";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
+import { usePagedList } from "@/features/khata/hooks/use-paged-list";
 import { TRANSACTION_COMPARATORS, type TransactionSortKey } from "@/features/khata/lib/transaction-sort";
 import { useUdhaarStats } from "@/features/khata/hooks/use-udhaar-stats";
 import { debtBalances, debtKey, debtLabel, debtSign, pkr } from "@/features/khata/lib/debt";
@@ -29,6 +31,7 @@ import { PartyFormSheet } from "@/features/party/components/party-form-sheet";
 import { UdhaarPartyPickerSheet } from "@/features/party/components/udhaar-party-picker-sheet";
 import { PARTY_BASE, partyHref } from "@/features/party/lib/party";
 import { localDate } from "@/lib/date-format";
+import { afterSheetClose } from "@/lib/sheet-swap";
 import { colors } from "@/theme/tokens";
 
 import { UdhaarGuideSheet } from "@/features/khata/components/udhaar-guide-sheet";
@@ -43,9 +46,6 @@ const NEW_PARTY = "__new__";
 const BALANCE_PREVIEW = 4;
 
 const noop = () => { };
-// Two native modals can't swap in the same frame on iOS: let the first one finish closing.
-const afterClose = (fn: () => void) => setTimeout(fn, 350);
-
 export default function UdhaarKhataScreen() {
     const { t } = useTranslation(["khata", "common"]);
     const router = useRouter();
@@ -61,7 +61,6 @@ export default function UdhaarKhataScreen() {
     const [q, setQ] = useState("");
     const [sortKey, setSortKey] = useState<TransactionSortKey>("date_desc");
     const [sortOpen, setSortOpen] = useState(false);
-    const [page, setPage] = useState(1);
     const [exportOpen, setExportOpen] = useState(false);
     const [showStats, setShowStats] = useState(false); // chart is hidden until the user asks
     const [guideOpen, setGuideOpen] = useState(false)
@@ -110,18 +109,7 @@ export default function UdhaarKhataScreen() {
             .sort(TRANSACTION_COMPARATORS[sortKey]);
     }, [debtEntries, filter, q, sortKey]);
 
-    // back to page 1 whenever the list itself changes shape
-    const listKey = `${filter}|${q}|${sortKey}`;
-    const [pageKey, setPageKey] = useState(listKey);
-    if (pageKey !== listKey) {
-        setPageKey(listKey);
-        setPage(1);
-    }
-
-    // deleting the last row of the last page must not leave us on an empty page
-    const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
-    const safePage = Math.min(page, pages);
-    const pageRows = useMemo(() => shown.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE), [shown, safePage]);
+    const { page: safePage, setPage, pageRows } = usePagedList(shown, PAGE_SIZE, `${filter}|${q}|${sortKey}`);
 
     const startEntry = (s: 1 | -1) => {
         setSign(s);
@@ -131,14 +119,14 @@ export default function UdhaarKhataScreen() {
 
     const onPickParty = (id: string) => {
         setPickerOpen(false);
-        if (id === NEW_PARTY) return afterClose(() => setPartyFormOpen(true));
+        if (id === NEW_PARTY) return afterSheetClose(() => setPartyFormOpen(true));
         const party = partyById.get(id);
-        if (party) afterClose(() => setSheet({ open: true, party, editing: null }));
+        if (party) afterSheetClose(() => setSheet({ open: true, party, editing: null }));
     };
 
     const onPartySaved = (v: NewParty) => {
         const party = addParty(v); // returns the new party so we can continue straight into the entry sheet
-        afterClose(() => setSheet({ open: true, party, editing: null }));
+        afterSheetClose(() => setSheet({ open: true, party, editing: null }));
     };
 
     const openEdit = (entry: IExpenseEntry) => {
@@ -240,18 +228,7 @@ export default function UdhaarKhataScreen() {
                             onQueryChange={setQ}
                             searchPlaceholder={t("udhaar.list.search")}
                             action={
-                                <Pressable
-                                    accessibilityRole="button"
-                                    accessibilityLabel={t("udhaar.a11y.sort")}
-                                    onPress={() => setSortOpen(true)}
-                                    className="h-9 w-9 items-center justify-center rounded-brand-8 border border-border-clr bg-white active:bg-page-bg">
-                                    <SymbolView
-                                        name={{ ios: "arrow.up.arrow.down", android: "swap_vert", web: "swap_vert" }}
-                                        size={17}
-                                        tintColor={colors["text-secondary"]}
-                                    />
-                                    {sortKey !== "date_desc" ? <View className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-primary" /> : null}
-                                </Pressable>
+                                <SortButton active={sortKey !== "date_desc"} onPress={() => setSortOpen(true)} label={t("udhaar.a11y.sort")} />
                             }
                         />
                     </View>

@@ -7,7 +7,6 @@ import {
     ArrowUpRight,
     BadgeCheck,
     CalendarDays,
-    Check,
     ListFilter,
     RotateCcw,
     Users,
@@ -17,7 +16,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { cn } from "@/lib/cn";
+import { ChoiceRow } from "@/components/ui/choice-row";
 
 export type BalanceFilter = "all" | "get" | "give" | "settled";
 export type SortBy = "recent" | "name" | "balance";
@@ -34,39 +33,6 @@ const SORTS: { value: SortBy; icon: LucideIcon }[] = [
     { value: "name", icon: ArrowDownAZ },
     { value: "balance", icon: ArrowDownWideNarrow },
 ];
-
-function Option({
-    label,
-    icon: Icon,
-    selected,
-    onPress,
-}: {
-    label: string;
-    icon: LucideIcon;
-    selected: boolean;
-    onPress: () => void;
-}) {
-    return (
-        <Pressable
-            accessibilityRole="radio"
-            accessibilityState={{ checked: selected }}
-            onPress={onPress}
-            className={cn(
-                "min-h-14 flex-row items-center gap-3 rounded-brand-12 border px-3 active:opacity-80",
-                selected ? "border-primary/25 bg-primary-tint" : "border-border-clr bg-white",
-            )}>
-            <View className={cn("h-9 w-9 items-center justify-center rounded-brand-8", selected ? "bg-white" : "bg-page-bg")}>
-                <Icon size={17} className={selected ? "text-primary" : "text-text-secondary"} />
-            </View>
-            <Text className={cn("flex-1 font-jakarta-semibold text-sm", selected ? "text-primary" : "text-text-dark")}>{label}</Text>
-            {selected ? (
-                <View className="h-6 w-6 items-center justify-center rounded-full bg-primary">
-                    <Check size={14} color="white" strokeWidth={3} />
-                </View>
-            ) : <View className="h-5 w-5 rounded-full border border-border-strong" />}
-        </Pressable>
-    );
-}
 
 type Props = {
     visible: boolean;
@@ -105,14 +71,14 @@ export function PartyFilterSheet({ visible, balanceFilter, sortBy, onBalanceChan
             <Text className="mb-2 font-jakarta-bold text-xs text-text-dark">{t("byBalance")}</Text>
             <View className="gap-2">
                 {BALANCE_FILTERS.map(({ value, icon }) => (
-                    <Option key={value} icon={icon} label={t(value)} selected={balanceFilter === value} onPress={() => onBalanceChange(value)} />
+                    <ChoiceRow key={value} icon={icon} label={t(value)} selected={balanceFilter === value} onPress={() => onBalanceChange(value)} />
                 ))}
             </View>
 
             <Text className="mb-2 mt-4 font-jakarta-bold text-xs text-text-dark">{t("sort")}</Text>
             <View className="gap-2">
                 {SORTS.map(({ value, icon }) => (
-                    <Option key={value} icon={icon} label={t(value)} selected={sortBy === value} onPress={() => onSortChange(value)} />
+                    <ChoiceRow key={value} icon={icon} label={t(value)} selected={sortBy === value} onPress={() => onSortChange(value)} />
                 ))}
             </View>
 

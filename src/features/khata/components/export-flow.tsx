@@ -12,6 +12,7 @@ import {
     exportTransactionsXlsx,
 } from "@/features/khata/lib/export-transactions-data";
 import { cn } from "@/lib/cn";
+import { afterSheetClose } from "@/lib/sheet-swap";
 import { toast } from "@/lib/toast";
 
 type Kind = "pdf" | "xlsx" | "csv";
@@ -22,8 +23,6 @@ const FORMATS = [
     { value: "csv", label: "CSV", hintKey: "csvHint", icon: Table2 },
 ] as const;
 const RUN = { pdf: exportTransactionsPdf, xlsx: exportTransactionsXlsx, csv: exportTransactionsCsv };
-
-const afterClose = (fn: () => void) => setTimeout(fn, 350);
 
 type Props = {
     visible: boolean;
@@ -60,7 +59,7 @@ export function ExportFlow({ visible, onClose, title, baseName, count, emptyMess
             return;
         }
         onClose();
-        afterClose(() => void run(mode));
+        afterSheetClose(() => void run(mode));
     };
 
     const actions = [

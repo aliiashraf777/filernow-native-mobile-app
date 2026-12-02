@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, Text, TextInput, View } from "react-native";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { DateTimeField } from "@/components/ui/date-time-field";
+import { DateTimeFields } from "@/components/ui/date-time-fields";
 import { Field, FormButton, Input } from "@/components/ui/form";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
@@ -14,14 +14,13 @@ import { type IExpenseEntry } from "@/features/khata/types/types";
 import { PartyFormSheet } from "@/features/party/components/party-form-sheet";
 import { cn } from "@/lib/cn";
 import { entryTime, localDate, localTime } from "@/lib/date-format";
+import { useSheetSwap } from "@/lib/sheet-swap";
 import { colors } from "@/theme/tokens";
 
 type Kind = "income" | "expense";
 type Props = { visible: boolean; kind: Kind; editing?: IExpenseEntry | null; onClose: () => void };
 type Errors = { subject?: string; amount?: string; category?: string };
 type Picker = "party" | "category" | "card";
-
-const SHEET_SWAP_DELAY = 350;
 
 export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
     const { t } = useTranslation(["khata", "common"]);
@@ -41,9 +40,9 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
     const [partyId, setPartyId] = useState("");
     const [note, setNote] = useState("");
     const [errors, setErrors] = useState<Errors>({});
-    const [paused, setPaused] = useState(false);
     const [picker, setPicker] = useState<Picker | null>(null);
     const [partyFormOpen, setPartyFormOpen] = useState(false);
+    const swap = useSheetSwap();
 
     const income = kind === "income";
     const KindIcon = income ? ArrowDownLeft : ArrowUpRight;
@@ -58,26 +57,18 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
             .map((card) => ({ value: card.id, label: `${card.label} · ${pkr(card.balance)}` })),
     ];
 
-    const openPicker = (next: Picker) => {
-        if (paused) return;
-        setPaused(true);
-        setTimeout(() => setPicker(next), SHEET_SWAP_DELAY);
-    };
+    const openPicker = (next: Picker) => swap.open(() => setPicker(next));
 
     const closePicker = () => {
         setPicker(null);
-        setTimeout(() => setPaused(false), SHEET_SWAP_DELAY);
+        swap.back();
     };
 
-    const openPartyForm = () => {
-        if (paused) return;
-        setPaused(true);
-        setTimeout(() => setPartyFormOpen(true), SHEET_SWAP_DELAY);
-    };
+    const openPartyForm = () => swap.open(() => setPartyFormOpen(true));
 
     const closePartyForm = () => {
         setPartyFormOpen(false);
-        setTimeout(() => setPaused(false), SHEET_SWAP_DELAY);
+        swap.back();
     };
 
     const openKey = visible ? `${editing?.id ?? "new"}:${kind}` : null;
@@ -139,8 +130,9 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
     return (
         <>
             <BottomSheet
-                visible={visible && !paused}
+                visible={visible && !swap.paused}
                 onClose={onClose}
+                heightRatio={0.85}
                 title={t(editing ? "daily.entry.editTitle" : "daily.entry.title", { kind: t(`kind.${kind}`) })}
                 subtitle={t(`daily.entry.${kind}Subtitle`)}
                 headerLeading={
@@ -238,18 +230,16 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
                     </Pressable>
                 </Field>
 
-                <View className="mb-4 flex-row gap-3">
-                    <View className="flex-1">
-                        <Field label={t("daily.entry.date")} required className="mb-0">
-                            <DateTimeField mode="date" value={date} onChange={setDate} placeholder={t("daily.entry.choose")} />
-                        </Field>
-                    </View>
-                    <View className="flex-1">
-                        <Field label={t("daily.entry.time")} className="mb-0">
-                            <DateTimeField mode="time" value={time} onChange={setTime} placeholder={t("daily.entry.choose")} />
-                        </Field>
-                    </View>
-                </View>
+                <DateTimeFields
+                    dateLabel={t("daily.entry.date")}
+                    dateValue={date}
+                    onDateChange={setDate}
+                    datePlaceholder={t("daily.entry.choose")}
+                    timeLabel={t("daily.entry.time")}
+                    timeValue={time}
+                    onTimeChange={setTime}
+                    timePlaceholder={t("daily.entry.choose")}
+                />
 
                 <Field label={t("daily.entry.note")} hint={t("daily.entry.noteHint")}>
                     <TextInput
