@@ -54,6 +54,8 @@ Cash is represented by leaving `account_id` out of the eventual API request. A c
 
 Udhaar entries and party records remain phone records. They do not use the income and expense upload queue.
 
+Deleting a party deletes its linked Udhaar entries, but keeps linked income and expense records and removes their party association. This applies to restored phone entries, queued entries, and server entries linked through the phone's `entryPartyLinks` map. The queue is not canceled, and no server transaction is deleted; the party association is phone-side data.
+
 ### Demo
 
 Demo data is a separate practice book. It is not sent to the server and is not included in Live backups.
@@ -68,6 +70,8 @@ Check that the user is signed in
         |
         v
 Refresh categories, cards, and transactions
+        |
+        +---- refresh failed ----> stop before upload and show the refresh error
         |
         v
 For each pending entry, find or create its server category
@@ -86,7 +90,7 @@ Refresh transactions and confirm by server ID or client_request_id
         +---- failed or not visible ----> keep it for another attempt
 ```
 
-The queue is processed one entry at a time. A failure for one entry does not intentionally delete other entries. The user sees aggregate progress rather than a retry button on every row.
+The initial refresh must succeed before queue processing begins. The queue is then processed one entry at a time. A failure for one entry does not intentionally delete other entries. The user sees aggregate progress rather than a retry button on every row; when no entries sync and an upload fails, the failure toast includes the first upload error.
 
 The server must make the create request idempotent. In plain words, sending the same request twice must result in one saved entry, not two. The unique key is scoped to the authenticated business and `client_request_id`. The transaction list must return that request ID so the app can confirm an entry when the first response was lost.
 
@@ -127,6 +131,7 @@ Restore is additive. It compares IDs, adds missing records, and leaves existing 
 | New app income and expense | Per business pending queue | Yes, after user presses Sync | Yes, including queue identity |
 | Dashboard imported income and expense | Phone restored snapshot | No | Yes |
 | Udhaar and parties | Phone business data | No | Yes |
+| Income or expense party associations | Phone entry data or `entryPartyLinks` map | No | Yes |
 | Server cards and categories | Cached server snapshot | No, except missing categories are created before entry upload | Yes |
 | Restored cards and categories without server matches | Phone snapshot | No | Yes |
 | Demo records | Separate practice data | No | No |
@@ -140,14 +145,17 @@ Restore is additive. It compares IDs, adds missing records, and leaves existing 
 5. Restoring a backup never implies permission to create server records.
 6. Demo records never enter the Live queue or Live backup.
 7. Unknown card expiry is serialized as numeric `0` for both expiry fields to satisfy the dashboard's current strict parser. The dashboard displays this as `00/00`; mobile reads the zeros back as unknown, not as a real expiry date.
+8. Deleting a party never deletes or cancels an income or expense record; it only removes the phone-side party association.
 
 ## Failure behavior
 
 | Failure | Expected result |
 |---|---|
 | No sign in | No upload. Pending entries remain on the device. |
+| Initial refresh fails | Do not start queue uploads. Show the refresh error and leave pending entries unchanged. |
 | Category endpoint unavailable | Built in categories keep entry capture usable. A category that cannot be created remains with its entry in the queue. |
 | Entry create times out | Keep the same request ID and retry only after backend idempotency is available. |
+| No entries sync after upload failures | Keep the entries queued and show the first upload error with the failed count. |
 | Entry appears in create response but not yet in list | Keep its acknowledged server ID on the phone until a later refresh confirms it. |
 | Backup file is malformed | Reject the file and do not mutate the store. |
 | Backup row is invalid | Skip the bad row and preserve valid rows. |

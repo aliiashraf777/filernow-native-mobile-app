@@ -20,6 +20,10 @@ Opening or returning to the Digital Khata screen refreshes the server snapshot. 
 
 The queue contains new Live income and expense entries. Udhaar is stored on the phone and is not part of this server upload route. The app keeps category name and colour in each queued envelope, so a missing server category can be created before its entry is sent.
 
+Party associations are also phone-side data. Deleting a party removes its Udhaar entries, but income and expense entries are retained and unlinked, including pending queue entries and server entries associated through the local `entryPartyLinks` map. It does not cancel queued uploads or delete server transactions. No backend endpoint or schema change is needed for this behavior.
+
+The client matches category identity by entry kind and trimmed, case-insensitive name. Income and expense categories with the same name remain distinct. This is consistent with the normalized category creation contract below.
+
 ## Backup is a separate operation
 
 Backup and restore move a portable JSON snapshot between the phone and web dashboard. They do not call a server import endpoint. Restore adds missing records to the phone and never overwrites existing records or uploads imported records.
@@ -136,6 +140,8 @@ The response schema should continue to include the fields the mobile app already
 
 ## Upload order from the app
 
+Before processing the queue, the app refreshes categories, cards, and transactions. If that refresh fails, it stops without attempting uploads and shows the refresh error.
+
 For each pending entry, the app:
 
 1. Finds or creates its category using the category type and name.
@@ -144,7 +150,7 @@ For each pending entry, the app:
 4. Refreshes `GET /api/expenses/transactions`.
 5. Removes the local queued copy only after the server list contains the acknowledged entry by server ID or `client_request_id`.
 
-The queue is stored per business on the phone. A failed item stays saved; a failure for one item must not delete other queued items. The user sees one queue-level result rather than a stream of per-entry errors. The Digital Khata screen has the single manual **Sync Khata** action; future automatic triggers can reuse the same idempotent upload behavior.
+The queue is stored per business on the phone. A failed item stays saved; a failure for one item must not delete other queued items. The user sees one queue-level result rather than a stream of per-entry errors. If no entries sync and an upload fails, the failure message includes the first upload error; a partial result remains summarized by its synced and remaining counts. The Digital Khata screen has the single manual **Sync Khata** action; future automatic triggers can reuse the same idempotent upload behavior.
 
 ## Backend acceptance checks
 
