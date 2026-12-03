@@ -10,6 +10,7 @@ import { suspendLockWhile } from "@/features/app-lock/lib/lock-suspension";
 import { useBusinessStore } from "@/features/business/store/business-store";
 import { BackupGuideSheet } from "@/features/khata/components/backup-guide-sheet";
 import { composeBusinessData } from "@/features/khata/hooks/use-business-data";
+import { categoryKeyOf } from "@/features/khata/lib/category-key";
 import { MIME, deliverFile } from "@/features/khata/lib/export-file";
 import { buildBackup, parseBackup } from "@/features/khata/lib/khata-backup";
 import { EMPTY_DEMO_DATA, EMPTY_LOCAL, EMPTY_REMOTE, useKhataStore } from "@/features/khata/store/khata-store";
@@ -34,8 +35,8 @@ export function KhataBackupPanel() {
             if (
                 backupCategories.some(
                     (category) =>
-                        category.kind === pending.entry.kind &&
-                        category.label.trim().toLowerCase() === pending.categoryName.trim().toLowerCase(),
+                        categoryKeyOf(category.kind, category.label) ===
+                        categoryKeyOf(pending.entry.kind, pending.categoryName),
                 )
             ) {
                 continue;

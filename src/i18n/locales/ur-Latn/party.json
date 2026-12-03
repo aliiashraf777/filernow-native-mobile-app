@@ -63,8 +63,8 @@
     "deleteMessage": "Kya aap waqai {{name}} ko delete karna chahte hain? Yeh amal wapas nahi ho sakega.",
     "deleteWithDebtEntries_one": "{{name}} aur uski {{count}} udhaar entry delete ho jayegi.",
     "deleteWithDebtEntries_other": "{{name}} aur uski {{count}} udhaar entries delete ho jayengi.",
-    "unlinkEntries_one": "{{count}} aamdani/kharchay ki entry server par rahegi aur party se unlink ho jayegi.",
-    "unlinkEntries_other": "{{count}} aamdani/kharchay ki entries server par rahengi aur party se unlink ho jayengi.",
+    "unlinkEntries_one": "{{count}} aamdani/kharcha ki entry mehfooz rahegi aur is party se alag kar di jayegi.",
+    "unlinkEntries_other": "{{count}} aamdani/kharcha ki entries mehfooz rahengi aur is party se alag kar di jayengi.",
     "yesDelete": "Haan, delete"
   },
   "detail": {

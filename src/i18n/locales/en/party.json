@@ -63,8 +63,8 @@
     "deleteMessage": "Are you sure you want to delete {{name}}? This action cannot be undone.",
     "deleteWithDebtEntries_one": "{{name}} and its {{count}} debt entry will be deleted.",
     "deleteWithDebtEntries_other": "{{name}} and its {{count}} debt entries will be deleted.",
-    "unlinkEntries_one": "{{count}} income/expense entry will remain on the server and be unlinked.",
-    "unlinkEntries_other": "{{count}} income/expense entries will remain on the server and be unlinked.",
+    "unlinkEntries_one": "{{count}} income/expense entry will be kept and unlinked from this party.",
+    "unlinkEntries_other": "{{count}} income/expense entries will be kept and unlinked from this party.",
     "yesDelete": "Yes, delete"
   },
   "detail": {

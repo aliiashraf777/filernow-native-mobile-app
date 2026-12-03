@@ -13,6 +13,7 @@ import {
     type RemoteData,
     useKhataStore,
 } from "@/features/khata/store/khata-store";
+import { categoryKey } from "@/features/khata/lib/category-key";
 import type { ICard, ICategory, IExpenseEntry, IParty } from "@/features/khata/types/types";
 
 export type BusinessData = { entries: IExpenseEntry[]; parties: IParty[]; cards: ICard[]; categories: ICategory[]; dataMode: DataMode };
@@ -57,7 +58,6 @@ export function composeBusinessData(
             localOnly: false,
         });
     }
-    const categoryKey = (category: ICategory) => `${category.kind}:${category.label.trim().toLowerCase()}`;
     const categoriesByName = new Map(
         [...(local.categories ?? []), ...categories].map((category) => [categoryKey(category), category]),
     );

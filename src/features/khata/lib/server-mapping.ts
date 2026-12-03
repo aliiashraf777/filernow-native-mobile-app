@@ -1,7 +1,8 @@
 // nativeApp\src\features\khata\lib\server-mapping.ts
 
 import type { ApiCard, ApiCategory, ApiEntry, CategoryColor } from "@/features/khata/api/expenses-api";
-import type { ICard, ICategory, IExpenseEntry } from "@/features/khata/types/types";
+import { categoryKey, categoryKeyOf } from "@/features/khata/lib/category-key";
+import type { EntryKind, ICard, ICategory, IExpenseEntry } from "@/features/khata/types/types";
 
 // Server data → the app's Khata types, so screens keep working unchanged.
 
@@ -39,12 +40,12 @@ export const toCategory = (c: ApiCategory): ICategory | null => {
 
 /** Entries refer to categories by name; this builds the lookup and adds any name we don't know. */
 export function linkCategories(categories: ICategory[], entries: ApiEntry[]) {
-    const byKey = new Map(categories.map((c) => [`${c.kind}:${c.label.toLowerCase()}`, c]));
+    const byKey = new Map(categories.map((c) => [categoryKey(c), c]));
     const extra: ICategory[] = [];
     for (const e of entries) {
         const kind = KIND_OF[e.expense_type];
         if (!kind) continue;
-        const key = `${kind}:${e.category.toLowerCase()}`;
+        const key = categoryKeyOf(kind, e.category);
         if (!byKey.has(key)) {
             // e.g. a category deleted after the entry was made: still show its name
             const synthetic: ICategory = { id: `name:${key}`, label: e.category, kind, color: "neutral" };
@@ -52,7 +53,7 @@ export function linkCategories(categories: ICategory[], entries: ApiEntry[]) {
             extra.push(synthetic);
         }
     }
-    return { all: [...categories, ...extra], idFor: (kind: string, name: string) => byKey.get(`${kind}:${name.toLowerCase()}`)?.id };
+    return { all: [...categories, ...extra], idFor: (kind: EntryKind, name: string) => byKey.get(categoryKeyOf(kind, name))?.id };
 }
 
 export const SERVER_ENTRY_PREFIX = "srv-";

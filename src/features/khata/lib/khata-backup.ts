@@ -44,13 +44,7 @@ export function buildBackup(data: KhataBackupData): KhataBackup {
         cards: data.cards.map((card) => {
             const expiryMonth = card.expiryMonth ?? 0;
             const expiryYear = card.expiryYear ?? 0;
-            const hasExpiry =
-                Number.isInteger(expiryMonth) &&
-                expiryMonth >= 1 &&
-                expiryMonth <= 12 &&
-                Number.isInteger(expiryYear) &&
-                expiryYear >= 0 &&
-                expiryYear <= 99;
+            const hasExpiry = hasValidExpiry(expiryMonth, expiryYear);
             return {
                 id: card.id,
                 label: card.label,
@@ -72,6 +66,8 @@ const str = (v: unknown): v is string => typeof v === "string" && v.length > 0;
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const optStr = (v: unknown) => (typeof v === "string" ? v : undefined);
 const oneOf = <T extends string>(list: readonly T[], v: unknown): v is T => typeof v === "string" && (list as readonly string[]).includes(v);
+const hasValidExpiry = (month: unknown, year: unknown): boolean =>
+    num(month) && num(year) && Number.isInteger(month) && Number.isInteger(year) && month >= 1 && month <= 12 && year >= 0 && year <= 99;
 
 function cleanEntry(raw: unknown): IExpenseEntry | null {
     if (!isObj(raw)) return null;
@@ -104,31 +100,16 @@ function cleanCategory(raw: unknown): ICategory | null {
 function cleanCard(raw: unknown): ICard | null {
     if (!isObj(raw) || !str(raw.id) || !str(raw.label) || !str(raw.last4)) return null;
     if (!num(raw.balance) || !oneOf(GRADIENTS, raw.gradient)) return null;
-    const expiryMonth =
-        num(raw.expiryMonth) &&
-        num(raw.expiryYear) &&
-        raw.expiryMonth >= 1 &&
-        raw.expiryMonth <= 12 &&
-        raw.expiryYear >= 0 &&
-        raw.expiryYear <= 99
-            ? raw.expiryMonth
-            : undefined;
-    const expiryYear =
-        num(raw.expiryMonth) &&
-        num(raw.expiryYear) &&
-        raw.expiryMonth >= 1 &&
-        raw.expiryMonth <= 12 &&
-        raw.expiryYear >= 0 &&
-        raw.expiryYear <= 99
-            ? raw.expiryYear
-            : undefined;
+    const expiryMonth = num(raw.expiryMonth) ? raw.expiryMonth : undefined;
+    const expiryYear = num(raw.expiryYear) ? raw.expiryYear : undefined;
+    const hasExpiry = hasValidExpiry(expiryMonth, expiryYear);
     return {
         id: raw.id,
         label: raw.label,
         balance: raw.balance,
         last4: raw.last4,
-        expiryMonth,
-        expiryYear,
+        expiryMonth: hasExpiry ? expiryMonth : undefined,
+        expiryYear: hasExpiry ? expiryYear : undefined,
         gradient: raw.gradient,
     };
 }

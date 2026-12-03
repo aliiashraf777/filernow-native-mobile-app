@@ -21,7 +21,7 @@ import { PartyBalanceCard } from "@/features/party/components/party-balance-card
 import { PartyFormSheet } from "@/features/party/components/party-form-sheet";
 import { ReminderDateSheet } from "@/features/party/components/reminder-date-sheet";
 import { contactBlockReason, openSms, openWhatsApp, reminderText, waDigits } from "@/features/party/lib/party-contact";
-import { PARTY_BASE, partyHref } from "@/features/party/lib/party";
+import { NO_COUNTS, PARTY_BASE, partyEntryCounts, partyHref } from "@/features/party/lib/party";
 import { formatDateTime } from "@/lib/date-format";
 import { toast } from "@/lib/toast";
 import { colors } from "@/theme/tokens";
@@ -53,13 +53,7 @@ export default function PartyDetailScreen() {
     // const entries = useKhataStore((s) => s.entries);
     const { parties, entries } = useBusinessData();
     const party = parties.find((p) => p.slug === slug || p.id === slug);
-    const partyEntryCounts = useMemo(() => {
-        const linked = entries.filter((entry) => entry.partyId === party?.id);
-        return {
-            debtCount: linked.filter((entry) => entry.kind === "debt").length,
-            unlinkCount: linked.filter((entry) => entry.kind !== "debt" && entry.remote).length,
-        };
-    }, [entries, party?.id]);
+    const entryCounts = useMemo(() => partyEntryCounts(entries).get(party?.id ?? "") ?? NO_COUNTS, [entries, party?.id]);
     const addEntry = useKhataStore((s) => s.addEntry);
     const updateEntry = useKhataStore((s) => s.updateEntry);
     const deleteEntry = useKhataStore((s) => s.deleteEntry);
@@ -291,11 +285,11 @@ export default function PartyDetailScreen() {
                     deleteTarget?.kind === "entry"
                         ? `${debtLabel(deleteTarget.entry.categoryId)} · Rs ${deleteTarget.entry.amount.toLocaleString("en-PK")}`
                         : [
-                            partyEntryCounts.debtCount > 0
-                                ? t("list.deleteWithDebtEntries", { name: party.name, count: partyEntryCounts.debtCount })
+                            entryCounts.debtCount > 0
+                                ? t("list.deleteWithDebtEntries", { name: party.name, count: entryCounts.debtCount })
                                 : t("list.deleteMessage", { name: party.name }),
-                            ...(partyEntryCounts.unlinkCount > 0
-                                ? [t("list.unlinkEntries", { count: partyEntryCounts.unlinkCount })]
+                            ...(entryCounts.unlinkCount > 0
+                                ? [t("list.unlinkEntries", { count: entryCounts.unlinkCount })]
                                 : []),
                         ].join("\n")
                 }

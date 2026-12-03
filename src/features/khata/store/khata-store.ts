@@ -11,6 +11,7 @@ import { defaultCategories } from "@/features/khata/data/default-categories";
 import { dummyExpenseEntries, dummyParties } from "@/features/khata/data/dummy-entries";
 import { buildDemoEntries } from "@/features/khata/data/demo-history";
 import type { KhataBackupData } from "@/features/khata/lib/khata-backup";
+import { categoryKey, categoryKeyOf } from "@/features/khata/lib/category-key";
 import {
     CARD_COLOR,
     type CardMeta,
@@ -73,8 +74,6 @@ export const EMPTY_LOCAL: LocalData = { entries: [], parties: [], categories: []
 export const EMPTY_REMOTE: RemoteData = { entries: [], cards: [], categories: [], syncedAt: null };
 export const EMPTY_DEMO_DATA: DemoBusinessData = { entries: [], parties: [], cards: [], categories: [] };
 
-const categoryKey = (category: Pick<ICategory, "kind" | "label">) =>
-    `${category.kind}:${category.label.trim().toLowerCase()}`;
 const mergeCategories = (serverCategories: ICategory[]) => {
     const serverByName = new Map(serverCategories.map((category) => [categoryKey(category), category]));
     const seen = new Set(serverByName.keys());
@@ -410,7 +409,7 @@ export const useKhataStore = create<KhataState>()(
                                         .map((pending) => {
                                             const category = linked.all.find(
                                                 (candidate) =>
-                                                    categoryKey(candidate) === `${pending.entry.kind}:${pending.categoryName.trim().toLowerCase()}`,
+                                                    categoryKey(candidate) === categoryKeyOf(pending.entry.kind, pending.categoryName),
                                             );
                                             return category
                                                 ? { ...pending, entry: { ...pending.entry, categoryId: category.id } }
@@ -441,7 +440,10 @@ export const useKhataStore = create<KhataState>()(
                             return;
                         }
 
-                        await get().sync();
+                        if (!(await get().sync())) {
+                            toast.error(get().syncError ?? syncT("failed", { count: get().data[businessId]?.pendingEntries?.length ?? 0 }));
+                            return;
+                        }
                         const queue = [...(get().data[businessId]?.pendingEntries ?? [])];
                         if (queue.length === 0) {
                             const localOnlyCount = (get().data[businessId]?.entries ?? []).filter((entry) => entry.kind !== "debt").length;
@@ -451,13 +453,14 @@ export const useKhataStore = create<KhataState>()(
                         }
 
                         let synced = 0;
+                        let firstError: string | null = null;
                         for (const pending of queue) {
                             if (pending.serverId || activeId() !== businessId) continue;
                             try {
                                 let category = (get().remote[businessId]?.categories ?? []).find(
                                     (candidate) =>
                                         /^\d+$/.test(candidate.id) &&
-                                        categoryKey(candidate) === `${pending.entry.kind}:${pending.categoryName.trim().toLowerCase()}`,
+                                        categoryKey(candidate) === categoryKeyOf(pending.entry.kind, pending.categoryName),
                                 );
                                 if (!category) {
                                     const createdCategory = await expensesApi.createCategory({
@@ -530,6 +533,7 @@ export const useKhataStore = create<KhataState>()(
                                 });
                                 synced++;
                             } catch (error) {
+                                firstError ??= apiErrorMessage(error);
                                 console.warn("Khata entry sync failed", error);
                             }
                         }
@@ -539,7 +543,7 @@ export const useKhataStore = create<KhataState>()(
                         if (remaining === 0 && synced > 0) toast.success(syncT("completed", { count: synced }));
                         else if (remaining === 0) toast.success(syncT("noPending"));
                         else if (synced > 0) toast(syncT("partial", { synced, remaining }));
-                        else toast.error(syncT("failed", { count: remaining }));
+                        else toast.error(syncT("failed", { count: remaining }), firstError ? { description: firstError } : undefined);
                     } finally {
                         set({ outboxSyncing: false });
                     }
@@ -833,16 +837,17 @@ export const useKhataStore = create<KhataState>()(
                 updateParty: (id, patch) => updateBook((b) => ({ parties: b.parties.map((p) => (p.id === id ? { ...p, ...patch } : p)) })),
 
                 deleteParty: (id, withEntries = false) => {
+                    const live = !isDemoMode();
                     const linked = book().entries.filter((e) => e.partyId === id);
-                    const linkedPending = isDemoMode()
-                        ? []
-                        : (local().pendingEntries ?? []).filter((pending) => pending.entry.partyId === id);
+                    const linkedPending = live ? (local().pendingEntries ?? []).filter((p) => p.entry.partyId === id) : [];
                     const remoteEntryIds = new Set(remote().entries.map((entry) => entry.id));
-                    const linkedServerEntryIds = isDemoMode() ? [] : Object.entries(local().entryPartyLinks ?? {})
-                        .filter(([entryId, partyId]) => remoteEntryIds.has(entryId) && partyId === id)
-                        .map(([entryId]) => entryId);
+                    const linkedServerEntryIds = live
+                        ? Object.entries(local().entryPartyLinks ?? {})
+                              .filter(([entryId, partyId]) => remoteEntryIds.has(entryId) && partyId === id)
+                              .map(([entryId]) => entryId)
+                        : [];
                     const linkedCount = linked.length + linkedPending.length + linkedServerEntryIds.length;
-                    const deletedDebtCount = linked.filter((entry) => entry.kind === "debt").length;
+                    const deletedDebtCount = linked.filter((e) => e.kind === "debt").length;
                     if (linkedPending.length > 0 && get().outboxSyncing) {
                         toast.error(syncT("wait"));
                         return false;
@@ -851,33 +856,26 @@ export const useKhataStore = create<KhataState>()(
                         toast.error(t("partyHasEntries"));
                         return false;
                     }
+
+                    // Udhaar entries only make sense with their party, so they go with it.
+                    // Income/expense entries are money records: unlink them, never delete them.
                     updateBook((b) => ({
-                        entries: b.entries.filter((e) => e.partyId !== id),
+                        entries: b.entries
+                            .filter((e) => !(e.partyId === id && e.kind === "debt"))
+                            .map((e) => (e.partyId === id ? { ...e, partyId: undefined } : e)),
                         parties: b.parties.filter((p) => p.id !== id),
                     }));
-                    if (!isDemoMode() && (linkedServerEntryIds.length || linkedPending.length)) {
-                        const linkedServerEntryIdSet = new Set([
+                    if (live) {
+                        const serverLinks = new Set([
                             ...linkedServerEntryIds,
-                            ...linkedPending
-                                .filter((pending) => pending.serverId)
-                                .map((pending) => `${SERVER_ENTRY_PREFIX}${pending.serverId}`),
+                            ...linkedPending.filter((p) => p.serverId).map((p) => `${SERVER_ENTRY_PREFIX}${p.serverId}`),
                         ]);
-                        const cancelPendingIds = new Set(
-                            linkedPending.filter((pending) => !pending.serverId).map((pending) => pending.clientRequestId),
-                        );
-                        const unlinkPendingIds = new Set(
-                            linkedPending.filter((pending) => pending.serverId).map((pending) => pending.clientRequestId),
-                        );
                         updateLocal((d) => ({
-                            pendingEntries: (d.pendingEntries ?? [])
-                                .filter((pending) => !cancelPendingIds.has(pending.clientRequestId))
-                                .map((pending) =>
-                                    unlinkPendingIds.has(pending.clientRequestId)
-                                        ? { ...pending, entry: { ...pending.entry, partyId: undefined } }
-                                        : pending,
-                                ),
+                            pendingEntries: (d.pendingEntries ?? []).map((p) =>
+                                p.entry.partyId === id ? { ...p, entry: { ...p.entry, partyId: undefined } } : p,
+                            ),
                             entryPartyLinks: Object.fromEntries(
-                                Object.entries(d.entryPartyLinks ?? {}).filter(([entryId]) => !linkedServerEntryIdSet.has(entryId)),
+                                Object.entries(d.entryPartyLinks ?? {}).filter(([entryId]) => !serverLinks.has(entryId)),
                             ),
                         }));
                     }

@@ -5,3 +5,12 @@
 2. Raw hex colors → tokens: more-screen, notification-card, assistant panel, app-tab-bar.
 3. Alert.alert deletes → ConfirmModal (daily/udhaar screens, cards-manager).
 4. Stale comments in khata-store.ts (demo data is persisted now).
+5. Live entry edit/delete: no API endpoints yet, so the Daily screen hides edit/delete on server (remote) entries and khata-store rejects them. When the backend ships them:
+   a. add updateEntry and deleteEntry to expenses-api.ts
+   b. make the store methods async for `srv-` ids and route them through write()
+   c. remove the `item.remote` guards in daily-khata-screen.tsx
+   d. keep demo and local paths unchanged
+   e. add failure toasts and i18n keys in all 3 locales
+   f. test card balances refresh after edit and delete
+6. Live card delete: the Delete button is disabled outside demo mode. Same steps: API method, liveOps.deleteCard, remove `disabled`.
+7. entryPartyLinks is phone only. When the API stores a party on income/expense entries, migrate the links and drop the local map.

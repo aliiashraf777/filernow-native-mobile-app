@@ -24,7 +24,7 @@ import { PartyActionsSheet } from "@/features/party/components/party-actions-she
 import { type BalanceFilter, PartyFilterSheet, type SortBy } from "@/features/party/components/party-filter-sheet";
 import { PartyFormSheet } from "@/features/party/components/party-form-sheet";
 import { PartyRow } from "@/features/party/components/party-row";
-import { partyHref } from "@/features/party/lib/party";
+import { NO_COUNTS, partyEntryCounts, partyHref } from "@/features/party/lib/party";
 import { entryDateTime, entrySortKey } from "@/lib/date-format";
 import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
@@ -64,13 +64,9 @@ export default function PartyListScreen() {
     const rows = useMemo<Row[]>(() => {
         const balances = debtBalances(entries);
         const last = new Map<string, IExpenseEntry>();
-        const counts = new Map<string, { debtCount: number; unlinkCount: number }>();
+        const counts = partyEntryCounts(entries);
         for (const e of entries) {
             if (!e.partyId) continue;
-            const count = counts.get(e.partyId) ?? { debtCount: 0, unlinkCount: 0 };
-            if (e.kind === "debt") count.debtCount++;
-            else if (e.remote) count.unlinkCount++;
-            counts.set(e.partyId, count);
             const cur = last.get(e.partyId);
             if (!cur || entrySortKey(e) > entrySortKey(cur)) last.set(e.partyId, e);
         }
@@ -78,7 +74,7 @@ export default function PartyListScreen() {
             party,
             balance: balances.get(party.id) ?? 0,
             last: last.get(party.id),
-            ...(counts.get(party.id) ?? { debtCount: 0, unlinkCount: 0 }),
+            ...(counts.get(party.id) ?? NO_COUNTS),
         }));
     }, [parties, entries]);
 

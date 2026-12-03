@@ -71,3 +71,20 @@ Docs: https://docs.expo.dev/eas/index.md
 - Constants (delays, page sizes, colors) live in one place and are imported.
 - The UI must follow the same capability rules as the store: don't show an action the store will reject.
 - Every change ends with a note listing what was reused, what was extracted, and any duplicates found but left alone.
+
+## When adding or changing stored data (checklist)
+1. Type and EMPTY_ default updated in one place.
+2. Persist `version` bumped and `migrate` handles old data.
+3. Backup build, parse and restore include it (khata-backup.ts, restoreLocalData).
+4. Delete paths clean it up (deleteParty, resets, logout).
+5. Exports and demo mode behave the same way.
+6. The UI hides actions the store or API will reject, using the same rule in both places.
+In the PR note, say which of the six you touched and why the rest do not apply.
+
+## Mentorship breakdown (include with every code solution, design or bug fix)
+Explain with the Feynman technique: plain words, simple analogies, define any technical term at once. Build mental models for system design, self debugging and production workflow decisions. Do not use dashes or hyphens as bullets or punctuation in explanations; use numbered lists or paragraphs.
+Required sections:
+1. Why we chose this approach: the problem in plain English, how the solution works under the hood, why it fits our stack and project stage.
+2. Alternative approaches: one or two realistic alternatives, explained simply.
+3. Tradeoffs: pros and cons of the chosen approach and of the alternatives (development speed, maintenance, performance, scalability), including hidden costs.
+4. Final architectural decision: why we keep this approach now, or which alternative is better for production and why it was skipped, plus a rule of thumb for when to switch.
