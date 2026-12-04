@@ -48,6 +48,7 @@ Docs: https://docs.expo.dev/eas/index.md
 - `src/features/<f>/{screens,components,hooks,lib,api,store,data,types}`; shared code in `src/components/ui`, `src/lib`, `src/stores`.
 - Alias `@/*` → `src/*`. Kebab-case files; first line is a path comment (`// nativeApp\src\...`).
 - Styles: tokens from `src/theme/tokens.js` only (no raw hex/radii in new code). RTL: logical classes (ms-/me-/ps-/pe-), `flipInRTL` for directional icons.
+- Icons: lucide icons ignore text-* classes. Use <Icon icon={X} color="token" /> from components/ui/icon. Never className on an icon.
 - Text: no hardcoded user-facing strings. Add the key to `en` first, then `ur` and `ur-Latn` with identical key order. Run `npm run check:i18n`.
 - Khata data: read only via `useBusinessData()`. Domain types only in `features/khata/types/types.ts`. HTTP only via `apiRequest`; server→app mapping in `khata/lib/server-mapping.ts`. Udhaar sign/cash rules only in `khata/lib/debt.ts`. If a persisted store shape changes, bump `version` + `migrate`.
 - Lists paginate (10/page, `PaginationBar`). Sheets use `BottomSheet`; chained modals use the existing `afterClose` / 350ms pattern.

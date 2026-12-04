@@ -6,6 +6,7 @@ import { Pressable, Text, TextInput, View } from "react-native";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { DateTimeFields } from "@/components/ui/date-time-fields";
 import { Field, FormButton, Input } from "@/components/ui/form";
+import { Icon } from "@/components/ui/icon";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
 import { pkr } from "@/features/khata/lib/debt";
@@ -46,7 +47,6 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
 
     const income = kind === "income";
     const KindIcon = income ? ArrowDownLeft : ArrowUpRight;
-    const accent = income ? "text-success" : "text-danger";
     const selectedParty = parties.find((party) => party.id === partyId);
     const selectedCategory = categoryOptions.find((category) => category.id === categoryId);
     const selectedCard = cards.find((card) => card.id === cardId);
@@ -137,7 +137,7 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
                 subtitle={t(`daily.entry.${kind}Subtitle`)}
                 headerLeading={
                     <View className="h-10 w-10 items-center justify-center rounded-brand-12 bg-page-bg">
-                        <KindIcon size={19} className={accent} strokeWidth={2.2} />
+                        <Icon icon={KindIcon} size={19} color={income ? "success" : "danger"} strokeWidth={2.2} />
                     </View>
                 }
                 footer={
@@ -154,18 +154,18 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
                             accessibilityRole="button"
                             onPress={() => openPicker("party")}
                             className="min-h-12 flex-1 flex-row items-center gap-2 rounded-brand-12 border border-border-clr bg-white px-3 active:bg-page-bg">
-                            <UserRound size={17} className="text-text-secondary-muted" />
+                            <Icon icon={UserRound} size={17} color="text-secondary-muted" />
                             <Text numberOfLines={1} className={cn("flex-1 font-jakarta text-sm", selectedParty ? "text-text-dark" : "text-text-secondary-muted")}>
                                 {selectedParty?.name ?? t("daily.entry.noParty")}
                             </Text>
-                            <ChevronDown size={16} className="text-text-secondary-muted" />
+                            <Icon icon={ChevronDown} size={16} color="text-secondary-muted" />
                         </Pressable>
                         <Pressable
                             accessibilityRole="button"
                             accessibilityLabel={t("daily.entry.addParty")}
                             onPress={openPartyForm}
                             className="h-12 w-12 items-center justify-center rounded-brand-12 border border-primary bg-white active:bg-page-bg">
-                            <UserRoundPlus size={18} className="text-primary" />
+                            <Icon icon={UserRoundPlus} size={18} color="primary" />
                         </Pressable>
                     </View>
                 </Field>
@@ -196,7 +196,7 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
                                 <Text numberOfLines={1} className={cn("flex-1 font-jakarta text-sm", selectedCategory ? "text-text-dark" : "text-text-secondary-muted")}>
                                     {selectedCategory?.label ?? t("daily.entry.choose")}
                                 </Text>
-                                <ChevronDown size={16} className="text-text-secondary-muted" />
+                                <Icon icon={ChevronDown} size={16} color="text-secondary-muted" />
                             </Pressable>
                         </Field>
                     </View>
@@ -226,7 +226,7 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
                         <Text numberOfLines={1} className={cn("flex-1 font-jakarta text-sm", selectedCard || !cardId ? "text-text-dark" : "text-text-secondary-muted")}>
                             {selectedCard ? `${selectedCard.label} · ${pkr(selectedCard.balance)}` : !cardId ? t("daily.entry.cash") : t("daily.entry.choose")}
                         </Text>
-                        <ChevronDown size={16} className="text-text-secondary-muted" />
+                        <Icon icon={ChevronDown} size={16} color="text-secondary-muted" />
                     </Pressable>
                 </Field>
 

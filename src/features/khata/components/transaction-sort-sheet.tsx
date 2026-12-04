@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { Icon } from "@/components/ui/icon";
 import type { TransactionSortKey } from "@/features/khata/lib/transaction-sort";
 import { cn } from "@/lib/cn";
 
@@ -33,7 +34,7 @@ export function TransactionSortSheet({ visible, value, onChange, onClose }: Prop
             subtitle={t("sort.subtitle")}>
             <View className="mb-4 flex-row items-center gap-3 rounded-brand-12 border border-primary/15 bg-primary-tint p-3">
                 <View className="h-10 w-10 items-center justify-center rounded-brand-12 bg-white">
-                    <ListFilter size={18} className="text-primary" />
+                    <Icon icon={ListFilter} size={18} color="primary" />
                 </View>
                 <View className="flex-1">
                     <Text className="font-jakarta-semibold text-[11px] text-text-secondary">{t("sort.currentOrder")}</Text>
@@ -54,7 +55,7 @@ export function TransactionSortSheet({ visible, value, onChange, onClose }: Prop
             </View>
 
             <View className="gap-2">
-                {SORT_OPTIONS.map(({ value: option, icon: Icon }) => {
+                {SORT_OPTIONS.map(({ value: option, icon: Glyph }) => {
                     const selected = option === value;
                     return (
                         <Pressable
@@ -70,7 +71,7 @@ export function TransactionSortSheet({ visible, value, onChange, onClose }: Prop
                                 selected ? "border-primary/30 bg-primary-tint" : "border-border-clr bg-white",
                             )}>
                             <View className={cn("h-10 w-10 items-center justify-center rounded-brand-12", selected ? "bg-white" : "bg-page-bg")}>
-                                <Icon size={18} className={selected ? "text-primary" : "text-text-secondary"} />
+                                <Icon icon={Glyph} size={18} color={selected ? "primary" : "text-secondary"} />
                             </View>
                             <View className="flex-1">
                                 <Text className={cn("font-jakarta-semibold text-sm", selected ? "text-primary" : "text-text-dark")}>

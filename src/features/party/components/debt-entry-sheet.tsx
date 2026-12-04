@@ -8,6 +8,7 @@ import { Pressable, Text, TextInput, View } from "react-native";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { DateTimeFields } from "@/components/ui/date-time-fields";
 import { Field, FormButton, Input } from "@/components/ui/form";
+import { Icon } from "@/components/ui/icon";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { debtLabel, debtSign } from "@/features/khata/lib/debt";
 import {
@@ -114,7 +115,7 @@ export function DebtEntrySheet({ visible, party, sign, editing, defaultCategoryI
                 subtitle={editing ? t("entry.editSubtitle") : t("entry.subtitle")}
                 headerLeading={
                     <View className="h-10 w-10 items-center justify-center rounded-brand-12 bg-page-bg">
-                        <HandCoins size={19} className={directionStyle} strokeWidth={2.2} />
+                        <Icon icon={HandCoins} size={19} color={gave ? "danger" : "success"} strokeWidth={2.2} />
                     </View>
                 }
                 footer={
@@ -126,7 +127,7 @@ export function DebtEntrySheet({ visible, party, sign, editing, defaultCategoryI
                 }>
                 <Field label={t("title")}>
                     <View className="min-h-12 flex-row items-center gap-2 rounded-brand-12 border border-border-clr bg-white px-3">
-                        <UserRound size={17} className="text-text-secondary-muted" />
+                        <Icon icon={UserRound} size={17} color="text-secondary-muted" />
                         <View className="flex-1">
                             <Text numberOfLines={1} className="font-jakarta-medium text-sm text-text-dark">{party.name}</Text>
                             <Text className="font-jakarta text-[11px] text-text-secondary-muted">{partyType}</Text>
@@ -147,7 +148,7 @@ export function DebtEntrySheet({ visible, party, sign, editing, defaultCategoryI
                                 <Text numberOfLines={1} className={cn("flex-1 font-jakarta text-sm", selectedType ? "text-text-dark" : "text-text-secondary-muted")}>
                                     {selectedType ? debtLabel(selectedType.categoryId) : t("entry.choose")}
                                 </Text>
-                                <ChevronDown size={16} className="text-text-secondary-muted" />
+                                <Icon icon={ChevronDown} size={16} color="text-secondary-muted" />
                             </Pressable>
                         </Field>
                     </View>

@@ -7,10 +7,12 @@ import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { ChipGroup } from "@/components/ui/chip-group";
 import { Field, FormButton, Input } from "@/components/ui/form";
+import { Icon } from "@/components/ui/icon";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
 import { useKhataStore } from "@/features/khata/store/khata-store";
 import { type EntryKind, type ICategory } from "@/features/khata/types/types";
 import { cn } from "@/lib/cn";
+import { colors } from "@/theme/tokens";
 
 const KINDS: EntryKind[] = ["income", "expense", "debt"];
 const COLOR_OPTIONS: ICategory["color"][] = ["primary", "secondary", "warning", "info", "danger", "neutral"];
@@ -30,13 +32,13 @@ const COLOR_SURFACE: Record<ICategory["color"], string> = {
     danger: "bg-danger-bg",
     neutral: "bg-page-bg",
 };
-const COLOR_ICON: Record<ICategory["color"], string> = {
-    primary: "text-primary",
-    secondary: "text-secondary",
-    warning: "text-warning",
-    info: "text-info",
-    danger: "text-danger",
-    neutral: "text-text-secondary-muted",
+const COLOR_ICON: Record<ICategory["color"], keyof typeof colors> = {
+    primary: "primary",
+    secondary: "secondary",
+    warning: "warning",
+    info: "info",
+    danger: "danger",
+    neutral: "text-secondary-muted",
 };
 
 type Props = { visible: boolean; onClose: () => void };
@@ -82,7 +84,7 @@ export function CategoryManagerSheet({ visible, onClose }: Props) {
                 {tab === "debt" ? (
                     <View className="mb-4 flex-row items-start gap-3 rounded-brand-12 border border-warning/25 bg-warning-bg p-3">
                         <View className="h-9 w-9 items-center justify-center rounded-brand-12 bg-white">
-                            <LockKeyhole size={17} className="text-warning" />
+                            <Icon icon={LockKeyhole} size={17} color="warning" />
                         </View>
                         <View className="flex-1">
                             <Text className="font-jakarta-bold text-xs text-text-dark">{t("categoryManager.fixedTitle")}</Text>
@@ -95,7 +97,7 @@ export function CategoryManagerSheet({ visible, onClose }: Props) {
                     <View className="mb-4 rounded-brand-12 border border-border-clr bg-page-bg p-3">
                         <View className="mb-3 flex-row items-center gap-2">
                             <View className="h-8 w-8 items-center justify-center rounded-brand-8 bg-white">
-                                <Plus size={16} className="text-primary" strokeWidth={2.5} />
+                                <Icon icon={Plus} size={16} color="primary" strokeWidth={2.5} />
                             </View>
                             <View className="flex-1">
                                 <Text className="font-jakarta-bold text-xs text-text-dark">{t("categoryManager.createTitle")}</Text>
@@ -135,9 +137,10 @@ export function CategoryManagerSheet({ visible, onClose }: Props) {
                                             )}>
                                             <View className={cn("h-5 w-5 items-center justify-center rounded-full", SWATCH[option])}>
                                                 {selected ? (
-                                                    <Check
+                                                    <Icon
+                                                        icon={Check}
                                                         size={13}
-                                                        className={option === "warning" || option === "neutral" ? "text-text-dark" : "text-white"}
+                                                        color={option === "warning" || option === "neutral" ? "text-dark" : "surface"}
                                                         strokeWidth={3}
                                                     />
                                                 ) : null}
@@ -157,7 +160,7 @@ export function CategoryManagerSheet({ visible, onClose }: Props) {
 
                 <View className="mb-2 flex-row items-center justify-between">
                     <View className="flex-row items-center gap-2">
-                        <Tag size={15} className="text-text-secondary" />
+                        <Icon icon={Tag} size={15} color="text-secondary" />
                         <Text className="font-jakarta-bold text-xs text-text-dark">{t("categoryManager.listTitle")}</Text>
                     </View>
                     <View className="rounded-full bg-page-bg px-2.5 py-1">
@@ -176,14 +179,14 @@ export function CategoryManagerSheet({ visible, onClose }: Props) {
                                     key={category.id}
                                     className="min-h-[60px] flex-row items-center gap-3 rounded-brand-12 border border-border-clr bg-white px-3 py-2">
                                     <View className={cn("h-9 w-9 items-center justify-center rounded-brand-12", COLOR_SURFACE[category.color])}>
-                                        <Tag size={16} className={COLOR_ICON[category.color]} />
+                                        <Icon icon={Tag} size={16} color={COLOR_ICON[category.color]} />
                                     </View>
                                     <Text numberOfLines={1} className="flex-1 font-jakarta-semibold text-sm text-text-dark">
                                         {category.label}
                                     </Text>
                                     {locked ? (
                                         <View className="flex-row items-center gap-1 rounded-full bg-page-bg px-2 py-1">
-                                            <LockKeyhole size={12} className="text-text-secondary-muted" />
+                                            <Icon icon={LockKeyhole} size={12} color="text-secondary-muted" />
                                             <Text className="font-jakarta-medium text-[10px] text-text-secondary-muted">
                                                 {localOnly ? t("categoryManager.localOnly") : t("categoryManager.builtIn")}
                                             </Text>
@@ -195,7 +198,7 @@ export function CategoryManagerSheet({ visible, onClose }: Props) {
                                             onPress={() => setDeleting(category)}
                                             hitSlop={8}
                                             className="h-9 w-9 items-center justify-center rounded-brand-8 bg-danger-bg active:opacity-70">
-                                            <Trash2 size={16} className="text-danger" />
+                                            <Icon icon={Trash2} size={16} color="danger" />
                                         </Pressable>
                                     )}
                                 </View>
@@ -205,7 +208,7 @@ export function CategoryManagerSheet({ visible, onClose }: Props) {
                 ) : (
                     <View className="items-center rounded-brand-12 border border-dashed border-border-clr bg-white px-4 py-6">
                         <View className="mb-2 h-9 w-9 items-center justify-center rounded-full bg-page-bg">
-                            <Palette size={17} className="text-text-secondary-muted" />
+                            <Icon icon={Palette} size={17} color="text-secondary-muted" />
                         </View>
                         <Text className="font-jakarta-medium text-xs text-text-secondary-muted">
                             {t("categoryManager.empty")}

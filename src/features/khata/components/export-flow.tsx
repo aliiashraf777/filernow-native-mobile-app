@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { Icon } from "@/components/ui/icon";
 import type { DeliverMode } from "@/features/khata/lib/export-file";
 import {
     type TransactionsExport,
@@ -72,7 +73,7 @@ export function ExportFlow({ visible, onClose, title, baseName, count, emptyMess
         <BottomSheet visible={visible} onClose={onClose} title={title} subtitle={t("subtitle")}>
             <Text className="mb-2 font-jakarta-bold text-xs text-text-dark">{t("formatLabel")}</Text>
             <View className="mb-4 flex-row gap-2">
-                {FORMATS.map(({ value, label, hintKey, icon: Icon }) => {
+                {FORMATS.map(({ value, label, hintKey, icon: Glyph }) => {
                     const selected = kind === value;
                     return (
                         <Pressable
@@ -84,7 +85,7 @@ export function ExportFlow({ visible, onClose, title, baseName, count, emptyMess
                                 "min-h-[68px] flex-1 items-center justify-center rounded-brand-12 border px-2 py-2",
                                 selected ? "border-primary bg-primary-tint" : "border-border-clr bg-white active:bg-page-bg",
                             )}>
-                            <Icon size={18} className={selected ? "text-primary" : "text-text-secondary"} />
+                            <Icon icon={Glyph} size={18} color={selected ? "primary" : "text-secondary"} />
                             <Text className={cn("mt-1 font-jakarta-bold text-xs", selected ? "text-primary" : "text-text-dark")}>
                                 {label}
                             </Text>
@@ -99,7 +100,7 @@ export function ExportFlow({ visible, onClose, title, baseName, count, emptyMess
             {count > 0 ? (
                 <View className="mb-4 flex-row items-center gap-3 rounded-brand-12 border border-border-clr bg-page-bg px-3 py-2.5">
                     <View className="h-9 w-9 items-center justify-center rounded-brand-12 bg-white">
-                        <FileSpreadsheet size={17} className="text-primary" />
+                        <Icon icon={FileSpreadsheet} size={17} color="primary" />
                     </View>
                     <View className="flex-1">
                         <Text className="font-jakarta-semibold text-xs text-text-dark">
@@ -118,7 +119,7 @@ export function ExportFlow({ visible, onClose, title, baseName, count, emptyMess
 
             <Text className="mb-2 font-jakarta-bold text-xs text-text-dark">{t("deliveryLabel")}</Text>
             <View className="gap-2">
-                {actions.map(({ mode, label, hint, icon: Icon }) => (
+                {actions.map(({ mode, label, hint, icon: Glyph }) => (
                     <Pressable
                         key={mode}
                         accessibilityRole="button"
@@ -129,13 +130,13 @@ export function ExportFlow({ visible, onClose, title, baseName, count, emptyMess
                             (count === 0 || exporting) && "opacity-45",
                         )}>
                         <View className="h-9 w-9 items-center justify-center rounded-brand-12 bg-primary-tint">
-                            <Icon size={17} className="text-primary" />
+                            <Icon icon={Glyph} size={17} color="primary" />
                         </View>
                         <View className="flex-1">
                             <Text className="font-jakarta-semibold text-xs text-text-dark">{label}</Text>
                             <Text className="mt-0.5 font-jakarta text-[10px] leading-4 text-text-secondary-muted">{hint}</Text>
                         </View>
-                        <ChevronRight size={16} className="text-text-secondary-muter" />
+                        <Icon icon={ChevronRight} size={16} color="text-secondary-muter" />
                     </Pressable>
                 ))}
             </View>

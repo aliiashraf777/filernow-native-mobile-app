@@ -1,6 +1,7 @@
 import { AlertTriangle, X } from "lucide-react-native";
 import { Modal, Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/cn";
 
 type Props = {
@@ -45,11 +46,7 @@ export function ConfirmModal({
                                 "h-11 w-11 items-center justify-center rounded-brand-12",
                                 destructive ? "bg-danger-bg" : "bg-primary-tint",
                             )}>
-                            <AlertTriangle
-                                size={21}
-                                className={destructive ? "text-danger" : "text-primary"}
-                                strokeWidth={2.2}
-                            />
+                            <Icon icon={AlertTriangle} size={21} color={destructive ? "danger" : "primary"} strokeWidth={2.2} />
                         </View>
                         <Pressable
                             accessibilityRole="button"
@@ -57,7 +54,7 @@ export function ConfirmModal({
                             onPress={onClose}
                             hitSlop={8}
                             className="ml-auto h-10 w-10 items-center justify-center rounded-brand-12 bg-surface-muted active:opacity-70">
-                            <X size={18} className="text-text-secondary" strokeWidth={2.2} />
+                            <Icon icon={X} size={18} color="text-secondary" strokeWidth={2.2} />
                         </Pressable>
                     </View>
 

@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/components/ui/icon";
 import { suspendLockWhile } from "@/features/app-lock/lib/lock-suspension";
 import { useBusinessStore } from "@/features/business/store/business-store";
 import { BackupGuideSheet } from "@/features/khata/components/backup-guide-sheet";
@@ -110,7 +111,7 @@ export function KhataBackupPanel() {
             <View className="mx-4 mt-3 rounded-brand-12 border border-warning/25 bg-warning-bg p-3">
                 <View className="flex-row items-center gap-2">
                     <View className="h-7 w-7 items-center justify-center rounded-brand-8 bg-white">
-                        <ShieldCheck size={15} className="text-warning" strokeWidth={2} />
+                        <Icon icon={ShieldCheck} size={15} color="warning" strokeWidth={2} />
                     </View>
                     <Text className="flex-1 font-jakarta-bold text-xs text-text-dark">{t("title")}</Text>
                     <Pressable
@@ -119,7 +120,7 @@ export function KhataBackupPanel() {
                         hitSlop={8}
                         className="flex-row items-center active:opacity-70">
                         <Text className="font-jakarta-semibold text-[10px] text-text-secondary">{t("howTo")}</Text>
-                        <ChevronRight size={12} className="text-text-secondary" strokeWidth={2} />
+                        <Icon icon={ChevronRight} size={12} color="text-secondary" strokeWidth={2} />
                     </Pressable>
                 </View>
                 <Text className="mt-2 font-jakarta text-xs leading-4 text-text-secondary">

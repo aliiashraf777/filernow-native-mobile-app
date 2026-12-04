@@ -7,6 +7,7 @@ import { Text, View } from "react-native";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { ChipGroup } from "@/components/ui/chip-group";
+import { Icon } from "@/components/ui/icon";
 import { cashFlow, debtLabel, pkr } from "@/features/khata/lib/debt";
 import { DEBT_TYPE_META, type DebtType } from "@/features/khata/types/types";
 import { cn } from "@/lib/cn";
@@ -46,7 +47,7 @@ function Panel({ title, hint, before, after, afterClass, note }: PanelProps) {
             <View className="flex-1 justify-end">
                 <Text className="font-jakarta text-[11px] text-text-secondary-muter">{before}</Text>
                 <View className="mt-1 flex-row items-center gap-1">
-                    <ArrowRight size={13} className="text-text-secondary-muter" strokeWidth={2} />
+                    <Icon icon={ArrowRight} size={13} color="text-secondary-muter" strokeWidth={2} />
                     <Text className={cn("font-jakarta-extrabold text-sm", afterClass)}>{after}</Text>
                 </View>
                 {note ? <Text className="mt-1 font-jakarta-medium text-[10px] text-text-secondary">{note}</Text> : null}
@@ -71,12 +72,12 @@ export function UdhaarGuideSheet({ visible, onClose }: Props) {
                 <Text className="mb-3 font-jakarta text-sm leading-5 text-text-secondary">{t("intro")}</Text>
                 <View className="flex-row items-center gap-2">
                     <View className="h-9 w-9 items-center justify-center rounded-brand-12 bg-success-bg">
-                        <Wallet size={18} className="text-success" strokeWidth={2} />
+                        <Icon icon={Wallet} size={18} color="success" strokeWidth={2} />
                     </View>
                     <Text className="flex-1 font-jakarta-semibold text-xs text-text-dark">{t("pocket")}</Text>
-                    <ArrowRight size={14} className="text-text-secondary-muter" strokeWidth={2} />
+                    <Icon icon={ArrowRight} size={14} color="text-secondary-muter" strokeWidth={2} />
                     <View className="h-9 w-9 items-center justify-center rounded-brand-12 bg-primary-tint">
-                        <NotebookPen size={18} className="text-primary" strokeWidth={2} />
+                        <Icon icon={NotebookPen} size={18} color="primary" strokeWidth={2} />
                     </View>
                     <Text className="flex-1 font-jakarta-semibold text-xs text-text-dark">{t("notebook")}</Text>
                 </View>

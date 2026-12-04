@@ -17,6 +17,7 @@ import { Pressable, Text, View } from "react-native";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { ChoiceRow } from "@/components/ui/choice-row";
+import { Icon } from "@/components/ui/icon";
 
 export type BalanceFilter = "all" | "get" | "give" | "settled";
 export type SortBy = "recent" | "name" | "balance";
@@ -51,7 +52,7 @@ export function PartyFilterSheet({ visible, balanceFilter, sortBy, onBalanceChan
         <BottomSheet visible={visible} onClose={onClose} title={t("title")} subtitle={t("subtitle")}>
             <View className="mb-4 flex-row items-center gap-3 rounded-brand-12 border border-primary/15 bg-primary-tint p-3">
                 <View className="h-10 w-10 items-center justify-center rounded-brand-12 bg-white">
-                    <ListFilter size={18} className="text-primary" />
+                    <Icon icon={ListFilter} size={18} color="primary" />
                 </View>
                 <View className="flex-1">
                     <Text className="font-jakarta-semibold text-[11px] text-text-secondary">{t("byBalance")}</Text>
@@ -88,7 +89,7 @@ export function PartyFilterSheet({ visible, balanceFilter, sortBy, onBalanceChan
                         accessibilityRole="button"
                         onPress={onReset}
                         className="min-h-12 flex-row items-center justify-center gap-2 rounded-brand-12 border border-border-clr bg-white active:bg-page-bg">
-                        <RotateCcw size={15} className="text-primary" />
+                        <Icon icon={RotateCcw} size={15} color="primary" />
                         <Text className="font-jakarta-bold text-sm text-primary">{t("reset")}</Text>
                     </Pressable>
                 </View>

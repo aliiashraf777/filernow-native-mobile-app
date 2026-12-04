@@ -5,6 +5,7 @@ import { Pressable, Text, View } from "react-native";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Input } from "@/components/ui/form";
+import { Icon } from "@/components/ui/icon";
 import type { IParty } from "@/features/khata/types/types";
 import { cn } from "@/lib/cn";
 
@@ -56,10 +57,10 @@ export function UdhaarPartyPickerSheet({ visible, parties, onSelectParty, onAddP
                     onPress={addParty}
                     className="min-h-12 flex-row items-center gap-3 rounded-brand-12 border border-primary/20 bg-primary-tint px-3 active:opacity-80">
                     <View className="h-8 w-8 items-center justify-center rounded-brand-8 bg-white">
-                        <Plus size={17} className="text-primary" strokeWidth={2.5} />
+                        <Icon icon={Plus} size={17} color="primary" strokeWidth={2.5} />
                     </View>
                     <Text className="flex-1 font-jakarta-bold text-sm text-primary">{t("udhaar.picker.new")}</Text>
-                    <ChevronRight size={17} className="text-primary" />
+                    <Icon icon={ChevronRight} size={17} color="primary" />
                 </Pressable>
             }>
             <View className="mb-4">
@@ -101,7 +102,7 @@ export function UdhaarPartyPickerSheet({ visible, parties, onSelectParty, onAddP
                                     {initials ? (
                                         <Text className="font-jakarta-bold text-xs text-primary">{initials}</Text>
                                     ) : (
-                                        <UserRound size={18} className="text-primary" />
+                                        <Icon icon={UserRound} size={18} color="primary" />
                                     )}
                                 </View>
                                 <View className="min-w-0 flex-1">
@@ -117,7 +118,7 @@ export function UdhaarPartyPickerSheet({ visible, parties, onSelectParty, onAddP
                                         {t(`party:types.${party.type}`)}
                                     </Text>
                                 </View>
-                                <ChevronRight size={16} className="text-text-secondary-muter" />
+                                <Icon icon={ChevronRight} size={16} color="text-secondary-muter" />
                             </Pressable>
                         );
                     })}
@@ -125,7 +126,7 @@ export function UdhaarPartyPickerSheet({ visible, parties, onSelectParty, onAddP
             ) : (
                 <View className="items-center rounded-brand-12 border border-dashed border-border-clr bg-white px-4 py-6">
                     <View className="mb-2 h-9 w-9 items-center justify-center rounded-full bg-page-bg">
-                        <Search size={17} className="text-text-secondary-muted" />
+                        <Icon icon={Search} size={17} color="text-secondary-muted" />
                     </View>
                     <Text className="text-center font-jakarta-medium text-xs text-text-secondary-muted">
                         {t("udhaar.picker.noResults")}

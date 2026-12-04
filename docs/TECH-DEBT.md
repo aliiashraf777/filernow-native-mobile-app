@@ -15,3 +15,18 @@
 6. Live card delete: the Delete button is disabled outside demo mode. Same steps: API method, liveOps.deleteCard, remove `disabled`.
 7. entryPartyLinks is phone only. When the API stores a party on income/expense entries, migrate the links and drop the local map.
 8. Extend the dashboard backup parser to preserve mobile-only `entryPartyLinks` and `pendingEntries`; restore the cross-platform backup guide copy once supported.
+
+N9. Party form resets with an effect
+
+party-form-sheet.tsx calls reset(...) inside useEffect. Lint passes because it is not a direct setState, but it is the same double render pattern. Fix it when the Role field is added in phase 4B5 (give the form a key of party?.id ?? "new" and remove the effect).
+
+N10. Dependency alerts
+
+GitHub reports 30 vulnerabilities (12 high). Most are build tool dependencies, not shipped code. Run npm audit --omit=dev to see what ships in the app, fix those first with npx expo install --fix, and do not run a blind npm audit fix --force on an Expo project because it can break SDK pinned versions.
+
+11. Test 6: use Live mode. Demo data is excluded from backups, and restore does nothing in demo mode.
+
+In Live mode, add a few entries, a party and a queued entry, then tap Back up.
+Delete one party and one queued entry.
+Tap Restore and pick the file. They should return.
+For the full test, install fresh (or use a second device), log in, switch to the same business, stay in Live mode, then restore. Server entries come back through sync, and the file brings the phone only data.
