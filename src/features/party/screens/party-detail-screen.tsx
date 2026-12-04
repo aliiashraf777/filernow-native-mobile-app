@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/form";
 import { PlaceholderScreen } from "@/components/ui/placeholder-screen";
 import { DataModeBar } from "@/features/khata/components/data-mode-bar";
 import { SortButton } from "@/features/khata/components/sort-button";
-import { buildLedger, debtLabel, partyTypeLabel } from "@/features/khata/lib/debt";
+import { buildLedger, debtLabel, partyTypeLabel, pkr } from "@/features/khata/lib/debt";
 import { useKhataStore } from "@/features/khata/store/khata-store";
 import { DEBT_TYPE_META, type IExpenseEntry } from "@/features/khata/types/types";
 import { DebtEntrySheet } from "@/features/party/components/debt-entry-sheet";
@@ -283,7 +283,7 @@ export default function PartyDetailScreen() {
                 title={deleteTarget?.kind === "entry" ? t("detail.deleteEntryTitle") : t("list.deleteTitle")}
                 message={
                     deleteTarget?.kind === "entry"
-                        ? `${debtLabel(deleteTarget.entry.categoryId)} · Rs ${deleteTarget.entry.amount.toLocaleString("en-PK")}`
+                        ? `${debtLabel(deleteTarget.entry.categoryId)} · ${pkr(deleteTarget.entry.amount)}`
                         : [
                             entryCounts.debtCount > 0
                                 ? t("list.deleteWithDebtEntries", { name: party.name, count: entryCounts.debtCount })

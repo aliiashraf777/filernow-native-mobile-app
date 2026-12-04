@@ -1,6 +1,7 @@
 // nativeApp\src\features\party\components\bulk-party-sheet.tsx
 
 import * as DocumentPicker from "expo-document-picker";
+import { File } from "expo-file-system";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -57,7 +58,7 @@ export function BulkPartySheet({ visible, existing, defaultType = "customer", on
             return;
         }
         try {
-            setText(await (await fetch(asset.uri)).text());
+            setText(await new File(asset.uri).text());
         } catch {
             toast.error(t("readFailed"));
         }

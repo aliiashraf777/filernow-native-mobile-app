@@ -276,9 +276,9 @@
       "step2": "Open this screen on the new phone and tap Restore. Pick the file you saved.",
       "step3Title": "3. Nothing is lost or doubled",
       "step3": "Restore only adds what is missing. It never deletes or replaces what you already have, so restoring twice is safe.",
-      "step4Title": "4. Phone and computer",
-      "step4": "The same JSON file works with the web dashboard. It carries entries, categories, cards and parties.",
-      "note": "The file includes Live server entries, phone entries, categories, cards and parties. Restore adds missing records to this phone; it does not upload them. Demo data is excluded. A card with unknown expiry uses 00/00 so the current dashboard can read it."
+      "step4Title": "4. Keep it safe",
+      "step4": "The backup file is for this app. Keep it somewhere safe.",
+      "note": "The file includes Live server entries, phone entries, categories, cards and parties. Restore adds missing records to this phone; it does not upload them. Demo data is excluded. A card with unknown expiry uses 00/00."
     }
   },
   "addEntry": {

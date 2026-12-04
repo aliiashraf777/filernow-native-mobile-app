@@ -3,6 +3,7 @@
 import * as XLSX from "xlsx";
 
 import { cashFlow, debtBalances, debtTotals, pkr } from "@/features/khata/lib/debt";
+import { escapeHtml as esc, toCsv } from "@/features/khata/lib/export-format";
 import type { IExpenseEntry } from "@/features/khata/types/types";
 import { entryTime } from "@/lib/date-format";
 import { type DeliverMode, MIME, deliverFile, deliverPdf } from "./export-file";
@@ -74,11 +75,8 @@ const summaryRows = (entries: IExpenseEntry[]) => {
 };
 
 /* ------------------------------ CSV ------------------------------ */
-const q = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
-
 function csvText(i: TransactionsExport) {
-    const lines = [HEAD, ...rowsOf(i).map(asArray), [], ...summaryRows(i.entries)].map((r) => r.map(q).join(","));
-    return "\uFEFF" + lines.join("\n"); // BOM so Excel reads UTF-8
+    return toCsv([HEAD, ...rowsOf(i).map(asArray), [], ...summaryRows(i.entries)]);
 }
 
 /* ------------------------------ XLSX ------------------------------ */
@@ -99,8 +97,6 @@ function xlsxBytes(i: TransactionsExport) {
 }
 
 /* ------------------------------ PDF ------------------------------ */
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
 function pdfHtml(i: TransactionsExport) {
     // const { income, expense, net } = totals(i.entries);
     const { labels, first, second, net } = totals(i.entries);

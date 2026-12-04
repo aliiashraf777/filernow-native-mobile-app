@@ -62,6 +62,9 @@ async function readDetail(res: Response): Promise<unknown> {
     }
 }
 
+// dev only: offline makes every request fail, so one warning per 30 seconds is enough
+let lastNetworkWarn = 0;
+
 /** One place for every backend call: base URL, auth header, body encoding, timeout and errors. */
 export async function apiRequest<T = unknown>(path: string, options: RequestOptions = {}): Promise<T> {
     const { method = "GET", json, form, multipart, query, auth = true, timeoutMs = DEFAULT_TIMEOUT_MS } = options;
@@ -91,7 +94,10 @@ export async function apiRequest<T = unknown>(path: string, options: RequestOpti
     } catch (e) {
         if (e instanceof ApiError) throw e;
         // users see a generic "can't reach the server"; keep the real reason visible while developing
-        if (__DEV__) console.warn(`[api] ${method} ${path} failed before a response:`, e);
+        if (__DEV__ && Date.now() - lastNetworkWarn > 30_000) {
+            lastNetworkWarn = Date.now();
+            console.warn(`[api] ${method} ${path} failed before a response:`, e);
+        }
         throw new ApiError(0, null, e instanceof Error ? e.message : "Network request failed");
     } finally {
         clearTimeout(timer);

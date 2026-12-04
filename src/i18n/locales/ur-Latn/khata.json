@@ -276,9 +276,9 @@
       "step2": "Naye phone mein ye screen kholein aur Restore karein dabayein. Apni save ki hui file chunein.",
       "step3Title": "3. Na kuch zaya, na double",
       "step3": "Restore sirf wo cheezein add karta hai jo maujood nahi. Ye maujooda cheezein kabhi delete ya replace nahi karta, is liye do baar restore karna bhi mehfooz hai.",
-      "step4Title": "4. Phone aur computer",
-      "step4": "Wahi JSON file web dashboard ke saath bhi chalti hai. Is mein entries, categories, cards aur parties hoti hain.",
-      "note": "File mein Live server entries, phone entries, categories, cards aur parties shamil hain. Restore missing records sirf is phone mein add karta hai, server par upload nahi. Demo data shamil nahi. Unknown expiry wale card ko current dashboard ke liye 00/00 likha jata hai."
+      "step4Title": "4. Ise mehfooz rakhein",
+      "step4": "Ye file isi app ke liye hai. Ise kisi mehfooz jagah rakhein.",
+      "note": "File mein Live server entries, phone entries, categories, cards aur parties shamil hain. Restore missing records sirf is phone mein add karta hai, server par upload nahi. Demo data shamil nahi. Unknown expiry wale card ko 00/00 likha jata hai."
     }
   },
   "addEntry": {

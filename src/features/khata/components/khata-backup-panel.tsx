@@ -1,6 +1,7 @@
 // nativeApp\src\features\khata\components\khata-backup-panel.tsx
 
 import * as DocumentPicker from "expo-document-picker";
+import { File } from "expo-file-system";
 import { ChevronRight, ShieldCheck } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -93,7 +94,7 @@ export function KhataBackupPanel() {
             // the picker sends the app to the background: pause the PIN auto-lock meanwhile
             const res = await suspendLockWhile(() => DocumentPicker.getDocumentAsync({ type: "*/*", copyToCacheDirectory: true }));
             if (res.canceled) return;
-            const parsed = parseBackup(await (await fetch(res.assets[0].uri)).text());
+            const parsed = parseBackup(await new File(res.assets[0].uri).text());
             if (!parsed) return toast.error(t("invalid"));
             const added = restoreLocalData(parsed);
             if (added.entries + added.parties + added.categories + added.cards === 0) toast(t("upToDate"));

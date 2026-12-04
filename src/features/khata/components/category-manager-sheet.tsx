@@ -168,8 +168,9 @@ export function CategoryManagerSheet({ visible, onClose }: Props) {
                 {list.length ? (
                     <View className="gap-2">
                         {list.map((category) => {
-                            const localOnly = dataMode !== "demo" && (category.localOnly || !/^\d+$/.test(category.id));
-                            const locked = category.kind === "debt" || category.label === "Other" || localOnly;
+                            const isDefault = category.id.startsWith("cat-");
+                            const localOnly = dataMode !== "demo" && !isDefault && (category.localOnly || !/^\d+$/.test(category.id));
+                            const locked = category.kind === "debt" || category.label === "Other" || isDefault || localOnly;
                             return (
                                 <View
                                     key={category.id}

@@ -3,10 +3,11 @@
 import DateTimePicker, { DateTimePickerAndroid, type DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Platform, Pressable, Text, View } from "react-native";
 
 import { cn } from "@/lib/cn";
-import { localDate, localTime } from "@/lib/date-format";
+import { formatDateTime, formatTime, localDate, localTime } from "@/lib/date-format";
 import { colors } from "@/theme/tokens";
 
 type Props = {
@@ -21,7 +22,6 @@ type Props = {
 
 const CAL: SymbolViewProps["name"] = { ios: "calendar", android: "calendar_today", web: "calendar_today" };
 const CLOCK: SymbolViewProps["name"] = { ios: "clock", android: "schedule", web: "schedule" };
-const p2 = (n: number) => String(n).padStart(2, "0");
 
 function toDate(mode: Props["mode"], value: string) {
     const d = new Date();
@@ -37,14 +37,11 @@ function toDate(mode: Props["mode"], value: string) {
 }
 
 function label(mode: Props["mode"], value: string) {
-    if (mode === "date") {
-        return toDate("date", value).toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short", year: "numeric" });
-    }
-    const [h, m] = value.split(":").map(Number);
-    return `${p2(h % 12 || 12)}:${p2(m)} ${h >= 12 ? "PM" : "AM"}`;
+    return mode === "date" ? formatDateTime(value) : formatTime(value);
 }
 
 export function DateTimeField({ mode, value, onChange, min, placeholder = "Chunein" }: Props) {
+    useTranslation(); // re-render when the language changes, labels use the app language
     const [iosOpen, setIosOpen] = useState(false);
     const date = toDate(mode, value);
     const minimumDate = min ? toDate("date", min) : undefined;

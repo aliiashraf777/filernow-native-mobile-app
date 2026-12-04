@@ -14,3 +14,4 @@
    f. test card balances refresh after edit and delete
 6. Live card delete: the Delete button is disabled outside demo mode. Same steps: API method, liveOps.deleteCard, remove `disabled`.
 7. entryPartyLinks is phone only. When the API stores a party on income/expense entries, migrate the links and drop the local map.
+8. Extend the dashboard backup parser to preserve mobile-only `entryPartyLinks` and `pendingEntries`; restore the cross-platform backup guide copy once supported.

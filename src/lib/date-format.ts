@@ -23,11 +23,14 @@ export function formatDateTime(date: string, time?: string) {
     const d = new Date(`${date}T${time || "00:00"}:00`);
     if (Number.isNaN(d.getTime())) return date;
     let out = `${dayName(d)}, ${p2(d.getDate())} ${monthName(d)} ${String(d.getFullYear()).slice(2)}`;
-    if (time) {
-        const h = d.getHours();
-        out += ` · ${p2(h % 12 || 12)}:${p2(d.getMinutes())} ${i18n.t(h >= 12 ? "date.pm" : "date.am")}`;
-    }
+    if (time) out += ` · ${formatTime(time)}`;
     return out;
+}
+
+/** "09:34 PM" in the app language (am/pm follow common:date). */
+export function formatTime(time: string) {
+    const [h, m] = time.split(":").map(Number);
+    return `${p2(h % 12 || 12)}:${p2(m)} ${i18n.t(h >= 12 ? "date.pm" : "date.am")}`;
 }
 
 export const entryDateTime = (e: Stamped) => formatDateTime(e.date.slice(0, 10), entryTime(e) || undefined);

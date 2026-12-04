@@ -3,6 +3,7 @@
 import * as XLSX from "xlsx";
 
 import { deliverFile, deliverPdf, MIME } from "@/features/khata/lib/export-file";
+import { escapeHtml as esc, toCsv } from "@/features/khata/lib/export-format";
 import { type LedgerRow, debtLabel, partyTypeLabel, pkr } from "@/features/khata/lib/debt";
 import type { IParty } from "@/features/khata/types/types";
 import i18n from "@/i18n";
@@ -29,16 +30,13 @@ const totals = (rows: LedgerRow[]) => ({
 const cell = (r: LedgerRow, side: 1 | -1) => (r.sign === side ? r.entry.amount : "");
 
 /* ------------------------------ CSV ------------------------------ */
-const q = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
-
 function csvText({ rows, net }: ExportInput) {
     const { gave, got } = totals(rows);
-    const lines = [
+    return toCsv([
         head("balance"),
         ...rows.map((r) => [r.entry.date, details(r), cell(r, 1), cell(r, -1), r.balance]),
         ["", x("total"), gave, got, net],
-    ].map((r) => r.map(q).join(","));
-    return "\uFEFF" + lines.join("\n"); // BOM so Excel reads UTF-8
+    ]);
 }
 
 /* ------------------------------ XLSX ------------------------------ */
@@ -63,8 +61,6 @@ function xlsxBytes({ party, rows, net, range }: ExportInput) {
 }
 
 /* ------------------------------ PDF (HTML -> expo-print) ------------------------------ */
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
 function pdfHtml({ party, rows, net, range }: ExportInput) {
     const { gave, got } = totals(rows);
     const netLabel = net > 0 ? x("youWillGet") : net < 0 ? x("youWillGive") : x("settled");
