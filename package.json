@@ -79,7 +79,8 @@
     "test": "jest",
     "check:i18n": "node scripts/check-i18n.mjs",
     "check:icons": "node scripts/check-icons.mjs",
-    "check": "tsc --noEmit && expo lint && node scripts/check-i18n.mjs && node scripts/check-icons.mjs"
+    "check": "tsc --noEmit && expo lint && node scripts/check-i18n.mjs && node scripts/check-icons.mjs",
+    "check": "tsc --noEmit && expo lint && node scripts/check-i18n.mjs && node scripts/check-icons.mjs && jest --runInBand"
   },
   "private": true
 }

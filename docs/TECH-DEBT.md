@@ -17,16 +17,17 @@
 8. Extend the dashboard backup parser to preserve mobile-only `entryPartyLinks` and `pendingEntries`; restore the cross-platform backup guide copy once supported.
 
 N9. Party form resets with an effect
-
 party-form-sheet.tsx calls reset(...) inside useEffect. Lint passes because it is not a direct setState, but it is the same double render pattern. Fix it when the Role field is added in phase 4B5 (give the form a key of party?.id ?? "new" and remove the effect).
 
 N10. Dependency alerts
-
 GitHub reports 30 vulnerabilities (12 high). Most are build tool dependencies, not shipped code. Run npm audit --omit=dev to see what ships in the app, fix those first with npx expo install --fix, and do not run a blind npm audit fix --force on an Expo project because it can break SDK pinned versions.
 
 11. Test 6: use Live mode. Demo data is excluded from backups, and restore does nothing in demo mode.
-
 In Live mode, add a few entries, a party and a queued entry, then tap Back up.
 Delete one party and one queued entry.
 Tap Restore and pick the file. They should return.
 For the full test, install fresh (or use a second device), log in, switch to the same business, stay in Live mode, then restore. Server entries come back through sync, and the file brings the phone only data.
+
+12. Without net or api mobile verification, user can't land on the khata, but as we now shifted to the mobile first then server sync, so this must be updated as per the architecture update as well and as user could have 3 accounts and how we'll manage this without verfication, so kindly check all these concerns and architecture update of login as well according to the new architecture.
+
+13. "How does daily khata works", "how does business khata works", and most important one "how does party works" same like we did for "udhaar" to make flow, architecture and features crystal clearer to the user, with interacting uiux and flow in modules of each specifically.
