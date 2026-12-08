@@ -53,10 +53,10 @@ Usage inside any repo: `aipack src/features/khata/business src/types`. It lists 
 | 1 | `aisync 52d8c06` | 52d8c06 to e52fe23 | Store, lib, stats line by line. Pattern search of all other files | Lint errors fixed, duplicate files removed, AGENTS.md conventions added |
 | 2 | `aisync 644fdd1` | 644fdd1 to b8ae12f | Store (offline queue), backup, sync bar, cards, party, shared components, docs | Party delete data loss fixed, sync early return, shared helpers |
 | 3 | `aisync b8ae12f` | b8ae12f to de906f7 | Fix verification | All fixes confirmed |
-| 4 | not run yet | de906f7 to HEAD | Copilot work: N1 to N8, Icon component, jest tests | Pending review |
+| 4 | not run yet | de906f7 to dc3f7c9 | Copilot work: N1 to N8, Icon component, jest tests | Pending review |
 
-Current bookmark: `52d8c06`.
+Current bookmark: `de906f7`.
 
-Next action: run `aimark de906f7` (everything up to de906f7 has been read and its fixes verified). The next `aisync` then starts from de906f7 and contains row 4.
+Next action: run `aisync` from `de906f7` to review row 4.
 
 Add a row here each time: fill the commands, the range, what was read, and the result.
