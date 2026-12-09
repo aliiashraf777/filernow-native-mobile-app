@@ -1,6 +1,6 @@
 // nativeApp\src\features\khata\lib\khata-backup.ts
 
-import { DEBT_CATEGORY_TYPE, PARTY_TYPES, type ICard, type ICategory, type IExpenseEntry, type IParty } from "@/features/khata/types/types";
+import { DEBT_CATEGORY_TYPE, ENTRY_SOURCE_TYPES, PARTY_TYPES, type ICard, type ICategory, type IExpenseEntry, type IParty } from "@/features/khata/types/types";
 import { SERVER_ENTRY_PREFIX } from "@/features/khata/lib/server-mapping";
 import { cleanAddress, cleanRole } from "@/features/party/lib/party";
 
@@ -89,6 +89,10 @@ function cleanEntry(raw: unknown): IExpenseEntry | null {
         partyId: optStr(raw.partyId),
         createdAt: optStr(raw.createdAt),
         remote: raw.remote === true || raw.id.startsWith(SERVER_ENTRY_PREFIX) ? true : undefined,
+        source:
+            isObj(raw.source) && oneOf(ENTRY_SOURCE_TYPES, raw.source.type) && str(raw.source.id)
+                ? { type: raw.source.type, id: raw.source.id }
+                : undefined,
     };
 }
 

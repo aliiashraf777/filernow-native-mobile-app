@@ -126,6 +126,16 @@
       "debt": "Udhaar"
     }
   },
+  "settlement": {
+    "labelIncome": "Yeh in ka udhaar ada karta hai",
+    "labelExpense": "Yeh mera udhaar ada karta hai",
+    "theyOwe": "{{name}} ne aap ko {{amount}} dene hain",
+    "youOwe": "Aap ne {{name}} ko {{amount}} dene hain",
+    "clear": "{{name}} ke saath koi udhaar baqi nahi",
+    "offHint": "Band: sirf yeh entry save hogi. Party ka balance nahi badlega.",
+    "onHint": "On: isi raqam aur tareekh ki \"{{type}}\" entry party ke ledger mein bhi save hogi.",
+    "nothingOwed": "Is taraf koi udhaar baqi nahi, is liye balance ulat jayega. Save karne se pehle dekh lein."
+  },
   "contact": {
     "noPhone": "Is party ka phone number save nahi hai",
     "settled": "Hisaab barabar hai, reminder ki zaroorat nahi",

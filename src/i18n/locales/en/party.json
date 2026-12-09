@@ -126,6 +126,16 @@
       "debt": "Udhaar"
     }
   },
+  "settlement": {
+    "labelIncome": "This pays their udhaar",
+    "labelExpense": "This pays my udhaar to them",
+    "theyOwe": "{{name}} owes you {{amount}}",
+    "youOwe": "You owe {{name}} {{amount}}",
+    "clear": "No udhaar is open with {{name}}",
+    "offHint": "Off: only this entry is saved. The party balance does not change.",
+    "onHint": "On: a \"{{type}}\" entry with the same amount and date is also saved in the party ledger.",
+    "nothingOwed": "Nothing is owed in this direction, so the balance will flip. Check before saving."
+  },
   "contact": {
     "noPhone": "This party has no phone number saved",
     "settled": "All settled, no reminder needed",

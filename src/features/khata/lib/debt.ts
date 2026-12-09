@@ -1,6 +1,6 @@
 // nativeApp\src\features\khata\lib\debt.ts
 
-import { DEBT_CATEGORY_TYPE, DEBT_TYPE_META, IExpenseEntry, type PartyType } from "../types/types";
+import { DEBT_CATEGORY_TYPE, DEBT_TYPE_META, type DebtType, IExpenseEntry, type PartyType } from "../types/types";
 import i18n from "@/i18n";
 import { entrySortKey } from "@/lib/date-format";
 
@@ -86,3 +86,11 @@ export function buildLedger(entries: IExpenseEntry[], key: string) {
 }
 
 export type LedgerRow = ReturnType<typeof buildLedger>[number];
+
+/**
+ * The Udhaar type a payment settles (the settlement toggle, P5).
+ * Money received from a party pays back udhaar you gave ("diya_wapis_liya", balance goes down).
+ * Money paid to a party pays back udhaar you took ("liya_wapis_diya", balance goes up).
+ */
+export const settlementDebtType = (kind: "income" | "expense"): DebtType =>
+    kind === "income" ? "diya_wapis_liya" : "liya_wapis_diya";

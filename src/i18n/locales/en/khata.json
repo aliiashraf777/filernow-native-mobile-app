@@ -124,6 +124,7 @@
   },
   "deleteEntry": {
     "title": "Delete this entry?",
+    "withSettlement": "Its udhaar settlement in the party ledger is deleted too.",
     "confirm": "Yes, delete"
   },
   "daily": {
@@ -333,6 +334,7 @@
     "cleared": "Demo closed. Your live data is back.",
     "saved": "{{name}} saved",
     "savedOnDevice": "{{name}} saved on this phone",
+    "settlementSaved": "Udhaar settlement added to the party ledger",
     "updated": "{{name}} updated",
     "deleted": "{{name}} deleted",
     "partyAdded": "{{name}} added",

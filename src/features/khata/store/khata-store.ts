@@ -25,6 +25,7 @@ import {
     toEntry,
 } from "@/features/khata/lib/server-mapping";
 import {
+    DEBT_TYPE_META,
     type EntryKind,
     type ICard,
     type ICategory,
@@ -33,6 +34,7 @@ import {
     type NewParty,
     MAX_CARDS,
 } from "@/features/khata/types/types";
+import { settlementDebtType } from "@/features/khata/lib/debt";
 import { cleanAddress, cleanRole, makeSlug } from "@/features/party/lib/party";
 import i18n from "@/i18n";
 import { apiErrorMessage } from "@/lib/api/errors";
@@ -89,6 +91,7 @@ const createDemoData = (): DemoBusinessData => ({
 });
 
 type NewEntry = Omit<IExpenseEntry, "id">;
+type EntryOptions = { settle?: boolean };
 
 /** One place that trims optional party text, so the form, bulk import, restore and migration agree. */
 const cleanParty = <T extends Partial<Pick<IParty, "role" | "address">>>(p: T): T => ({
@@ -126,8 +129,10 @@ type KhataState = {
     restoreLocalData: (backup: KhataBackupData) => { entries: number; parties: number; categories: number; cards: number };
 
     // All actions below work on the ACTIVE business. Server-backed ones resolve true on success.
-    addEntry: (entry: NewEntry) => Promise<boolean>;
-    updateEntry: (id: string, patch: Partial<IExpenseEntry>) => boolean;
+    /** settle: also save the matching Udhaar settlement for the entry's party (income/expense only, P5). */
+    addEntry: (entry: NewEntry, options?: EntryOptions) => Promise<boolean>;
+    /** settle true/false adds or removes the linked settlement; left out, an existing one just follows the edit. */
+    updateEntry: (id: string, patch: Partial<IExpenseEntry>, options?: EntryOptions) => boolean;
     deleteEntry: (id: string) => boolean;
 
     addParty: (p: NewParty) => IParty;
@@ -204,6 +209,42 @@ export const useKhataStore = create<KhataState>()(
                 updateDemo((d) => ({
                     cards: d.cards.map((c) => (deltas[c.id] ? { ...c, balance: c.balance + deltas[c.id] } : c)),
                 }));
+            };
+
+            /* ---- settlement: a Daily entry can also pay a party's udhaar (P5) ---- */
+            /** The Udhaar entry derived from this Daily entry, if any. */
+            const settlementOf = (dailyId: string) =>
+                book().entries.find((e) => e.kind === "debt" && e.source?.type === "daily" && e.source.id === dailyId);
+            /**
+             * Keeps the derived settlement in step with its Daily entry: creates, updates or removes it.
+             * settle undefined = keep it only if one exists. Udhaar entries live in book() in both modes.
+             */
+            const applySettlement = (daily: IExpenseEntry, settle?: boolean) => {
+                const linked = settlementOf(daily.id);
+                const party = daily.partyId ? book().parties.find((p) => p.id === daily.partyId) : undefined;
+                const want = (daily.kind === "income" || daily.kind === "expense") && !!party && (settle ?? !!linked);
+                if (!want || !party || daily.kind === "debt") {
+                    if (linked) updateBook((b) => ({ entries: b.entries.filter((e) => e.id !== linked.id) }));
+                    return false;
+                }
+                const fields: Omit<IExpenseEntry, "id"> = {
+                    kind: "debt",
+                    subject: party.name,
+                    categoryId: DEBT_TYPE_META[settlementDebtType(daily.kind)].categoryId,
+                    amount: daily.amount,
+                    date: daily.date,
+                    time: daily.time,
+                    description: daily.subject,
+                    partyId: party.id,
+                    source: { type: "daily", id: daily.id },
+                };
+                if (linked) {
+                    updateBook((b) => ({ entries: b.entries.map((e) => (e.id === linked.id ? { ...e, ...fields } : e)) }));
+                } else {
+                    const created: IExpenseEntry = { ...fields, id: newId(), createdAt: new Date().toISOString() };
+                    updateBook((b) => ({ entries: [created, ...b.entries] }));
+                }
+                return true;
             };
 
             /** Runs a server write; on failure shows the API's message and resolves false. */
@@ -385,6 +426,21 @@ export const useKhataStore = create<KhataState>()(
                                 .filter((link): link is [string, string] => link !== null),
                         );
                         const entryPartyLinks = { ...businessData.entryPartyLinks, ...pendingPartyLinks };
+                        // uploaded queue entries get server ids: move settlement links (source.id) along with them
+                        const uploadedIds = new Map(
+                            (businessData.pendingEntries ?? []).flatMap((pending) => {
+                                const match = apiEntries.find(
+                                    (entry) =>
+                                        entry.client_request_id === pending.clientRequestId ||
+                                        (pending.serverId !== undefined && String(entry.id) === pending.serverId),
+                                );
+                                return match ? [[pending.entry.id, `${SERVER_ENTRY_PREFIX}${match.id}`] as const] : [];
+                            }),
+                        );
+                        const relinkSource = (entry: IExpenseEntry): IExpenseEntry => {
+                            const to = entry.source ? uploadedIds.get(entry.source.id) : undefined;
+                            return to && entry.source ? { ...entry, source: { ...entry.source, id: to } } : entry;
+                        };
                         const cats = apiCategories.map(toCategory).filter((c): c is ICategory => c !== null);
                         const linked = linkCategories(cats, apiEntries);
                         const entries = apiEntries
@@ -403,9 +459,9 @@ export const useKhataStore = create<KhataState>()(
                                 ...s.data,
                                 [businessId]: {
                                     ...(s.data[businessId] ?? EMPTY_LOCAL),
-                                    entries: (s.data[businessId]?.entries ?? []).filter(
-                                        (entry) => !entries.some((remoteEntry) => remoteEntry.id === entry.id),
-                                    ),
+                                    entries: (s.data[businessId]?.entries ?? [])
+                                        .filter((entry) => !entries.some((remoteEntry) => remoteEntry.id === entry.id))
+                                        .map(relinkSource),
                                     entryPartyLinks: { ...s.data[businessId]?.entryPartyLinks, ...pendingPartyLinks },
                                     pendingEntries: (s.data[businessId]?.pendingEntries ?? [])
                                         .filter(
@@ -697,12 +753,16 @@ export const useKhataStore = create<KhataState>()(
                     };
                 },
 
-                addEntry: async (entry) => {
+                addEntry: async (entry, options) => {
+                    const settle = (created: IExpenseEntry) => {
+                        if (options?.settle && applySettlement(created, true)) toast.success(t("settlementSaved"));
+                    };
                     if (isDemoMode()) {
                         const created: IExpenseEntry = { ...entry, id: newId(), createdAt: new Date().toISOString() };
                         updateDemo((data) => ({ entries: [created, ...data.entries] }));
                         if (created.cardId) adjustDemoCards({ [created.cardId]: cardDelta(created) });
                         toast.success(t("saved", { name: entry.subject }));
+                        settle(created);
                         return true;
                     }
                     if (entry.kind === "debt") {
@@ -740,10 +800,12 @@ export const useKhataStore = create<KhataState>()(
                     };
                     updateLocal((current) => ({ pendingEntries: [queued, ...(current.pendingEntries ?? [])] }));
                     toast.success(t("savedOnDevice", { name: entry.subject }));
+                    // linked by the local id; sync() moves the link to the server id once uploaded
+                    settle(queued.entry);
                     return true;
                 },
 
-                updateEntry: (id, patch) => {
+                updateEntry: (id, patch, options) => {
                     if (!isDemoMode() && id.startsWith(SERVER_ENTRY_PREFIX)) {
                         toast.error(t("notEditable"));
                         return false;
@@ -777,6 +839,7 @@ export const useKhataStore = create<KhataState>()(
                                 ),
                             }));
                             toast.success(t("updated", { name: updated.subject }));
+                            applySettlement(updated, options?.settle);
                             return true;
                         }
                     }
@@ -790,6 +853,7 @@ export const useKhataStore = create<KhataState>()(
                     updateBook((b) => ({ entries: b.entries.map((e) => (e.id === id ? updated : e)) }));
                     adjustDemoCards(deltas);
                     toast.success(t("updated", { name: updated.subject }));
+                    if (updated.kind !== "debt") applySettlement(updated, options?.settle);
                     return true;
                 },
 
@@ -814,6 +878,7 @@ export const useKhataStore = create<KhataState>()(
                                     (item) => item.clientRequestId !== pending.clientRequestId,
                                 ),
                             }));
+                            applySettlement(pending.entry, false); // a derived settlement goes with its entry
                             toast.success(t("deleted", { name: pending.entry.subject }));
                             return true;
                         }
@@ -821,6 +886,7 @@ export const useKhataStore = create<KhataState>()(
                     const target = book().entries.find((e) => e.id === id);
                     if (!target) return false;
                     updateBook((b) => ({ entries: b.entries.filter((e) => e.id !== id) }));
+                    if (target.kind !== "debt") applySettlement(target, false); // a derived settlement goes with its entry
                     if (target.cardId && target.kind !== "debt") adjustDemoCards({ [target.cardId]: -cardDelta(target) });
                     toast.success(t("deleted", { name: target.subject }));
                     return true;

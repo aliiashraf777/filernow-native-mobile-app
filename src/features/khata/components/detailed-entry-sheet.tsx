@@ -9,11 +9,12 @@ import { Field, FormButton, Input } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
-import { pkr } from "@/features/khata/lib/debt";
+import { debtBalances, pkr } from "@/features/khata/lib/debt";
 import { useKhataStore } from "@/features/khata/store/khata-store";
 import { type IExpenseEntry } from "@/features/khata/types/types";
 import { PartyFormSheet } from "@/features/party/components/party-form-sheet";
 import { PartyPickerSheet } from "@/features/party/components/party-picker-sheet";
+import { SettlementToggle } from "@/features/party/components/settlement-toggle";
 import { afterSheetClose, useSheetSwap } from "@/lib/sheet-swap";
 import { cn } from "@/lib/cn";
 import { entryTime, localDate, localTime } from "@/lib/date-format";
@@ -29,7 +30,7 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
     const addEntry = useKhataStore((s) => s.addEntry);
     const updateEntry = useKhataStore((s) => s.updateEntry);
     const addParty = useKhataStore((s) => s.addParty);
-    const { cards, categories, parties, dataMode } = useBusinessData();
+    const { cards, categories, parties, entries, dataMode } = useBusinessData();
     const categoryOptions = useMemo(() => categories.filter((c) => c.kind === kind), [categories, kind]);
 
     const [subject, setSubject] = useState("");
@@ -41,6 +42,7 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
     const [cardId, setCardId] = useState("");
     const [partyId, setPartyId] = useState("");
     const [note, setNote] = useState("");
+    const [settle, setSettle] = useState(false);
     const [errors, setErrors] = useState<Errors>({});
     const [picker, setPicker] = useState<Picker | null>(null);
     const [partyFormOpen, setPartyFormOpen] = useState(false);
@@ -49,6 +51,14 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
     const income = kind === "income";
     const KindIcon = income ? ArrowDownLeft : ArrowUpRight;
     const selectedParty = parties.find((party) => party.id === partyId);
+    // the party's Udhaar balance without this entry's own settlement, so editing shows the "before" state
+    const partyBalance = useMemo(
+        () =>
+            partyId
+                ? (debtBalances(entries.filter((e) => !(editing && e.source?.type === "daily" && e.source.id === editing.id))).get(partyId) ?? 0)
+                : 0,
+        [entries, partyId, editing],
+    );
     const selectedCategory = categoryOptions.find((category) => category.id === categoryId);
     const selectedCard = cards.find((card) => card.id === cardId);
     const cardOptions = [
@@ -88,6 +98,7 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
                 setCardId(editing.cardId ?? "");
                 setPartyId(editing.partyId ?? "");
                 setNote(editing.description ?? "");
+                setSettle(entries.some((e) => e.kind === "debt" && e.source?.type === "daily" && e.source.id === editing.id));
             } else {
                 setSubject("");
                 setCategoryId(first);
@@ -97,6 +108,7 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
                 setCardId("");
                 setPartyId("");
                 setNote("");
+                setSettle(false);
             }
         }
     }
@@ -123,7 +135,8 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
             partyId: partyId || undefined,
         };
         setSaving(true);
-        const ok = editing ? updateEntry(editing.id, payload) : await addEntry(payload);
+        const options = { settle: settle && !!partyId };
+        const ok = editing ? updateEntry(editing.id, payload, options) : await addEntry(payload, options);
         setSaving(false);
         if (ok) onClose();
     };
@@ -170,6 +183,16 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
                         </Pressable>
                     </View>
                 </Field>
+
+                {selectedParty ? (
+                    <SettlementToggle
+                        kind={kind}
+                        partyName={selectedParty.name}
+                        balance={partyBalance}
+                        value={settle}
+                        onChange={setSettle}
+                    />
+                ) : null}
 
                 <Field
                     label={t(`daily.entry.${kind}Subject`)}

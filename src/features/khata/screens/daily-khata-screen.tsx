@@ -105,10 +105,17 @@ export default function DailyKhataScreen() {
     const { page: safePage, setPage, pageRows } = usePagedList(shown, PAGE_SIZE, `${filter}|${q}|${sortKey}|${activePartyFilter ?? ""}`);
 
     const confirmDelete = (entry: IExpenseEntry) =>
-        Alert.alert(t("deleteEntry.title"), `${entry.subject} · ${pkr(entry.amount)}`, [
+        Alert.alert(
+            t("deleteEntry.title"),
+            [
+                `${entry.subject} · ${pkr(entry.amount)}`,
+                ...(entries.some((e) => e.source?.type === "daily" && e.source.id === entry.id) ? [t("deleteEntry.withSettlement")] : []),
+            ].join("\n"),
+            [
             { text: t("common:actions.cancel"), style: "cancel" },
             { text: t("deleteEntry.confirm"), style: "destructive", onPress: () => deleteEntry(entry.id) },
-        ]);
+            ],
+        );
 
     // ids match both the stat cards and the "Add Entry" picker: income | expense | debt
     const onCta = (id: string) => {

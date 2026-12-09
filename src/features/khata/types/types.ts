@@ -46,6 +46,15 @@ export interface IExpenseEntry {
     createdAt?: string;      // ISO timestamp, orders same-day entries in ledgers
     /** Stored on the server (income/expense). The API can't edit or delete these yet. */
     remote?: boolean;
+    /** Set on a derived Udhaar entry: the record that created it (a Daily entry now, bills and cash in 4B). */
+    source?: IEntrySource;
+}
+
+export type EntrySourceType = "bill" | "cash" | "daily";
+export const ENTRY_SOURCE_TYPES: readonly EntrySourceType[] = ["bill", "cash", "daily"];
+export interface IEntrySource {
+    type: EntrySourceType;
+    id: string;
 }
 
 export type SortField = "date" | "amount" | "subject";

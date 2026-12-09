@@ -124,6 +124,7 @@
   },
   "deleteEntry": {
     "title": "Entry delete karein?",
+    "withSettlement": "Party ke ledger mein is ki udhaar adaigi bhi delete ho jayegi.",
     "confirm": "Haan, delete"
   },
   "daily": {
@@ -333,6 +334,7 @@
     "cleared": "Demo band ho gaya. Aap ka asli data wapas aa gaya.",
     "saved": "{{name}} save ho gaya",
     "savedOnDevice": "{{name}} is phone mein save ho gaya",
+    "settlementSaved": "Udhaar ki adaigi party ke ledger mein shamil ho gayi",
     "updated": "{{name}} update ho gaya",
     "deleted": "{{name}} delete ho gaya",
     "partyAdded": "{{name}} add ho gaya",
