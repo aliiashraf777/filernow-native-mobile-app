@@ -48,6 +48,7 @@
   },
   "list": {
     "bulkAddA11y": "Bulk add parties",
+    "exportA11y": "Export parties",
     "sectionTitle": "Your parties",
     "search_one": "Search {{count}} party by name or number",
     "search_other": "Search {{count}} parties by name or number",
@@ -229,5 +230,23 @@
     "footer": "Computer-generated statement • FilerNow Digital Khata",
     "sheet": "Statement",
     "shareTitle": "Share khata statement"
+  },
+  "listExport": {
+    "title": "Export parties",
+    "docTitle": "Parties — {{name}}",
+    "empty": "No parties to export",
+    "name": "Name",
+    "phone": "Phone",
+    "type": "Type",
+    "balance": "Balance (+ get / - give)",
+    "status": "Status",
+    "get": "You will get",
+    "give": "You will give",
+    "settled": "Settled",
+    "count_one": "{{count}} party",
+    "count_other": "{{count}} parties",
+    "brand": "FilerNow Digital Khata",
+    "footer": "Computer-generated party list • FilerNow Digital Khata",
+    "sheet": "Parties"
   }
 }

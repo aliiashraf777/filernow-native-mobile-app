@@ -24,6 +24,9 @@ const UTI: Record<string, string> = {
 
 export type DeliverMode = "save" | "save-new" | "share"; // save-new = ignore the remembered folder and ask again
 export type DeliverResult = "saved" | "shared" | "cancelled";
+export type ExportKind = "pdf" | "xlsx" | "csv";
+/** One writer per file type (used by ExportFlow). Each builds its rows when called, so the export uses the latest filter. */
+export type Exporters = Record<ExportKind, (name: string, mode: DeliverMode) => Promise<DeliverResult>>;
 type Data = string | Uint8Array;
 type DataEncoding = "base64";
 type FileData = { name: string; mime: string } & (

@@ -6,7 +6,7 @@ import { cashFlow, debtBalances, debtTotals, pkr } from "@/features/khata/lib/de
 import { escapeHtml as esc, toCsv } from "@/features/khata/lib/export-format";
 import type { IExpenseEntry } from "@/features/khata/types/types";
 import { entryTime } from "@/lib/date-format";
-import { type DeliverMode, MIME, deliverFile, deliverPdf } from "./export-file";
+import { type DeliverMode, type Exporters, MIME, deliverFile, deliverPdf } from "./export-file";
 import { colors } from "@/theme/tokens";
 
 export type TransactionsExport = {
@@ -153,3 +153,10 @@ export const exportTransactionsXlsx = (i: TransactionsExport, name: string, mode
     deliverFile({ name, mime: MIME.xlsx, data: xlsxBytes(i) }, mode);
 export const exportTransactionsPdf = (i: TransactionsExport, name: string, mode?: DeliverMode) =>
     deliverPdf(pdfHtml(i), name, mode);
+
+/** ExportFlow writers for a transactions list. `build` runs at export time. */
+export const transactionExporters = (build: () => TransactionsExport): Exporters => ({
+    pdf: (name: string, mode: DeliverMode) => exportTransactionsPdf(build(), name, mode),
+    xlsx: (name: string, mode: DeliverMode) => exportTransactionsXlsx(build(), name, mode),
+    csv: (name: string, mode: DeliverMode) => exportTransactionsCsv(build(), name, mode),
+});

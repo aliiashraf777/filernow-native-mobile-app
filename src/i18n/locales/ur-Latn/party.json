@@ -48,6 +48,7 @@
   },
   "list": {
     "bulkAddA11y": "Ek saath kai parties add karein",
+    "exportA11y": "Parties export karein",
     "sectionTitle": "Aap ki parties",
     "search_one": "{{count}} party mein naam ya number se dhoondein",
     "search_other": "{{count}} parties mein naam ya number se dhoondein",
@@ -229,5 +230,23 @@
     "footer": "Computer se bani statement • FilerNow Digital Khata",
     "sheet": "Statement",
     "shareTitle": "Khata statement share karein"
+  },
+  "listExport": {
+    "title": "Parties export karein",
+    "docTitle": "Parties — {{name}}",
+    "empty": "Export ke liye koi party nahi",
+    "name": "Naam",
+    "phone": "Phone",
+    "type": "Qism",
+    "balance": "Balance (+ milenge / - dene hain)",
+    "status": "Halat",
+    "get": "Aap ko milenge",
+    "give": "Aap ne dene hain",
+    "settled": "Hisaab barabar",
+    "count_one": "{{count}} party",
+    "count_other": "{{count}} parties",
+    "brand": "FilerNow Digital Khata",
+    "footer": "Computer se bani party list • FilerNow Digital Khata",
+    "sheet": "Parties"
   }
 }

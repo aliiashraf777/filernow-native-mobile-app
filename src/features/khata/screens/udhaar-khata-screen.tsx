@@ -9,6 +9,7 @@ import { Alert, FlatList, Pressable, Text, View } from "react-native";
 import { useActiveBusiness } from "@/features/business/store/business-store";
 import { DataModeBar } from "@/features/khata/components/data-mode-bar";
 import { ExportFlow } from "@/features/khata/components/export-flow";
+import { KhataBackupPanel } from "@/features/khata/components/khata-backup-panel";
 import { PaginationBar } from "@/features/khata/components/pagination-bar";
 import { SortButton } from "@/features/khata/components/sort-button";
 import { StatCard } from "@/features/khata/components/stat-card";
@@ -23,7 +24,7 @@ import { usePagedList } from "@/features/khata/hooks/use-paged-list";
 import { TRANSACTION_COMPARATORS, type TransactionSortKey } from "@/features/khata/lib/transaction-sort";
 import { useUdhaarStats } from "@/features/khata/hooks/use-udhaar-stats";
 import { debtBalances, debtKey, debtLabel, debtSign, pkr } from "@/features/khata/lib/debt";
-import type { TransactionsExport } from "@/features/khata/lib/export-transactions-data";
+import { type TransactionsExport, transactionExporters } from "@/features/khata/lib/export-transactions-data";
 import { useKhataStore } from "@/features/khata/store/khata-store";
 import type { IExpenseEntry, IParty, NewParty } from "@/features/khata/types/types";
 import { DebtEntrySheet } from "@/features/party/components/debt-entry-sheet";
@@ -170,6 +171,7 @@ export default function UdhaarKhataScreen() {
                 ListHeaderComponent={
                     <View>
                         <DataModeBar />
+                        <KhataBackupPanel compact />
 
                         <View className="flex-row flex-wrap gap-3 px-4 pt-4">
                             {stats.map((item) => (
@@ -296,7 +298,7 @@ export default function UdhaarKhataScreen() {
                 baseName={`udhaar-khata-${localDate()}`}
                 count={shown.length}
                 emptyMessage={t("udhaar.export.noEntries")}
-                buildInput={buildExportInput}
+                exporters={transactionExporters(buildExportInput)}
             />
             <PartyFormSheet
                 visible={partyFormOpen}

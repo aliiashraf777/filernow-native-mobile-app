@@ -19,13 +19,17 @@ import {
 } from "@/features/khata/types/types";
 import { BalanceOverview } from "@/features/party/components/balance-overview";
 import { DataModeBar } from "@/features/khata/components/data-mode-bar";
+import { ExportFlow } from "@/features/khata/components/export-flow";
+import { KhataBackupPanel } from "@/features/khata/components/khata-backup-panel";
 import { BulkPartySheet } from "@/features/party/components/bulk-party-sheet";
 import { PartyActionsSheet } from "@/features/party/components/party-actions-sheet";
 import { type BalanceFilter, PartyFilterSheet, type SortBy } from "@/features/party/components/party-filter-sheet";
 import { PartyFormSheet } from "@/features/party/components/party-form-sheet";
 import { PartyRow } from "@/features/party/components/party-row";
 import { NO_COUNTS, partyEntryCounts, partyHref } from "@/features/party/lib/party";
-import { entryDateTime, entrySortKey } from "@/lib/date-format";
+import { partyListExporters } from "@/features/party/lib/party-list-export";
+import { useActiveBusiness } from "@/features/business/store/business-store";
+import { entryDateTime, entrySortKey, localDate } from "@/lib/date-format";
 import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
 import { colors } from "@/theme/tokens";
@@ -40,6 +44,7 @@ const TABS: Tab[] = ["all", ...PARTY_TYPES];
 export default function PartyListScreen() {
     const { t } = useTranslation(["party", "common"]);
     const router = useRouter();
+    const business = useActiveBusiness();
     // const parties = useKhataStore((s) => s.parties);
     // const entries = useKhataStore((s) => s.entries);
     const { parties, entries } = useBusinessData();
@@ -59,6 +64,7 @@ export default function PartyListScreen() {
     const [formOpen, setFormOpen] = useState(false);
     const [bulkOpen, setBulkOpen] = useState(false);
     const [filterOpen, setFilterOpen] = useState(false);
+    const [exportOpen, setExportOpen] = useState(false);
 
     // balance + latest entry per party
     const rows = useMemo<Row[]>(() => {
@@ -146,13 +152,18 @@ export default function PartyListScreen() {
                 options={{
                     title: t("title"),
                     headerRight: () => (
-                        <Pressable accessibilityRole="button" accessibilityLabel={t("list.bulkAddA11y")} onPress={() => setBulkOpen(true)} hitSlop={12}>
-                            <SymbolView
-                                name={{ ios: "person.3.fill", android: "groups", web: "groups" }}
-                                size={22}
-                                tintColor={colors.primary}
-                            />
-                        </Pressable>
+                        <View className="flex-row items-center gap-4">
+                            <Pressable accessibilityRole="button" accessibilityLabel={t("list.exportA11y")} onPress={() => setExportOpen(true)} hitSlop={12}>
+                                <SymbolView name={{ ios: "square.and.arrow.up", android: "ios_share", web: "ios_share" }} size={21} tintColor={colors["text-secondary"]} />
+                            </Pressable>
+                            <Pressable accessibilityRole="button" accessibilityLabel={t("list.bulkAddA11y")} onPress={() => setBulkOpen(true)} hitSlop={12}>
+                                <SymbolView
+                                    name={{ ios: "person.3.fill", android: "groups", web: "groups" }}
+                                    size={22}
+                                    tintColor={colors.primary}
+                                />
+                            </Pressable>
+                        </View>
                     ),
                 }}
             />
@@ -213,6 +224,7 @@ export default function PartyListScreen() {
                 contentContainerStyle={{ paddingBottom: 96 }}
                 ListHeaderComponent={
                     <View>
+                        <KhataBackupPanel compact />
                         <BalanceOverview
                             get={get}
                             give={give}
@@ -275,6 +287,18 @@ export default function PartyListScreen() {
                 defaultType={tab === "all" ? "customer" : tab}
                 onClose={() => setBulkOpen(false)}
                 onImport={addParties}
+            />
+            <ExportFlow
+                visible={exportOpen}
+                onClose={() => setExportOpen(false)}
+                title={t("listExport.title")}
+                baseName={`parties-${localDate()}`}
+                count={shown.length}
+                emptyMessage={t("listExport.empty")}
+                exporters={partyListExporters(() => ({
+                    title: t("listExport.docTitle", { name: business.name }),
+                    rows: shown, // everything that matches the tab, search and filter
+                }))}
             />
             <PartyFilterSheet
                 visible={filterOpen}

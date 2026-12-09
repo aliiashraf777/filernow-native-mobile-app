@@ -2,7 +2,7 @@
 
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
-import { ChevronRight, ShieldCheck } from "lucide-react-native";
+import { ChevronRight, CircleHelp, ShieldCheck } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
@@ -19,8 +19,11 @@ import { EMPTY_DEMO_DATA, EMPTY_LOCAL, EMPTY_REMOTE, useKhataStore } from "@/fea
 import { localDate } from "@/lib/date-format";
 import { toast } from "@/lib/toast";
 
-/** Offers a portable backup of the live Khata snapshot, including server and phone records. */
-export function KhataBackupPanel() {
+/**
+ * Offers a portable backup of the live Khata snapshot, including server and phone records.
+ * `compact` is the one-row version for the Daily, Udhaar and Party screens; the Khata home shows the full card.
+ */
+export function KhataBackupPanel({ compact = false }: { compact?: boolean }) {
     const { t } = useTranslation("khata", { keyPrefix: "backup" });
     const businessId = useBusinessStore((s) => s.activeId);
     const dataMode = useKhataStore((s) => s.dataMode[businessId] ?? "blank");
@@ -105,6 +108,40 @@ export function KhataBackupPanel() {
             toast.error(t("invalid"));
         }
     };
+
+    if (compact) {
+        return (
+            <>
+                <View className="mx-4 mt-3 flex-row items-center gap-2 rounded-brand-12 border border-warning/25 bg-warning-bg px-3 py-2">
+                    <Icon icon={ShieldCheck} size={15} color="warning" strokeWidth={2} />
+                    <Text numberOfLines={1} className="flex-1 font-jakarta-bold text-xs text-text-dark">
+                        {t("title")}
+                    </Text>
+                    <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={t("howTo")}
+                        onPress={() => setGuideOpen(true)}
+                        hitSlop={8}
+                        className="h-8 w-8 items-center justify-center rounded-full active:bg-white">
+                        <Icon icon={CircleHelp} size={16} color="text-secondary" />
+                    </Pressable>
+                    <Pressable
+                        accessibilityRole="button"
+                        onPress={backUp}
+                        className="min-h-8 justify-center rounded-brand-8 bg-primary px-3 active:opacity-85">
+                        <Text className="font-jakarta-semibold text-[11px] text-white">{t("backup")}</Text>
+                    </Pressable>
+                    <Pressable
+                        accessibilityRole="button"
+                        onPress={restore}
+                        className="min-h-8 justify-center rounded-brand-8 border border-border-strong bg-white px-3 active:bg-page-bg">
+                        <Text className="font-jakarta-semibold text-[11px] text-text-secondary">{t("restore")}</Text>
+                    </Pressable>
+                </View>
+                <BackupGuideSheet visible={guideOpen} onClose={() => setGuideOpen(false)} />
+            </>
+        );
+    }
 
     return (
         <>

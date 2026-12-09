@@ -5,25 +5,17 @@ import { Pressable, Text, View } from "react-native";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Icon } from "@/components/ui/icon";
-import type { DeliverMode } from "@/features/khata/lib/export-file";
-import {
-    type TransactionsExport,
-    exportTransactionsCsv,
-    exportTransactionsPdf,
-    exportTransactionsXlsx,
-} from "@/features/khata/lib/export-transactions-data";
+import type { DeliverMode, ExportKind, Exporters } from "@/features/khata/lib/export-file";
 import { cn } from "@/lib/cn";
 import { afterSheetClose } from "@/lib/sheet-swap";
 import { toast } from "@/lib/toast";
 
-type Kind = "pdf" | "xlsx" | "csv";
 
 const FORMATS = [
     { value: "pdf", label: "PDF", hintKey: "pdfHint", icon: FileText },
     { value: "xlsx", label: "Excel", hintKey: "xlsxHint", icon: FileSpreadsheet },
     { value: "csv", label: "CSV", hintKey: "csvHint", icon: Table2 },
 ] as const;
-const RUN = { pdf: exportTransactionsPdf, xlsx: exportTransactionsXlsx, csv: exportTransactionsCsv };
 
 type Props = {
     visible: boolean;
@@ -32,19 +24,19 @@ type Props = {
     baseName: string;
     count: number;
     emptyMessage: string;
-    buildInput: () => TransactionsExport;
+    exporters: Exporters;
 };
 
-export function ExportFlow({ visible, onClose, title, baseName, count, emptyMessage, buildInput }: Props) {
+export function ExportFlow({ visible, onClose, title, baseName, count, emptyMessage, exporters }: Props) {
     const { t } = useTranslation("khata", { keyPrefix: "export" });
-    const [kind, setKind] = useState<Kind>("pdf");
+    const [kind, setKind] = useState<ExportKind>("pdf");
     const [exporting, setExporting] = useState(false);
 
     const run = async (mode: DeliverMode) => {
         if (count === 0 || exporting) return;
         setExporting(true);
         try {
-            const result = await RUN[kind](buildInput(), `${baseName}.${kind}`, mode);
+            const result = await exporters[kind](`${baseName}.${kind}`, mode);
             if (result === "saved") toast.success(t("saved"));
         } catch (e) {
             console.warn("export failed", e);

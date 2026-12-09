@@ -14,6 +14,7 @@ import { DailyCharts } from "@/features/khata/components/daily-charts";
 import { DataModeBar } from "@/features/khata/components/data-mode-bar";
 import { DetailedEntrySheet } from "@/features/khata/components/detailed-entry-sheet";
 import { ExportFlow } from "@/features/khata/components/export-flow";
+import { KhataBackupPanel } from "@/features/khata/components/khata-backup-panel";
 import { PaginationBar } from "@/features/khata/components/pagination-bar";
 import { SortButton } from "@/features/khata/components/sort-button";
 import { StatCard, type StatCtaVariant } from "@/features/khata/components/stat-card";
@@ -26,7 +27,7 @@ import { usePagedList } from "@/features/khata/hooks/use-paged-list";
 import { TRANSACTION_COMPARATORS, type TransactionSortKey } from "@/features/khata/lib/transaction-sort";
 import { useDailyStats } from "@/features/khata/hooks/use-daily-stats";
 import { pkr } from "@/features/khata/lib/debt";
-import type { TransactionsExport } from "@/features/khata/lib/export-transactions-data";
+import { type TransactionsExport, transactionExporters } from "@/features/khata/lib/export-transactions-data";
 import { useKhataStore } from "@/features/khata/store/khata-store";
 import type { FilterTab, IExpenseEntry } from "@/features/khata/types/types";
 import { localDate } from "@/lib/date-format";
@@ -152,6 +153,7 @@ export default function DailyKhataScreen() {
                 ListHeaderComponent={
                     <View>
                         <DataModeBar />
+                        <KhataBackupPanel compact />
 
                         <View className="flex-row flex-wrap gap-3 px-4 pt-4">
                             {stats.map((item) => (
@@ -225,7 +227,7 @@ export default function DailyKhataScreen() {
                 baseName={`daily-khata-${localDate()}`}
                 count={shown.length}
                 emptyMessage={t("daily.export.noEntries")}
-                buildInput={buildExportInput}
+                exporters={transactionExporters(buildExportInput)}
             />
 
             <AddEntrySheet
