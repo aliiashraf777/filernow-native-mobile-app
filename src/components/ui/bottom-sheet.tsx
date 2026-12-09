@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 
 import { useSheetKeyboardLayout } from "@/hooks/use-sheet-keyboard-layout";
-import { SHEET_TOASTER, Toaster, ToasterIdProvider } from "@/lib/toast";
+import { SHEET_TOASTER, Toaster, ToasterIdProvider, useOwnsSheetToaster } from "@/lib/toast";
 
 const OPEN_MS = 300;
 const CLOSE_MS = 220;
@@ -66,6 +66,7 @@ export function BottomSheet({
 
     // Mount as soon as we're asked to open; unmounting waits for the exit animation below.
     if (visible && !mounted) setMounted(true);
+    const ownsToaster = useOwnsSheetToaster(mounted);
 
     useEffect(() => {
         if (visible) {
@@ -166,7 +167,7 @@ export function BottomSheet({
                         </View>
                     </Animated.View>
                 </View>
-                <Toaster id={SHEET_TOASTER} fullWindowOverlay={false} />
+                {ownsToaster ? <Toaster id={SHEET_TOASTER} fullWindowOverlay={false} /> : null}
             </GestureHandlerRootView>
         </Modal>
     );
