@@ -26,7 +26,7 @@ import { PartyActionsSheet } from "@/features/party/components/party-actions-she
 import { type BalanceFilter, PartyFilterSheet, type SortBy } from "@/features/party/components/party-filter-sheet";
 import { PartyFormSheet } from "@/features/party/components/party-form-sheet";
 import { PartyRow } from "@/features/party/components/party-row";
-import { NO_COUNTS, partyEntryCounts, partyHref } from "@/features/party/lib/party";
+import { NO_COUNTS, partyEntryCounts, partyHref, partyRoleLabel } from "@/features/party/lib/party";
 import { partyListExporters } from "@/features/party/lib/party-list-export";
 import { useActiveBusiness } from "@/features/business/store/business-store";
 import { entryDateTime, entrySortKey, localDate } from "@/lib/date-format";
@@ -99,7 +99,7 @@ export default function PartyListScreen() {
         const k = q.trim().toLowerCase();
         const list = inTab.filter(
             (r) =>
-                (!k || r.party.name.toLowerCase().includes(k) || (r.party.phone ?? "").includes(k)) &&
+                (!k || `${r.party.name} ${partyRoleLabel(r.party.role)}`.toLowerCase().includes(k) || (r.party.phone ?? "").includes(k)) &&
                 (balanceFilter === "all" ||
                     (balanceFilter === "get" && r.balance > 0) ||
                     (balanceFilter === "give" && r.balance < 0) ||

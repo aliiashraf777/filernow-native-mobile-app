@@ -2,6 +2,7 @@
 
 import { DEBT_CATEGORY_TYPE, PARTY_TYPES, type ICard, type ICategory, type IExpenseEntry, type IParty } from "@/features/khata/types/types";
 import { SERVER_ENTRY_PREFIX } from "@/features/khata/lib/server-mapping";
+import { cleanAddress, cleanRole } from "@/features/party/lib/party";
 
 const APP = "filernow-khata-backup";
 const VERSION = 1;
@@ -122,6 +123,8 @@ function cleanParty(raw: unknown): IParty | null {
         name: raw.name,
         phone: optStr(raw.phone),
         type: raw.type,
+        role: cleanRole(raw.role),
+        address: cleanAddress(raw.address),
         createdAt: raw.createdAt,
         reminderDate: optStr(raw.reminderDate),
     };

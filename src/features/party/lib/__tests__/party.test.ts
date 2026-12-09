@@ -3,7 +3,8 @@ import { describe, expect, it, jest } from "@jest/globals";
 import { useBusinessStore } from "@/features/business/store/business-store";
 import { useKhataStore, type DemoBusinessData } from "@/features/khata/store/khata-store";
 import type { IExpenseEntry, IParty } from "@/features/khata/types/types";
-import { partyEntryCounts, partyInitials, recentPartyIds } from "@/features/party/lib/party";
+import { cleanRole, partyEntryCounts, partyInitials, recentPartyIds } from "@/features/party/lib/party";
+import { parseBulkParties } from "@/features/party/lib/party-bulk";
 
 jest.mock("@/lib/toast", () => ({
     toast: { error: jest.fn(), success: jest.fn() },
@@ -83,5 +84,19 @@ describe("party entry handling", () => {
     it("builds initials from up to two words", () => {
         expect(partyInitials("ali  ashraf khan")).toBe("AA");
         expect(partyInitials("")).toBe("");
+    });
+
+    it("cleans roles: presets by key, custom text clipped to 24 characters", () => {
+        expect(cleanRole("Retailer")).toBe("retailer");
+        expect(cleanRole("  Darzi  ")).toBe("Darzi");
+        expect(cleanRole("x".repeat(30))).toHaveLength(24);
+        expect(cleanRole("   ")).toBeUndefined();
+    });
+
+    it("reads the bulk role column and lets a preset role set the type", () => {
+        const [row] = parseBulkParties("Hassan Traders, 03211234567, , wholesaler", []);
+        expect(row).toMatchObject({ status: "ok", role: "wholesaler", type: "supplier" });
+        const [long] = parseBulkParties(`Ali, , , ${"x".repeat(30)}`, []);
+        expect(long).toMatchObject({ status: "error", message: "errRole" });
     });
 });

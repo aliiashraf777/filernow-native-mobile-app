@@ -1,15 +1,17 @@
 // nativeApp\src\features\party\lib\party-bulk.ts
 
-import { type IParty, PARTY_TYPES, type PartyType } from "@/features/khata/types/types";
+import { type IParty, PARTY_ROLE_DEFAULT_TYPE, PARTY_ROLE_MAX, PARTY_TYPES, type PartyType } from "@/features/khata/types/types";
+import { cleanRole, isRolePreset } from "@/features/party/lib/party";
 
 export type BulkRow = {
     line: number;
     name: string;
     phone?: string;
     type?: PartyType;
+    role?: string;
     status: "ok" | "duplicate" | "error";
     /** Key under party:bulk. */
-    message?: "errName" | "errPhone" | "errDuplicate";
+    message?: "errName" | "errPhone" | "errRole" | "errDuplicate";
 };
 
 const PHONE_RE = /^(\+92|0)3\d{9}$/;
@@ -37,11 +39,17 @@ export function parseBulkParties(text: string, existing: IParty[]): BulkRow[] {
         const name = cols[0] ?? "";
         const phone = cols[1] ? normalizePhone(cols[1]) : undefined;
         const typeRaw = (cols[2] ?? "").toLowerCase();
-        const type = (PARTY_TYPES as readonly string[]).includes(typeRaw) ? (typeRaw as PartyType) : undefined;
-        const base = { line: i + 1, name, phone, type };
+        const roleRaw = (cols[3] ?? "").trim();
+        const role = cleanRole(roleRaw);
+        // a preset role (e.g. "wholesaler") fills in the type when the type column is empty
+        const type = (PARTY_TYPES as readonly string[]).includes(typeRaw)
+            ? (typeRaw as PartyType)
+            : isRolePreset(role) && role !== "other" ? PARTY_ROLE_DEFAULT_TYPE[role] : undefined;
+        const base = { line: i + 1, name, phone, type, role };
 
         if (name.length < 2) { out.push({ ...base, status: "error", message: "errName" }); continue; }
         if (phone && !PHONE_RE.test(phone)) { out.push({ ...base, status: "error", message: "errPhone" }); continue; }
+        if (roleRaw.length > PARTY_ROLE_MAX) { out.push({ ...base, status: "error", message: "errRole" }); continue; }
 
         const key = name.toLowerCase();
         const dup = phone ? phones.has(phone) : names.has(key);

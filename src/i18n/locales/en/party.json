@@ -15,6 +15,19 @@
     "customer": "Someone who owes you money",
     "supplier": "Someone you owe money to"
   },
+  "roles": {
+    "customer": "Customer",
+    "supplier": "Supplier",
+    "wholesaler": "Wholesaler",
+    "retailer": "Retailer",
+    "distributor": "Distributor",
+    "employee": "Employee",
+    "landlord": "Landlord",
+    "lender": "Lender",
+    "borrower": "Borrower",
+    "family": "Family",
+    "other": "Other"
+  },
   "debtTypes": {
     "fallback": "Udhaar",
     "liya": { "label": "Udhaar taken", "hint": "You took udhaar, so you received money. (You Got)" },
@@ -117,10 +130,20 @@
     "name": "Party name",
     "namePlaceholder": "e.g. Ali Ashraf",
     "phone": "Phone number",
+    "phonePlaceholder": "03001234567",
     "phoneHint": "Optional. Needed for WhatsApp/SMS reminders",
     "type": "Party type",
+    "role": "Role (optional)",
+    "roleHint": "Pick the closest one. It also suggests the party type.",
+    "roleCustom": "Your own role",
+    "roleCustomPlaceholder": "e.g. Tailor",
+    "address": "Address (optional)",
+    "addressHint": "Shown on bills and invoices.",
+    "addressPlaceholder": "Shop, street, city",
     "nameError": "Enter the party name (at least 2 letters)",
-    "phoneError": "Enter the number like this: 03001234567"
+    "phoneError": "Enter the number like this: 03001234567",
+    "roleError": "Use up to 24 characters",
+    "addressError": "Use up to 160 characters"
   },
   "filter": {
     "title": "Filters",
@@ -173,7 +196,8 @@
     "empty": "Type a list or upload a file first",
     "typeAll": "Type for all (where not given)",
     "list": "Party list",
-    "listHint": "One party per line: Name, Phone, Type. Phone and type are optional.",
+    "listHint": "One party per line: Name, Phone, Type, Role. Only the name is required. A role like supplier or retailer also sets the type.",
+    "placeholder": "Ali Ashraf, 03001234567\nHassan Traders, 03211234567, supplier, wholesaler\nBilal Ahmed",
     "upload": "Upload CSV / TXT",
     "onlyCsv": "Only CSV or TXT files are supported for now",
     "readFailed": "Couldn't read the file",
@@ -184,6 +208,7 @@
     "moreLines": "...and {{count}} more lines",
     "errName": "Name must be at least 2 letters",
     "errPhone": "Invalid number (03001234567)",
+    "errRole": "Role is too long (max 24)",
     "errDuplicate": "Already exists"
   },
   "report": {
@@ -238,6 +263,8 @@
     "name": "Name",
     "phone": "Phone",
     "type": "Type",
+    "role": "Role",
+    "address": "Address",
     "balance": "Balance (+ get / - give)",
     "status": "Status",
     "get": "You will get",

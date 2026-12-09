@@ -11,6 +11,7 @@ import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Field, FormButton } from "@/components/ui/form";
 import type { IParty, NewParty, PartyType } from "@/features/khata/types/types";
 import { PartyTypeToggle } from "@/features/party/components/party-type-toggle";
+import { partyRoleLabel } from "@/features/party/lib/party";
 import { type BulkRow, parseBulkParties } from "@/features/party/lib/party-bulk";
 import { toast } from "@/lib/toast";
 import { colors } from "@/theme/tokens";
@@ -65,7 +66,7 @@ export function BulkPartySheet({ visible, existing, defaultType = "customer", on
     };
 
     const run = () => {
-        onImport(ok.map((r) => ({ name: r.name, phone: r.phone, type: r.type ?? type })));
+        onImport(ok.map((r) => ({ name: r.name, phone: r.phone, type: r.type ?? type, role: r.role })));
         onClose();
     };
 
@@ -95,7 +96,7 @@ export function BulkPartySheet({ visible, existing, defaultType = "customer", on
                     textAlignVertical="top"
                     autoCorrect={false}
                     autoCapitalize="none"
-                    placeholder={"Ali Ashraf, 03001234567\nHassan Traders, 03211234567, supplier\nBilal Ahmed"}
+                    placeholder={t("placeholder")}
                     placeholderTextColor={colors["text-secondary-muter"]}
                     className="min-h-[130px] rounded-brand-8 border border-border-clr bg-page-bg p-3 font-jakarta text-sm text-text-dark"
                 />
@@ -128,7 +129,7 @@ export function BulkPartySheet({ visible, existing, defaultType = "customer", on
                                 <SymbolView name={STATUS[r.status].icon} size={15} tintColor={STATUS[r.status].color} />
                                 <View className="min-w-0 flex-1">
                                     <Text numberOfLines={1} className="font-jakarta-medium text-xs text-text-dark">
-                                        {r.name || t("noName")} {r.phone ?? ""}
+                                        {r.name || t("noName")} {r.phone ?? ""}{r.role ? ` · ${partyRoleLabel(r.role)}` : ""}
                                     </Text>
                                     {r.message ? (
                                         <Text numberOfLines={1} className="font-jakarta text-[11px] text-text-secondary-muted">

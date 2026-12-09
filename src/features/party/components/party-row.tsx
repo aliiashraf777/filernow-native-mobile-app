@@ -6,6 +6,7 @@ import { Pressable, Text, View } from "react-native";
 
 import type { IParty } from "@/features/khata/types/types";
 import { BalanceText } from "@/features/party/components/balance-text";
+import { PartyRoleChip } from "@/features/party/components/party-role-chip";
 import { partyInitials } from "@/features/party/lib/party";
 import { cn } from "@/lib/cn";
 import { colors } from "@/theme/tokens";
@@ -37,9 +38,12 @@ export function PartyRow({ party, balance, lastLabel, hidden, isLast = false, on
                 <Text className="font-jakarta-bold text-xs text-primary">{initials}</Text>
             </View>
             <View className="min-w-0 flex-1">
-                <Text numberOfLines={1} className="font-jakarta-semibold text-[13px] text-text-dark">
-                    {party.name}
-                </Text>
+                <View className="flex-row items-center gap-1.5">
+                    <Text numberOfLines={1} className="shrink font-jakarta-semibold text-[13px] text-text-dark">
+                        {party.name}
+                    </Text>
+                    <PartyRoleChip role={party.role} />
+                </View>
                 <Text numberOfLines={1} className="mt-0.5 font-jakarta text-[11px] text-text-secondary-muted">
                     {party.phone ?? t("noNumber")} · {lastLabel}
                 </Text>

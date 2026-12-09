@@ -13,7 +13,8 @@ import { PaginationBar } from "@/features/khata/components/pagination-bar";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
 import { PAGE_SIZE, usePagedList } from "@/features/khata/hooks/use-paged-list";
 import { type IParty, PARTY_TYPES, type PartyType } from "@/features/khata/types/types";
-import { partyInitials, recentPartyIds } from "@/features/party/lib/party";
+import { PartyRoleChip } from "@/features/party/components/party-role-chip";
+import { partyInitials, partyRoleLabel, recentPartyIds } from "@/features/party/lib/party";
 import { cn } from "@/lib/cn";
 
 const RECENT_COUNT = 3;
@@ -43,9 +44,12 @@ function PartyPickRow({ party, selected, onPress }: RowProps) {
                 )}
             </View>
             <View className="min-w-0 flex-1">
-                <Text numberOfLines={1} className="font-jakarta-semibold text-sm text-text-dark">
-                    {party.name}
-                </Text>
+                <View className="flex-row items-center gap-1.5">
+                    <Text numberOfLines={1} className="shrink font-jakarta-semibold text-sm text-text-dark">
+                        {party.name}
+                    </Text>
+                    <PartyRoleChip role={party.role} />
+                </View>
                 <Text numberOfLines={1} className="mt-0.5 font-jakarta text-xs text-text-secondary-muted">
                     {party.phone || t("noNumber")}
                 </Text>
@@ -114,7 +118,7 @@ export function PartyPickerSheet({
             parties.filter(
                 (party) =>
                     (type === "all" || party.type === type) &&
-                    `${party.name} ${party.phone ?? ""}`.toLocaleLowerCase().includes(normalizedQuery),
+                    `${party.name} ${party.phone ?? ""} ${partyRoleLabel(party.role)}`.toLocaleLowerCase().includes(normalizedQuery),
             ),
         [parties, type, normalizedQuery],
     );

@@ -6,6 +6,7 @@ import { type DeliverMode, type Exporters, MIME, deliverFile, deliverPdf } from 
 import { pdfTableHtml, toCsv } from "@/features/khata/lib/export-format";
 import { partyTypeLabel, pkr } from "@/features/khata/lib/debt";
 import type { IParty } from "@/features/khata/types/types";
+import { partyRoleLabel } from "@/features/party/lib/party";
 import i18n from "@/i18n";
 import { getAppLanguage, isAppLanguage } from "@/i18n/languages";
 import { formatDateTime, localDate } from "@/lib/date-format";
@@ -16,12 +17,14 @@ export type PartyListExport = { title: string; rows: { party: IParty; balance: n
 // Written in the app language at the time of export.
 const x = i18n.getFixedT(null, "party", "listExport");
 const isRtl = () => isAppLanguage(i18n.language) && getAppLanguage(i18n.language).rtl;
-const head = () => [x("name"), x("phone"), x("type"), x("balance"), x("status")];
+const head = () => [x("name"), x("phone"), x("type"), x("role"), x("address"), x("balance"), x("status")];
 const status = (b: number) => (b > 0 ? x("get") : b < 0 ? x("give") : x("settled"));
 const cells = ({ party, balance }: PartyListExport["rows"][number]) => [
     party.name,
     party.phone ?? "",
     partyTypeLabel(party.type),
+    partyRoleLabel(party.role),
+    party.address ?? "",
     balance,
     status(balance),
 ];
@@ -36,7 +39,7 @@ function csvText(i: PartyListExport) {
 
 function xlsxBytes(i: PartyListExport) {
     const ws = XLSX.utils.aoa_to_sheet([[i.title], [], head(), ...i.rows.map(cells)]);
-    ws["!cols"] = [{ wch: 28 }, { wch: 16 }, { wch: 12 }, { wch: 14 }, { wch: 16 }];
+    ws["!cols"] = [{ wch: 28 }, { wch: 16 }, { wch: 12 }, { wch: 16 }, { wch: 32 }, { wch: 14 }, { wch: 16 }];
     if (isRtl()) ws["!views"] = [{ RTL: true }];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, x("sheet"));
@@ -55,8 +58,8 @@ function pdfHtml(i: PartyListExport) {
             { label: x("give"), value: pkr(give), color: colors.success },
         ],
         head: head(),
-        endColumns: [3],
-        rows: i.rows.map((r) => cells(r).map((c, idx) => (idx === 3 ? pkr(Number(c)) : String(c)))),
+        endColumns: [5],
+        rows: i.rows.map((r) => cells(r).map((c, idx) => (idx === 5 ? pkr(Number(c)) : String(c)))),
         footer: x("footer"),
         rtl: isRtl(),
     });

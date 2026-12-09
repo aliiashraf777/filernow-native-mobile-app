@@ -19,6 +19,7 @@ import { LedgerHeader, LedgerRowItem } from "@/features/party/components/ledger"
 import { PartyLedgerSortSheet, type PartyLedgerSortOrder } from "@/features/party/components/party-ledger-sort-sheet";
 import { PartyBalanceCard } from "@/features/party/components/party-balance-card";
 import { PartyFormSheet } from "@/features/party/components/party-form-sheet";
+import { PartyRoleChip } from "@/features/party/components/party-role-chip";
 import { ReminderDateSheet } from "@/features/party/components/reminder-date-sheet";
 import { contactBlockReason, openSms, openWhatsApp, reminderText, waDigits } from "@/features/party/lib/party-contact";
 import { NO_COUNTS, PARTY_BASE, partyEntryCounts, partyHref } from "@/features/party/lib/party";
@@ -143,9 +144,19 @@ export default function PartyDetailScreen() {
                     <>
                         <DataModeBar />
                         <View className="gap-3 px-4 pt-4">
-                            <Text className="font-jakarta text-xs text-text-secondary-muted">
-                                {partyTypeLabel(party.type)} · {party.phone ?? t("noNumber")}
-                            </Text>
+                            <View className="gap-1">
+                                <View className="flex-row items-center gap-1.5">
+                                    <Text className="font-jakarta text-xs text-text-secondary-muted">
+                                        {partyTypeLabel(party.type)} · {party.phone ?? t("noNumber")}
+                                    </Text>
+                                    <PartyRoleChip role={party.role} />
+                                </View>
+                                {party.address ? (
+                                    <Text numberOfLines={2} className="font-jakarta text-xs text-text-secondary-muted">
+                                        {party.address}
+                                    </Text>
+                                ) : null}
+                            </View>
                             <PartyBalanceCard balance={balance} gave={gave} got={got} count={rows.length} />
                         </View>
 

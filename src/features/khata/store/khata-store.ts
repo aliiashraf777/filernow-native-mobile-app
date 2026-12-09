@@ -33,7 +33,7 @@ import {
     type NewParty,
     MAX_CARDS,
 } from "@/features/khata/types/types";
-import { makeSlug } from "@/features/party/lib/party";
+import { cleanAddress, cleanRole, makeSlug } from "@/features/party/lib/party";
 import i18n from "@/i18n";
 import { apiErrorMessage } from "@/lib/api/errors";
 import { newId } from "@/lib/id";
@@ -89,6 +89,13 @@ const createDemoData = (): DemoBusinessData => ({
 });
 
 type NewEntry = Omit<IExpenseEntry, "id">;
+
+/** One place that trims optional party text, so the form, bulk import, restore and migration agree. */
+const cleanParty = <T extends Partial<Pick<IParty, "role" | "address">>>(p: T): T => ({
+    ...p,
+    role: cleanRole(p.role),
+    address: cleanAddress(p.address),
+});
 
 type KhataState = {
     /** Categories of the ACTIVE business: server income/expense ones + the app's Udhaar types. */
@@ -820,7 +827,7 @@ export const useKhataStore = create<KhataState>()(
                 },
 
                 addParty: (p) => {
-                    const party: IParty = { ...p, id: newId(), slug: makeSlug(p.name), createdAt: new Date().toISOString() };
+                    const party: IParty = { ...cleanParty(p), id: newId(), slug: makeSlug(p.name), createdAt: new Date().toISOString() };
                     updateBook((b) => ({ parties: [party, ...b.parties] }));
                     toast.success(t("partyAdded", { name: party.name }));
                     return party;
@@ -828,13 +835,14 @@ export const useKhataStore = create<KhataState>()(
 
                 addParties: (list) => {
                     const now = new Date().toISOString();
-                    const created: IParty[] = list.map((p) => ({ ...p, id: newId(), slug: makeSlug(p.name), createdAt: now }));
+                    const created: IParty[] = list.map((p) => ({ ...cleanParty(p), id: newId(), slug: makeSlug(p.name), createdAt: now }));
                     updateBook((b) => ({ parties: [...created, ...b.parties] }));
                     toast.success(t("partiesAdded", { count: created.length }));
                     return created.length;
                 },
 
-                updateParty: (id, patch) => updateBook((b) => ({ parties: b.parties.map((p) => (p.id === id ? { ...p, ...patch } : p)) })),
+                updateParty: (id, patch) =>
+                    updateBook((b) => ({ parties: b.parties.map((p) => (p.id === id ? cleanParty({ ...p, ...patch }) : p)) })),
 
                 deleteParty: (id, withEntries = false) => {
                     const live = !isDemoMode();
@@ -948,7 +956,7 @@ export const useKhataStore = create<KhataState>()(
         },
         {
             name: "filernow-khata",
-            version: 7,
+            version: 8,
             storage: createJSONStorage(() => AsyncStorage),
             partialize: (s): Persisted => ({
                 categories: s.categories,
@@ -980,6 +988,15 @@ export const useKhataStore = create<KhataState>()(
                             ]),
                         ),
                     };
+                }
+                // v8: parties gained optional role and address. Old parties simply have none; this also
+                // drops any non-string values a hand-edited store might hold.
+                if (version < 8) {
+                    const withPartyText = <T extends { parties?: IParty[] }>(book: T): T =>
+                        book.parties ? { ...book, parties: book.parties.map(cleanParty) } : book;
+                    const mapBooks = <T extends { parties?: IParty[] }>(books: unknown) =>
+                        Object.fromEntries(Object.entries((books ?? {}) as Record<string, T>).map(([id, b]) => [id, withPartyText(b)]));
+                    state = { ...state, data: mapBooks(state.data), demoData: mapBooks(state.demoData) };
                 }
                 const savedData = (state.data ?? {}) as Record<string, LocalData>;
                 return {

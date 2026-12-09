@@ -23,7 +23,7 @@ export const dummyExpenseEntries: IExpenseEntry[] = [
 ];
 
 export const dummyParties: IParty[] = [
-    { id: "demo-p1", slug: "ali-ashraf-d1a2b", name: "Ali Ashraf", phone: "03001234567", type: "customer", createdAt: "2026-07-01T09:00:00.000Z" },
-    { id: "demo-p2", slug: "hassan-traders-d3c4e", name: "Hassan Traders", phone: "03211234567", type: "supplier", createdAt: "2026-07-01T09:05:00.000Z" },
-    { id: "demo-p3", slug: "bilal-ahmed-d5f6a", name: "Bilal Ahmed", type: "customer", createdAt: "2026-07-01T09:10:00.000Z" },
+    { id: "demo-p1", slug: "ali-ashraf-d1a2b", name: "Ali Ashraf", phone: "03001234567", type: "customer", role: "retailer", address: "Shop 12, Liberty Market, Lahore", createdAt: "2026-07-01T09:00:00.000Z" },
+    { id: "demo-p2", slug: "hassan-traders-d3c4e", name: "Hassan Traders", phone: "03211234567", type: "supplier", role: "wholesaler", address: "Akbari Mandi, Lahore", createdAt: "2026-07-01T09:05:00.000Z" },
+    { id: "demo-p3", slug: "bilal-ahmed-d5f6a", name: "Bilal Ahmed", type: "customer", role: "family", createdAt: "2026-07-01T09:10:00.000Z" },
 ];

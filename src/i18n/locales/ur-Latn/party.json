@@ -15,6 +15,19 @@
     "customer": "Jis se aap ko paise lene hain",
     "supplier": "Jis ko aap ne paise dene hain"
   },
+  "roles": {
+    "customer": "Customer",
+    "supplier": "Supplier",
+    "wholesaler": "Wholesaler",
+    "retailer": "Retailer",
+    "distributor": "Distributor",
+    "employee": "Mulazim",
+    "landlord": "Malik makan",
+    "lender": "Qarz dene wala",
+    "borrower": "Qarz lene wala",
+    "family": "Ghar wale",
+    "other": "Deegar"
+  },
   "debtTypes": {
     "fallback": "Udhaar",
     "liya": { "label": "Udhaar liya", "hint": "Aap ne udhaar liya, paise aap ko mile. (You Got)" },
@@ -117,10 +130,20 @@
     "name": "Party ka naam",
     "namePlaceholder": "jaise: Ali Ashraf",
     "phone": "Phone number",
+    "phonePlaceholder": "03001234567",
     "phoneHint": "Optional. WhatsApp/SMS reminder ke liye zaroori hai",
     "type": "Party ki qism",
+    "role": "Role (ikhtiyari)",
+    "roleHint": "Sab se qareeb wala chunein. Is se party ki qism bhi khud chun li jati hai.",
+    "roleCustom": "Apna role",
+    "roleCustomPlaceholder": "Jaise: Darzi",
+    "address": "Pata (ikhtiyari)",
+    "addressHint": "Bills aur invoices par dikhaya jayega.",
+    "addressPlaceholder": "Dukaan, gali, shehar",
     "nameError": "Party ka naam likhein (kam az kam 2 huroof)",
-    "phoneError": "Number is tarah likhein: 03001234567"
+    "phoneError": "Number is tarah likhein: 03001234567",
+    "roleError": "Zyada se zyada 24 huroof",
+    "addressError": "Zyada se zyada 160 huroof"
   },
   "filter": {
     "title": "Filters",
@@ -173,7 +196,8 @@
     "empty": "Pehle list likhein ya file upload karein",
     "typeAll": "Sab ki qism (jahan alag na likhi ho)",
     "list": "Parties ki list",
-    "listHint": "Har line mein ek party: Naam, Phone, Qism. Phone aur qism optional hain.",
+    "listHint": "Har line mein ek party: Naam, Phone, Qism, Role. Sirf naam zaroori hai. Supplier ya retailer jaisa role qism bhi tay kar deta hai.",
+    "placeholder": "Ali Ashraf, 03001234567\nHassan Traders, 03211234567, supplier, wholesaler\nBilal Ahmed",
     "upload": "CSV / TXT upload karein",
     "onlyCsv": "Abhi sirf CSV ya TXT file chal sakti hai",
     "readFailed": "File parhi nahi ja saki",
@@ -184,6 +208,7 @@
     "moreLines": "...aur {{count}} lines",
     "errName": "Naam kam az kam 2 huroof ka ho",
     "errPhone": "Number sahi nahi (03001234567)",
+    "errRole": "Role bohat lamba hai (max 24)",
     "errDuplicate": "Pehle se maujood"
   },
   "report": {
@@ -238,6 +263,8 @@
     "name": "Naam",
     "phone": "Phone",
     "type": "Qism",
+    "role": "Role",
+    "address": "Pata",
     "balance": "Balance (+ milenge / - dene hain)",
     "status": "Halat",
     "get": "Aap ko milenge",

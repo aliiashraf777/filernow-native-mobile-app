@@ -2,7 +2,15 @@
 
 import type { Href } from "expo-router";
 
-import type { IExpenseEntry, IParty } from "@/features/khata/types/types";
+import {
+    type IExpenseEntry,
+    type IParty,
+    PARTY_ADDRESS_MAX,
+    PARTY_ROLE_DEFAULT_TYPE,
+    PARTY_ROLE_MAX,
+    type PartyRolePreset,
+} from "@/features/khata/types/types";
+import i18n from "@/i18n";
 import { entrySortKey } from "@/lib/date-format";
 import { newId } from "@/lib/id";
 
@@ -62,3 +70,23 @@ export function recentPartyIds(entries: Pick<IExpenseEntry, "partyId" | "date" |
         .slice(0, limit)
         .map(([id]) => id);
 }
+
+export const isRolePreset = (role?: string): role is PartyRolePreset => !!role && role in PARTY_ROLE_DEFAULT_TYPE;
+
+/** Preset roles are translated; custom roles are shown as typed. */
+export const partyRoleLabel = (role?: string) => (isRolePreset(role) ? i18n.t(`party:roles.${role}`) : (role ?? ""));
+
+const clip = (raw: unknown, max: number) => {
+    if (typeof raw !== "string") return undefined;
+    const clean = raw.trim().replace(/\s+/g, " ").slice(0, max).trim();
+    return clean || undefined;
+};
+/** Trimmed role, max PARTY_ROLE_MAX characters, undefined when empty. Used by the store, backups and migration. */
+export const cleanRole = (raw: unknown) => {
+    const role = clip(raw, PARTY_ROLE_MAX);
+    // a preset typed in any case ("Supplier") is stored as its key
+    const key = role?.toLowerCase();
+    return isRolePreset(key) ? key : role;
+};
+/** Trimmed address, max PARTY_ADDRESS_MAX characters, undefined when empty. */
+export const cleanAddress = (raw: unknown) => clip(raw, PARTY_ADDRESS_MAX);

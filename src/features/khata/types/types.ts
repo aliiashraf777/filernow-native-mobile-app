@@ -183,12 +183,39 @@ export type PartyType = (typeof PARTY_TYPES)[number];
 
 // Display names live in party:types.<type> (see partyTypeLabel in khata/lib/debt).
 
+/**
+ * Role presets (display label only). Each suggests a type when picked; the type still drives the Udhaar sign rules.
+ * Labels live in party:roles.<key>. "other" means custom text, stored as the role itself (max PARTY_ROLE_MAX).
+ */
+export const PARTY_ROLE_DEFAULT_TYPE = {
+    customer: "customer",
+    supplier: "supplier",
+    wholesaler: "supplier",
+    retailer: "customer",
+    distributor: "supplier",
+    employee: "supplier",
+    landlord: "supplier",
+    lender: "supplier",
+    borrower: "customer",
+    family: "customer",
+    other: "customer",
+} as const satisfies Record<string, PartyType>;
+
+export type PartyRolePreset = keyof typeof PARTY_ROLE_DEFAULT_TYPE;
+export const PARTY_ROLE_PRESETS = Object.keys(PARTY_ROLE_DEFAULT_TYPE) as PartyRolePreset[];
+export const PARTY_ROLE_MAX = 24;
+export const PARTY_ADDRESS_MAX = 160;
+
 export interface IParty {
     id: string;
     slug: string; // used in URLs, e.g. "ali-ashraf-3fa9c"
     name: string;
     phone?: string;
     type: PartyType;
+    /** A PartyRolePreset key or custom text (max PARTY_ROLE_MAX). Optional, display only. */
+    role?: string;
+    /** Optional, shown on invoices later (4B4). */
+    address?: string;
     createdAt: string;
     reminderDate?: string; // YYYY-MM-DD
 }
@@ -196,4 +223,4 @@ export interface IParty {
 // Labels and hints for each debt type live in party:debtTypes.<type> (translated).
 
 // APPENDED: Clean partial type matching your request configuration parameters
-export type NewParty = Pick<IParty, "name" | "phone" | "type">;
+export type NewParty = Pick<IParty, "name" | "phone" | "type" | "role" | "address">;

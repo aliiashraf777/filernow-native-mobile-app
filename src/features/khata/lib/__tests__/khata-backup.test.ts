@@ -60,4 +60,19 @@ describe("Khata backup", () => {
         expect(parsed?.entryPartyLinks).toEqual(backupData.entryPartyLinks);
         expect(parsed?.pendingEntries).toEqual(backupData.pendingEntries);
     });
+
+    it("keeps party role and address, and trims bad values", () => {
+        const withRole = {
+            ...backupData,
+            parties: [{ ...backupData.parties[0], role: " Wholesaler ", address: "  Akbari Mandi, Lahore " }],
+        };
+        const parsed = parseBackup(JSON.stringify(buildBackup(withRole)));
+        expect(parsed?.parties[0]?.role).toBe("wholesaler");
+        expect(parsed?.parties[0]?.address).toBe("Akbari Mandi, Lahore");
+
+        const raw = { ...buildBackup(backupData), parties: [{ ...backupData.parties[0], role: 42, address: "" }] };
+        const cleaned = parseBackup(JSON.stringify(raw));
+        expect(cleaned?.parties[0]?.role).toBeUndefined();
+        expect(cleaned?.parties[0]?.address).toBeUndefined();
+    });
 });
