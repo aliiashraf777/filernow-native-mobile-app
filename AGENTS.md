@@ -50,7 +50,7 @@ Docs: https://docs.expo.dev/eas/index.md
 - Styles: tokens from `src/theme/tokens.js` only (no raw hex/radii in new code). RTL: logical classes (ms-/me-/ps-/pe-), `flipInRTL` for directional icons.
 - Icons: lucide icons ignore text-* classes. Use <Icon icon={X} color="token" /> from components/ui/icon. Never className on an icon.
 - Text: no hardcoded user-facing strings. Add the key to `en` first, then `ur` and `ur-Latn` with identical key order. Run `npm run check:i18n`.
-- Khata data: read only via `useBusinessData()`. Domain types only in `features/khata/types/types.ts`. HTTP only via `apiRequest`; server→app mapping in `khata/lib/server-mapping.ts`. Udhaar sign/cash rules only in `khata/lib/debt.ts`. If a persisted store shape changes, bump `version` + `migrate`.
+- Khata data: read only via `useBusinessData()`. Domain types only in `features/khata/types/` (`types.ts` for Khata, Udhaar and Party; `business.ts` for Business Khata). Never redeclare them in a feature folder. HTTP only via `apiRequest`; server→app mapping in `khata/lib/server-mapping.ts`. Udhaar sign/cash rules only in `khata/lib/debt.ts`. If a persisted store shape changes, bump `version` + `migrate`.
 - Lists paginate (10/page, `PaginationBar`). Sheets use `BottomSheet`; chained modals use the existing `afterClose` / 350ms pattern.
 - Deletes: prefer `ConfirmModal` over `Alert.alert` in new code.
 - Backend is a separate repo: don't change endpoint shapes without agreement.
