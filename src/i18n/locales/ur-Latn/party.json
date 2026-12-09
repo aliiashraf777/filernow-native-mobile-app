@@ -107,6 +107,25 @@
     "reminderSet": "Reminder date set: {{date}}",
     "reminderCleared": "Reminder date hata di gayi"
   },
+  "views": {
+    "ledger": "Ledger",
+    "activity": "Activity"
+  },
+  "activity": {
+    "title": "Juri hui entries",
+    "received": "Is party se mile",
+    "paid": "Is party ko diye",
+    "note": "Activity mein is party se juri har cheez dikhti hai. Is se balance nahi badalta; balance sirf Ledger (udhaar) entries se badalta hai.",
+    "search": "Subject, category ya note dhoondein",
+    "empty": "Abhi is party se kuch nahi jura. Daily entry mein yeh party chunein.",
+    "noMatch": "Is filter mein koi entry nahi mili.",
+    "filters": {
+      "all": "Sab",
+      "income": "Aamdani",
+      "expense": "Kharcha",
+      "debt": "Udhaar"
+    }
+  },
   "contact": {
     "noPhone": "Is party ka phone number save nahi hai",
     "settled": "Hisaab barabar hai, reminder ki zaroorat nahi",

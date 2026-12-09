@@ -107,6 +107,25 @@
     "reminderSet": "Reminder date set: {{date}}",
     "reminderCleared": "Reminder date removed"
   },
+  "views": {
+    "ledger": "Ledger",
+    "activity": "Activity"
+  },
+  "activity": {
+    "title": "Linked entries",
+    "received": "Received from this party",
+    "paid": "Paid to this party",
+    "note": "Activity lists everything linked to this party. It never changes the balance; only Ledger (Udhaar) entries do.",
+    "search": "Search subject, category or note",
+    "empty": "Nothing is linked to this party yet. Pick this party when you add a Daily entry.",
+    "noMatch": "No entries match this filter.",
+    "filters": {
+      "all": "All",
+      "income": "Income",
+      "expense": "Expense",
+      "debt": "Udhaar"
+    }
+  },
   "contact": {
     "noPhone": "This party has no phone number saved",
     "settled": "All settled, no reminder needed",

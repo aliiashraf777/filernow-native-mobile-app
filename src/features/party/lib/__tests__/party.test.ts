@@ -5,6 +5,7 @@ import { useKhataStore, type DemoBusinessData } from "@/features/khata/store/kha
 import type { IExpenseEntry, IParty } from "@/features/khata/types/types";
 import { cleanRole, partyEntryCounts, partyInitials, recentPartyIds } from "@/features/party/lib/party";
 import { parseBulkParties } from "@/features/party/lib/party-bulk";
+import { partyActivity } from "@/features/party/lib/party-activity";
 
 jest.mock("@/lib/toast", () => ({
     toast: { error: jest.fn(), success: jest.fn() },
@@ -98,5 +99,17 @@ describe("party entry handling", () => {
         expect(row).toMatchObject({ status: "ok", role: "wholesaler", type: "supplier" });
         const [long] = parseBulkParties(`Ali, , , ${"x".repeat(30)}`, []);
         expect(long).toMatchObject({ status: "error", message: "errRole" });
+    });
+
+    it("collects a party's activity with Daily totals, newest first", () => {
+        const at = (id: string, kind: IExpenseEntry["kind"], date: string, amount: number) => ({ ...entry(id, kind, partyId), date, amount });
+        const result = partyActivity(
+            [at("i", "income", "2026-12-02", 500), at("x", "expense", "2026-12-03", 200), at("d", "debt", "2026-12-01", 900), entry("o", "income")],
+            partyId,
+        );
+        expect(result.rows.map((e) => e.id)).toEqual(["x", "i", "d"]);
+        expect(result.received).toBe(500);
+        expect(result.paid).toBe(200);
+        expect(result.counts).toEqual({ all: 3, income: 1, expense: 1, debt: 1 });
     });
 });

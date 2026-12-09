@@ -14,6 +14,7 @@ import { SortButton } from "@/features/khata/components/sort-button";
 import { buildLedger, debtLabel, partyTypeLabel, pkr } from "@/features/khata/lib/debt";
 import { useKhataStore } from "@/features/khata/store/khata-store";
 import { DEBT_TYPE_META, type IExpenseEntry } from "@/features/khata/types/types";
+import type { LedgerRow } from "@/features/khata/lib/debt";
 import { DebtEntrySheet } from "@/features/party/components/debt-entry-sheet";
 import { LedgerHeader, LedgerRowItem } from "@/features/party/components/ledger";
 import { PartyLedgerSortSheet, type PartyLedgerSortOrder } from "@/features/party/components/party-ledger-sort-sheet";
@@ -23,6 +24,13 @@ import { PartyRoleChip } from "@/features/party/components/party-role-chip";
 import { ReminderDateSheet } from "@/features/party/components/reminder-date-sheet";
 import { contactBlockReason, openSms, openWhatsApp, reminderText, waDigits } from "@/features/party/lib/party-contact";
 import { NO_COUNTS, PARTY_BASE, partyEntryCounts, partyHref } from "@/features/party/lib/party";
+import { PaginationBar } from "@/features/khata/components/pagination-bar";
+import { TransactionListHeader } from "@/features/khata/components/transaction-list-header";
+import { TransactionRow } from "@/features/khata/components/transaction-row";
+import { PAGE_SIZE, usePagedList } from "@/features/khata/hooks/use-paged-list";
+import { PartyActivitySummary } from "@/features/party/components/party-activity-summary";
+import { type PartyView, PartyViewTabs } from "@/features/party/components/party-view-tabs";
+import { ACTIVITY_FILTERS, type ActivityFilter, partyActivity } from "@/features/party/lib/party-activity";
 import { formatDateTime } from "@/lib/date-format";
 import { toast } from "@/lib/toast";
 import { colors } from "@/theme/tokens";
@@ -30,6 +38,8 @@ import { useBusinessData } from "@/features/khata/hooks/use-business-data";
 
 type IconName = SymbolViewProps["name"];
 type DeleteTarget = { kind: "party" } | { kind: "entry"; entry: IExpenseEntry };
+/** One FlatList shows either view, so its rows carry which view they belong to. */
+type ListItem = { view: "ledger"; row: LedgerRow } | { view: "activity"; entry: IExpenseEntry };
 
 function ActionButton({ icon, label, sub, disabled, onPress }: { icon: IconName; label: string; sub?: string; disabled?: boolean; onPress: () => void }) {
     return (
@@ -52,7 +62,7 @@ export default function PartyDetailScreen() {
     const router = useRouter();
     // const party = useKhataStore((s) => s.parties.find((p) => p.slug === slug || p.id === slug));
     // const entries = useKhataStore((s) => s.entries);
-    const { parties, entries } = useBusinessData();
+    const { parties, entries, categories } = useBusinessData();
     const party = parties.find((p) => p.slug === slug || p.id === slug);
     const entryCounts = useMemo(() => partyEntryCounts(entries).get(party?.id ?? "") ?? NO_COUNTS, [entries, party?.id]);
     const addEntry = useKhataStore((s) => s.addEntry);
@@ -69,6 +79,9 @@ export default function PartyDetailScreen() {
     const [sortOpen, setSortOpen] = useState(false);
     const [sortOrder, setSortOrder] = useState<PartyLedgerSortOrder>("newest");
     const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
+    const [view, setView] = useState<PartyView>("ledger");
+    const [activityFilter, setActivityFilter] = useState<ActivityFilter>("all");
+    const [activityQ, setActivityQ] = useState("");
 
     const rows = useMemo(() => buildLedger(entries, party?.id ?? ""), [entries, party?.id]);
     const balance = rows.length ? rows[rows.length - 1].balance : 0;
@@ -86,6 +99,26 @@ export default function PartyDetailScreen() {
         if (sortOrder === "newest") sorted.reverse();
         return sorted;
     }, [rows, q, sortOrder]);
+
+    const activity = useMemo(() => partyActivity(entries, party?.id ?? ""), [entries, party?.id]);
+    const categoryLabel = useMemo(() => new Map(categories.map((c) => [c.id, c.label])), [categories]);
+    const labelOf = (e: IExpenseEntry) => (e.kind === "debt" ? debtLabel(e.categoryId) : (categoryLabel.get(e.categoryId) ?? ""));
+    const activityShown = useMemo(() => {
+        const k = activityQ.trim().toLowerCase();
+        return activity.rows.filter(
+            (e) =>
+                (activityFilter === "all" || e.kind === activityFilter) &&
+                (!k ||
+                    `${e.subject} ${e.kind === "debt" ? debtLabel(e.categoryId) : (categoryLabel.get(e.categoryId) ?? "")} ${e.description ?? ""}`
+                        .toLowerCase()
+                        .includes(k)),
+        );
+    }, [activity.rows, activityFilter, activityQ, categoryLabel]);
+    const activityPage = usePagedList(activityShown, PAGE_SIZE, `${activityFilter}|${activityQ}`);
+    const listData: ListItem[] =
+        view === "ledger"
+            ? shown.map((row) => ({ view: "ledger", row }))
+            : activityPage.pageRows.map((entry) => ({ view: "activity", entry }));
 
     if (!party) return <PlaceholderScreen title={t("notFound")} headerTitle={t("title")} />;
 
@@ -136,8 +169,8 @@ export default function PartyDetailScreen() {
             />
 
             <FlatList
-                data={shown}
-                keyExtractor={(r) => r.entry.id}
+                data={listData}
+                keyExtractor={(item) => (item.view === "ledger" ? item.row.entry.id : item.entry.id)}
                 keyboardShouldPersistTaps="handled"
                 contentContainerStyle={{ paddingBottom: 96 }}
                 ListHeaderComponent={
@@ -195,7 +228,28 @@ export default function PartyDetailScreen() {
                             </View>
                         </View>
 
-                        {/* Search & Entries list */}
+                        <PartyViewTabs value={view} onChange={setView} />
+
+                        {view === "activity" ? (
+                            <>
+                                <PartyActivitySummary received={activity.received} paid={activity.paid} />
+                                <TransactionListHeader
+                                    title={t("activity.title")}
+                                    total={activityShown.length}
+                                    filters={ACTIVITY_FILTERS.map((value) => ({
+                                        value,
+                                        label: t(`activity.filters.${value}`),
+                                        count: activity.counts[value],
+                                    }))}
+                                    activeFilter={activityFilter}
+                                    onFilterChange={setActivityFilter}
+                                    query={activityQ}
+                                    onQueryChange={setActivityQ}
+                                    searchPlaceholder={t("activity.search")}
+                                />
+                            </>
+                        ) : (
+                        /* Search & Entries list */
                         <View className="mx-4 mt-3 overflow-hidden rounded-t-brand-16 border-x border-t border-border-clr bg-white">
                             <View className="p-2">
                                 <View className="flex-row items-center gap-2">
@@ -219,21 +273,45 @@ export default function PartyDetailScreen() {
                             </View>
                             <LedgerHeader count={shown.length} />
                         </View>
+                        )}
                     </>
                 }
                 ListEmptyComponent={
                     <View className="mx-4 rounded-b-brand-16 border-x border-b border-border-clr bg-white px-3 py-4">
-                        <Text className="text-center font-jakarta text-sm leading-5 text-text-secondary-muted">{t("detail.empty")}</Text>
+                        <Text className="text-center font-jakarta text-sm leading-5 text-text-secondary-muted">
+                            {view === "ledger"
+                                ? t("detail.empty")
+                                : activity.rows.length === 0
+                                    ? t("activity.empty")
+                                    : t("activity.noMatch")}
+                        </Text>
                     </View>
                 }
-                renderItem={({ item, index }) => (
-                    <LedgerRowItem
-                        row={item}
-                        isLast={index === shown.length - 1}
-                        onEdit={setEditing}
-                        onDelete={confirmDeleteEntry}
-                    />
-                )}
+                renderItem={({ item, index }) =>
+                    item.view === "ledger" ? (
+                        <LedgerRowItem
+                            row={item.row}
+                            isLast={index === shown.length - 1}
+                            onEdit={setEditing}
+                            onDelete={confirmDeleteEntry}
+                        />
+                    ) : (
+                        // read only: Udhaar is edited in the Ledger, Daily entries in Daily Khata
+                        <TransactionRow entry={item.entry} categoryLabel={labelOf(item.entry)} inSection />
+                    )
+                }
+                ListFooterComponent={
+                    view === "activity" && activityShown.length > 0 ? (
+                        <View className="mx-4 min-h-3 rounded-b-brand-16 border-x border-b border-border-clr bg-white">
+                            <PaginationBar
+                                page={activityPage.page}
+                                pageSize={PAGE_SIZE}
+                                total={activityShown.length}
+                                onChange={activityPage.setPage}
+                            />
+                        </View>
+                    ) : null
+                }
             />
 
             <View className="absolute inset-x-0 bottom-0 flex-row gap-3 border-t border-border-clr bg-white p-3">
