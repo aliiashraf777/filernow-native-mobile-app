@@ -5,7 +5,9 @@ import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 import { useMemo, useState } from "react";
 import { Alert, FlatList, Pressable, Text, View } from "react-native";
+import { UsersRound, X } from "lucide-react-native";
 
+import { Icon } from "@/components/ui/icon";
 import { useActiveBusiness } from "@/features/business/store/business-store";
 import { AddEntrySheet } from "@/features/khata/components/add-entry-sheet";
 import { CardsManager } from "@/features/khata/components/cards-manager";
@@ -30,6 +32,8 @@ import { pkr } from "@/features/khata/lib/debt";
 import { type TransactionsExport, transactionExporters } from "@/features/khata/lib/export-transactions-data";
 import { useKhataStore } from "@/features/khata/store/khata-store";
 import type { FilterTab, IExpenseEntry } from "@/features/khata/types/types";
+import { PartyPickerSheet } from "@/features/party/components/party-picker-sheet";
+import { cn } from "@/lib/cn";
 import { localDate } from "@/lib/date-format";
 import { afterSheetClose } from "@/lib/sheet-swap";
 import { toast } from "@/lib/toast";
@@ -60,32 +64,45 @@ export default function DailyKhataScreen() {
     const [editing, setEditing] = useState<IExpenseEntry | null>(null);
     const [categoriesOpen, setCategoriesOpen] = useState(false);
     const [showStats, setShowStats] = useState(false); // charts are hidden until the user asks
+    const [partyFilter, setPartyFilter] = useState<string | null>(null);
+    const [partyPickerOpen, setPartyPickerOpen] = useState(false);
 
     const categoryLabel = useMemo(() => new Map(categories.map((c) => [c.id, c.label])), [categories]);
     const labelOf = (id: string) => categoryLabel.get(id) ?? t("daily.list.uncategorized");
 
+    const partyName = useMemo(() => new Map(parties.map((p) => [p.id, p.name])), [parties]);
+    // a filter on a party that was deleted (or belongs to the other mode) falls back to everyone
+    const activePartyFilter = partyFilter && partyName.has(partyFilter) ? partyFilter : null;
+    const partyEntries = useMemo(
+        () => (activePartyFilter ? entries.filter((e) => e.partyId === activePartyFilter) : entries),
+        [entries, activePartyFilter],
+    );
+
     const counts = useMemo<Record<FilterTab, number>>(
         () => ({
-            all: entries.length,
-            income: entries.filter((e) => e.kind === "income").length,
-            expense: entries.filter((e) => e.kind === "expense").length,
-            debt: entries.filter((e) => e.kind === "debt").length,
+            all: partyEntries.length,
+            income: partyEntries.filter((e) => e.kind === "income").length,
+            expense: partyEntries.filter((e) => e.kind === "expense").length,
+            debt: partyEntries.filter((e) => e.kind === "debt").length,
         }),
-        [entries],
+        [partyEntries],
     );
 
     const shown = useMemo(() => {
         const k = q.trim().toLowerCase();
-        return entries
+        return partyEntries
             .filter(
                 (e) =>
                     (filter === "all" || e.kind === filter) &&
-                    (!k || `${e.subject} ${categoryLabel.get(e.categoryId) ?? ""} ${e.description ?? ""}`.toLowerCase().includes(k)),
+                    (!k ||
+                        `${e.subject} ${categoryLabel.get(e.categoryId) ?? ""} ${e.description ?? ""} ${(e.partyId && partyName.get(e.partyId)) || ""}`
+                            .toLowerCase()
+                            .includes(k)),
             )
             .sort(TRANSACTION_COMPARATORS[sortKey]);
-    }, [entries, filter, q, sortKey, categoryLabel]);
+    }, [partyEntries, filter, q, sortKey, categoryLabel, partyName]);
 
-    const { page: safePage, setPage, pageRows } = usePagedList(shown, PAGE_SIZE, `${filter}|${q}|${sortKey}`);
+    const { page: safePage, setPage, pageRows } = usePagedList(shown, PAGE_SIZE, `${filter}|${q}|${sortKey}|${activePartyFilter ?? ""}`);
 
     const confirmDelete = (entry: IExpenseEntry) =>
         Alert.alert(t("deleteEntry.title"), `${entry.subject} · ${pkr(entry.amount)}`, [
@@ -188,7 +205,34 @@ export default function DailyKhataScreen() {
                             onQueryChange={setQ}
                             searchPlaceholder={t("daily.list.search")}
                             action={
-                                <SortButton active={sortKey !== "date_desc"} onPress={() => setSortOpen(true)} label={t("daily.a11y.sort")} />
+                                <View className="flex-row items-center gap-2">
+                                    <Pressable
+                                        accessibilityRole="button"
+                                        accessibilityLabel={t("daily.a11y.partyFilter")}
+                                        onPress={() => setPartyPickerOpen(true)}
+                                        className={cn(
+                                            "h-9 w-9 items-center justify-center rounded-brand-8 border active:bg-page-bg",
+                                            activePartyFilter ? "border-primary/25 bg-primary-tint" : "border-border-clr bg-white",
+                                        )}>
+                                        <Icon icon={UsersRound} size={17} color={activePartyFilter ? "primary" : "text-secondary"} />
+                                    </Pressable>
+                                    <SortButton active={sortKey !== "date_desc"} onPress={() => setSortOpen(true)} label={t("daily.a11y.sort")} />
+                                </View>
+                            }
+                            footer={
+                                activePartyFilter ? (
+                                    <Pressable
+                                        accessibilityRole="button"
+                                        accessibilityLabel={t("daily.list.clearParty")}
+                                        onPress={() => setPartyFilter(null)}
+                                        className="mt-2 flex-row items-center gap-1.5 self-start rounded-full bg-primary-tint px-3 py-1.5 active:opacity-80">
+                                        <Icon icon={UsersRound} size={13} color="primary" />
+                                        <Text numberOfLines={1} className="max-w-[220px] font-jakarta-semibold text-xs text-primary">
+                                            {t("daily.list.partyFilter", { name: partyName.get(activePartyFilter) })}
+                                        </Text>
+                                        <Icon icon={X} size={13} color="primary" strokeWidth={2.5} />
+                                    </Pressable>
+                                ) : null
                             }
                         />
                     </View>
@@ -207,6 +251,7 @@ export default function DailyKhataScreen() {
                         onDelete={item.remote ? undefined : confirmDelete}
                         onEdit={item.kind === "debt" || item.remote ? undefined : setEditing}
                         inSection
+                        partyName={item.partyId ? partyName.get(item.partyId) : undefined}
                     />
                 )}
                 ListFooterComponent={
@@ -216,6 +261,20 @@ export default function DailyKhataScreen() {
                         ) : null}
                     </View>
                 }
+            />
+
+            <PartyPickerSheet
+                visible={partyPickerOpen}
+                title={t("daily.list.partyFilterTitle")}
+                subtitle={t("daily.list.partyFilterSubtitle")}
+                allowNone
+                noneLabel={t("daily.list.allParties")}
+                selectedId={activePartyFilter ?? undefined}
+                onSelect={(party) => {
+                    setPartyFilter(party?.id ?? null);
+                    setPartyPickerOpen(false);
+                }}
+                onClose={() => setPartyPickerOpen(false)}
             />
 
             <TransactionSortSheet visible={sortOpen} value={sortKey} onChange={setSortKey} onClose={() => setSortOpen(false)} />

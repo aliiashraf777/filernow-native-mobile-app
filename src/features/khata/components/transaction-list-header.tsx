@@ -15,6 +15,8 @@ type Props<T extends string> = {
     onQueryChange: (value: string) => void;
     searchPlaceholder: string;
     action?: ReactNode;
+    /** Shown under the search box, e.g. an active filter chip. */
+    footer?: ReactNode;
 };
 
 export function TransactionListHeader<T extends string>({
@@ -27,6 +29,7 @@ export function TransactionListHeader<T extends string>({
     onQueryChange,
     searchPlaceholder,
     action,
+    footer,
 }: Props<T>) {
     return (
         <View className="mx-4 mt-4 overflow-hidden rounded-t-brand-16 border-x border-t border-border-clr bg-white">
@@ -76,6 +79,7 @@ export function TransactionListHeader<T extends string>({
                     onChangeText={onQueryChange}
                     autoCorrect={false}
                 />
+                {footer}
             </View>
         </View>
     );

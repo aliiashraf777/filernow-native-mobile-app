@@ -1,9 +1,11 @@
 // nativeApp\src\features\khata\components\transaction-row.tsx
 
 import { SymbolView } from "expo-symbols";
+import { UserRound } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/components/ui/icon";
 import { cashFlow, pkr } from "@/features/khata/lib/debt";
 import type { EntryKind, IExpenseEntry } from "@/features/khata/types/types";
 import { cn } from "@/lib/cn";
@@ -24,9 +26,11 @@ type Props = {
     onEdit?: (entry: IExpenseEntry) => void;
     /** Render as a row inside the screens' shared transaction section. */
     inSection?: boolean;
+    /** Linked party, shown as a chip. */
+    partyName?: string;
 };
 
-export function TransactionRow({ entry, categoryLabel, onDelete, onEdit, inSection = false }: Props) {
+export function TransactionRow({ entry, categoryLabel, onDelete, onEdit, inSection = false, partyName }: Props) {
     const { t } = useTranslation("khata");
     const kind = KIND[entry.kind];
     // +1 money in, -1 money out, 0 no cash moved (forgiven udhaar): no sign
@@ -42,6 +46,16 @@ export function TransactionRow({ entry, categoryLabel, onDelete, onEdit, inSecti
                     <View className={cn("rounded-full px-2 py-0.5", kind.badge)}>
                         <Text className={cn("font-jakarta-semibold text-[11px]", kind.text)}>{t(`kind.${entry.kind}`)}</Text>
                     </View>
+                    {partyName ? (
+                        <View
+                            accessibilityLabel={t("row.party", { name: partyName })}
+                            className="max-w-[45%] shrink flex-row items-center gap-1 rounded-full bg-primary-tint px-2 py-0.5">
+                            <Icon icon={UserRound} size={11} color="primary" strokeWidth={2.2} />
+                            <Text numberOfLines={1} className="shrink font-jakarta-semibold text-[11px] text-primary">
+                                {partyName}
+                            </Text>
+                        </View>
+                    ) : null}
                     <Text numberOfLines={1} className="flex-1 font-jakarta text-xs text-text-secondary-muted">
                         {categoryLabel} · {entryDateTime(entry)}
                     </Text>

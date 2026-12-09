@@ -69,13 +69,16 @@ type Props = {
     onClose: () => void;
     /** Gets null when the user picks "No party" (only offered with allowNone). */
     onSelect: (party: IParty | null) => void;
-    onAddParty: () => void;
+    /** Shows "Add a new party" when given (left out when the picker is only a filter). */
+    onAddParty?: () => void;
     /** Shows "Import from contacts" when given. */
     onImportContacts?: () => void;
     selectedId?: string;
     /** Type chip selected on open. The user can still switch to any type. */
     initialType?: TypeFilter;
     allowNone?: boolean;
+    /** Label of the "No party" row, e.g. "All parties" when the picker is a filter. */
+    noneLabel?: string;
     title?: string;
     subtitle?: string;
 };
@@ -93,6 +96,7 @@ export function PartyPickerSheet({
     selectedId,
     initialType = "all",
     allowNone = false,
+    noneLabel,
     title,
     subtitle,
 }: Props) {
@@ -139,28 +143,32 @@ export function PartyPickerSheet({
             title={title ?? t("title")}
             subtitle={subtitle ?? t("subtitle")}
             footer={
-                <View className="gap-2">
-                    {onImportContacts ? (
-                        <Pressable
-                            accessibilityRole="button"
-                            onPress={onImportContacts}
-                            className="min-h-11 flex-row items-center gap-3 rounded-brand-12 border border-border-clr bg-white px-3 active:bg-page-bg">
-                            <Icon icon={Contact} size={17} color="text-secondary" />
-                            <Text className="flex-1 font-jakarta-semibold text-sm text-text-secondary">{t("importContacts")}</Text>
-                            <Icon icon={ChevronRight} size={16} color="text-secondary-muter" />
-                        </Pressable>
-                    ) : null}
-                    <Pressable
-                        accessibilityRole="button"
-                        onPress={onAddParty}
-                        className="min-h-12 flex-row items-center gap-3 rounded-brand-12 border border-primary/20 bg-primary-tint px-3 active:opacity-80">
-                        <View className="h-8 w-8 items-center justify-center rounded-brand-8 bg-white">
-                            <Icon icon={Plus} size={17} color="primary" strokeWidth={2.5} />
-                        </View>
-                        <Text className="flex-1 font-jakarta-bold text-sm text-primary">{t("new")}</Text>
-                        <Icon icon={ChevronRight} size={17} color="primary" />
-                    </Pressable>
-                </View>
+                onImportContacts || onAddParty ? (
+                    <View className="gap-2">
+                        {onImportContacts ? (
+                            <Pressable
+                                accessibilityRole="button"
+                                onPress={onImportContacts}
+                                className="min-h-11 flex-row items-center gap-3 rounded-brand-12 border border-border-clr bg-white px-3 active:bg-page-bg">
+                                <Icon icon={Contact} size={17} color="text-secondary" />
+                                <Text className="flex-1 font-jakarta-semibold text-sm text-text-secondary">{t("importContacts")}</Text>
+                                <Icon icon={ChevronRight} size={16} color="text-secondary-muter" />
+                            </Pressable>
+                        ) : null}
+                        {onAddParty ? (
+                            <Pressable
+                                accessibilityRole="button"
+                                onPress={onAddParty}
+                                className="min-h-12 flex-row items-center gap-3 rounded-brand-12 border border-primary/20 bg-primary-tint px-3 active:opacity-80">
+                                <View className="h-8 w-8 items-center justify-center rounded-brand-8 bg-white">
+                                    <Icon icon={Plus} size={17} color="primary" strokeWidth={2.5} />
+                                </View>
+                                <Text className="flex-1 font-jakarta-bold text-sm text-primary">{t("new")}</Text>
+                                <Icon icon={ChevronRight} size={17} color="primary" />
+                            </Pressable>
+                        ) : null}
+                    </View>
+                ) : undefined
             }>
             <View className="mb-3">
                 <Input
@@ -191,7 +199,7 @@ export function PartyPickerSheet({
                         !selectedId ? "border-primary/25 bg-primary-tint" : "border-border-clr bg-white",
                     )}>
                     <Icon icon={UserRoundX} size={17} color="text-secondary-muted" />
-                    <Text className="flex-1 font-jakarta-semibold text-sm text-text-secondary">{t("none")}</Text>
+                    <Text className="flex-1 font-jakarta-semibold text-sm text-text-secondary">{noneLabel ?? t("none")}</Text>
                     {!selectedId ? <Icon icon={Check} size={16} color="primary" /> : null}
                 </Pressable>
             ) : null}
@@ -240,7 +248,7 @@ export function PartyPickerSheet({
                         <Icon icon={Search} size={17} color="text-secondary-muted" />
                     </View>
                     <Text className="text-center font-jakarta-medium text-xs text-text-secondary-muted">
-                        {parties.length ? t("noResults") : t("empty")}
+                        {parties.length || !onAddParty ? t("noResults") : t("empty")}
                     </Text>
                 </View>
             )}

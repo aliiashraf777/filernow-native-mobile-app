@@ -119,7 +119,8 @@
   },
   "row": {
     "edit": "Entry edit karein",
-    "delete": "Entry delete karein"
+    "delete": "Entry delete karein",
+    "party": "Party: {{name}}"
   },
   "deleteEntry": {
     "title": "Entry delete karein?",
@@ -189,7 +190,12 @@
       "title": "Entries",
       "empty": "Abhi koi entry nahi. Upar \"+ Entry add karein\" dabayein ya demo data load karein.",
       "noMatch": "Is filter mein koi entry nahi mili.",
-      "uncategorized": "Bagair category"
+      "uncategorized": "Bagair category",
+      "partyFilter": "Party: {{name}}",
+      "clearParty": "Party filter hatayein",
+      "partyFilterTitle": "Ek party dikhayein",
+      "partyFilterSubtitle": "Sirf is party se juri entries dekhein.",
+      "allParties": "Tamam parties"
     },
     "debtHint": "Udhaar add karne ke liye party chunein",
     "export": {
@@ -200,7 +206,8 @@
     "a11y": {
       "export": "Export",
       "categories": "Categories",
-      "sort": "Tarteeb"
+      "sort": "Tarteeb",
+      "partyFilter": "Party ke hisaab se filter karein"
     }
   },
   "sort": {

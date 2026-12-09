@@ -119,7 +119,8 @@
   },
   "row": {
     "edit": "Edit entry",
-    "delete": "Delete entry"
+    "delete": "Delete entry",
+    "party": "Party: {{name}}"
   },
   "deleteEntry": {
     "title": "Delete this entry?",
@@ -189,7 +190,12 @@
       "title": "Transactions",
       "empty": "No entries yet. Tap \"+ Add Entry\" in the top bar or load demo data.",
       "noMatch": "No entries match this filter.",
-      "uncategorized": "Uncategorized"
+      "uncategorized": "Uncategorized",
+      "partyFilter": "Party: {{name}}",
+      "clearParty": "Clear party filter",
+      "partyFilterTitle": "Show one party",
+      "partyFilterSubtitle": "See only the entries linked to this party.",
+      "allParties": "All parties"
     },
     "debtHint": "Choose a party to add Udhaar",
     "export": {
@@ -200,7 +206,8 @@
     "a11y": {
       "export": "Export",
       "categories": "Categories",
-      "sort": "Sort"
+      "sort": "Sort",
+      "partyFilter": "Filter by party"
     }
   },
   "sort": {
