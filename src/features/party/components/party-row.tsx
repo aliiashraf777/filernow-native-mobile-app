@@ -6,6 +6,7 @@ import { Pressable, Text, View } from "react-native";
 
 import type { IParty } from "@/features/khata/types/types";
 import { BalanceText } from "@/features/party/components/balance-text";
+import { partyInitials } from "@/features/party/lib/party";
 import { cn } from "@/lib/cn";
 import { colors } from "@/theme/tokens";
 
@@ -21,13 +22,7 @@ type Props = {
 
 export function PartyRow({ party, balance, lastLabel, hidden, isLast = false, onPress, onMenu }: Props) {
     const { t } = useTranslation("party");
-    const initials = party.name
-        .split(" ")
-        .filter(Boolean)
-        .map((w) => w[0])
-        .slice(0, 2)
-        .join("")
-        .toUpperCase();
+    const initials = partyInitials(party.name);
 
     return (
         <Pressable

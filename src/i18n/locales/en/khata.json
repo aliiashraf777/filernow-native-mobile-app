@@ -59,14 +59,6 @@
       "empty": "No udhaar yet. Tap \"You Gave\" or \"You Got\" below, or load demo data.",
       "noMatch": "No entries match this filter."
     },
-    "picker": {
-      "title": "Choose a party",
-      "subtitle": "Choose who this entry is for.",
-      "search": "Search by name or phone",
-      "listTitle": "Your parties",
-      "noResults": "No parties match your search.",
-      "new": "Add a new party"
-    },
     "export": {
       "title": "Export udhaar",
       "docTitle": "Udhaar Khata — {{name}}",

@@ -29,7 +29,7 @@ import { useKhataStore } from "@/features/khata/store/khata-store";
 import type { IExpenseEntry, IParty, NewParty } from "@/features/khata/types/types";
 import { DebtEntrySheet } from "@/features/party/components/debt-entry-sheet";
 import { PartyFormSheet } from "@/features/party/components/party-form-sheet";
-import { UdhaarPartyPickerSheet } from "@/features/party/components/udhaar-party-picker-sheet";
+import { PartyPickerSheet } from "@/features/party/components/party-picker-sheet";
 import { PARTY_BASE, partyHref } from "@/features/party/lib/party";
 import { localDate } from "@/lib/date-format";
 import { afterSheetClose } from "@/lib/sheet-swap";
@@ -279,10 +279,9 @@ export default function UdhaarKhataScreen() {
                 </Pressable>
             </View>
 
-            <UdhaarPartyPickerSheet
+            <PartyPickerSheet
                 visible={pickerOpen}
-                parties={parties}
-                onSelectParty={onPickParty}
+                onSelect={(party) => party && onPickParty(party.id)}
                 onAddParty={() => onPickParty(NEW_PARTY)}
                 onClose={() => setPickerOpen(false)}
             />

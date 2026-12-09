@@ -59,14 +59,6 @@
       "empty": "Abhi koi udhaar nahi. Neeche \"Aap ne diya\" ya \"Aap ko mila\" dabayein ya demo data load karein.",
       "noMatch": "Is filter mein koi entry nahi mili."
     },
-    "picker": {
-      "title": "Party chunein",
-      "subtitle": "Chunein ke yeh entry kis party ke liye hai.",
-      "search": "Naam ya phone se dhoondein",
-      "listTitle": "Aap ki parties",
-      "noResults": "Aap ki talash se koi party nahi mili.",
-      "new": "Nayi party add karein"
-    },
     "export": {
       "title": "Udhaar export karein",
       "docTitle": "Udhaar Khata — {{name}}",

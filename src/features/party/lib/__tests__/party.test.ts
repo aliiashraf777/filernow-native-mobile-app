@@ -3,7 +3,7 @@ import { describe, expect, it, jest } from "@jest/globals";
 import { useBusinessStore } from "@/features/business/store/business-store";
 import { useKhataStore, type DemoBusinessData } from "@/features/khata/store/khata-store";
 import type { IExpenseEntry, IParty } from "@/features/khata/types/types";
-import { partyEntryCounts } from "@/features/party/lib/party";
+import { partyEntryCounts, partyInitials, recentPartyIds } from "@/features/party/lib/party";
 
 jest.mock("@/lib/toast", () => ({
     toast: { error: jest.fn(), success: jest.fn() },
@@ -69,5 +69,19 @@ describe("party entry handling", () => {
             { ...entry("income-1", "income", partyId), partyId: undefined },
             { ...entry("expense-1", "expense", partyId), partyId: undefined },
         ]);
+    });
+
+    it("lists recent parties by their newest linked entry", () => {
+        const at = (id: string, party: string, date: string) => ({ ...entry(id, "income", party), date });
+        const ids = recentPartyIds(
+            [at("a", "p1", "2026-11-01"), at("b", "p2", "2026-12-03"), at("c", "p1", "2026-12-05"), at("d", "p3", "2026-10-01"), entry("e", "income")],
+            2,
+        );
+        expect(ids).toEqual(["p1", "p2"]);
+    });
+
+    it("builds initials from up to two words", () => {
+        expect(partyInitials("ali  ashraf khan")).toBe("AA");
+        expect(partyInitials("")).toBe("");
     });
 });

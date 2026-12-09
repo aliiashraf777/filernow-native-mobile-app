@@ -13,9 +13,10 @@ import { pkr } from "@/features/khata/lib/debt";
 import { useKhataStore } from "@/features/khata/store/khata-store";
 import { type IExpenseEntry } from "@/features/khata/types/types";
 import { PartyFormSheet } from "@/features/party/components/party-form-sheet";
+import { PartyPickerSheet } from "@/features/party/components/party-picker-sheet";
+import { afterSheetClose, useSheetSwap } from "@/lib/sheet-swap";
 import { cn } from "@/lib/cn";
 import { entryTime, localDate, localTime } from "@/lib/date-format";
-import { useSheetSwap } from "@/lib/sheet-swap";
 import { colors } from "@/theme/tokens";
 
 type Kind = "income" | "expense";
@@ -253,15 +254,19 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
                     />
                 </Field>
             </BottomSheet>
-            <OptionSheet
+            <PartyPickerSheet
                 visible={picker === "party"}
                 title={t("daily.entry.chooseParty")}
-                options={[
-                    { value: "", label: t("daily.entry.noParty") },
-                    ...parties.map((party) => ({ value: party.id, label: party.name })),
-                ]}
-                value={partyId}
-                onChange={setPartyId}
+                allowNone
+                selectedId={partyId || undefined}
+                onSelect={(party) => {
+                    setPartyId(party?.id ?? "");
+                    closePicker();
+                }}
+                onAddParty={() => {
+                    setPicker(null);
+                    afterSheetClose(() => setPartyFormOpen(true));
+                }}
                 onClose={closePicker}
             />
             <OptionSheet

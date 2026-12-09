@@ -3,6 +3,7 @@
 import type { Href } from "expo-router";
 
 import type { IExpenseEntry, IParty } from "@/features/khata/types/types";
+import { entrySortKey } from "@/lib/date-format";
 import { newId } from "@/lib/id";
 
 export const PARTY_BASE = "/khata/party";
@@ -38,3 +39,26 @@ export function makeSlug(name: string) {
 
 export const partyHref = (p: Pick<IParty, "slug">, sub: "" | "/report" = ""): Href =>
     `${PARTY_BASE}/${p.slug}${sub}` as Href;
+/** "Ali Ashraf" -> "AA". Empty for names without letters. */
+export const partyInitials = (name: string) =>
+    name
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((word) => word[0])
+        .slice(0, 2)
+        .join("")
+        .toLocaleUpperCase();
+
+/** Ids of the parties with the most recent linked entries (any kind), newest first. */
+export function recentPartyIds(entries: Pick<IExpenseEntry, "partyId" | "date" | "time" | "createdAt">[], limit: number) {
+    const latest = new Map<string, string>();
+    for (const e of entries) {
+        if (!e.partyId) continue;
+        const key = `${entrySortKey(e)}|${e.createdAt ?? ""}`;
+        if ((latest.get(e.partyId) ?? "") < key) latest.set(e.partyId, key);
+    }
+    return [...latest.entries()]
+        .sort((a, b) => b[1].localeCompare(a[1]))
+        .slice(0, limit)
+        .map(([id]) => id);
+}

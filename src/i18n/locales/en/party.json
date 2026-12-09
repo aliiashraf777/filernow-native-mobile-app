@@ -248,5 +248,17 @@
     "brand": "FilerNow Digital Khata",
     "footer": "Computer-generated party list • FilerNow Digital Khata",
     "sheet": "Parties"
+  },
+  "picker": {
+    "title": "Choose a party",
+    "subtitle": "Choose who this entry is for.",
+    "search": "Search by name or phone",
+    "recent": "Recent",
+    "listTitle": "Your parties",
+    "none": "No party",
+    "noResults": "No parties match your search.",
+    "empty": "No parties yet. Add one below.",
+    "new": "Add a new party",
+    "importContacts": "Import from contacts"
   }
 }

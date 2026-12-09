@@ -248,5 +248,17 @@
     "brand": "FilerNow Digital Khata",
     "footer": "Computer se bani party list • FilerNow Digital Khata",
     "sheet": "Parties"
+  },
+  "picker": {
+    "title": "Party chunein",
+    "subtitle": "Chunein ke yeh entry kis party ke liye hai.",
+    "search": "Naam ya phone se dhoondein",
+    "recent": "Haaliya",
+    "listTitle": "Aap ki parties",
+    "none": "Koi party nahi",
+    "noResults": "Aap ki talash se koi party nahi mili.",
+    "empty": "Abhi koi party nahi. Neeche se add karein.",
+    "new": "Nayi party add karein",
+    "importContacts": "Contacts se add karein"
   }
 }

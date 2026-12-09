@@ -2,6 +2,9 @@
 
 import { useMemo, useState } from "react";
 
+/** Rows per page for every paginated list (AGENTS.md: lists paginate 10 per page). */
+export const PAGE_SIZE = 10;
+
 /** Client-side pagination. Resets to page 1 when resetKey changes and clamps to the last page. */
 export function usePagedList<T>(rows: T[], pageSize: number, resetKey: string) {
     const [page, setPage] = useState(1);
