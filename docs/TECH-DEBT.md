@@ -16,8 +16,7 @@
 7. entryPartyLinks is phone only. When the API stores a party on income/expense entries, migrate the links and drop the local map.
 8. Extend the dashboard backup parser to preserve mobile-only `entryPartyLinks` and `pendingEntries`; restore the cross-platform backup guide copy once supported.
 
-N9. Party form resets with an effect
-party-form-sheet.tsx calls reset(...) inside useEffect. Lint passes because it is not a direct setState, but it is the same double render pattern. Fix it when the Role field is added in phase 4B0 (give the form a key of party?.id ?? "new" and remove the effect).
+N9. Party form resets with an effect. CLOSED in 4B0 step 3: the form body is keyed by party id and open count, no reset effect.
 
 N10. Dependency alerts
 GitHub reports 30 vulnerabilities (12 high). Most are build tool dependencies, not shipped code. Run npm audit --omit=dev to see what ships in the app, fix those first with npx expo install --fix, and do not run a blind npm audit fix --force on an Expo project because it can break SDK pinned versions.
@@ -30,4 +29,7 @@ For the full test, install fresh (or use a second device), log in, switch to the
 
 12. Without net or api mobile verification, user can't land on the khata, but as we now shifted to the mobile first then server sync, so this must be updated as per the architecture update as well and as user could have 3 accounts and how we'll manage this without verfication, so kindly check all these concerns and architecture update of login as well according to the new architecture.
 
-13. "How does daily khata works", "how does business khata works", and most important one "how does party works" same like we did for "udhaar" to make flow, architecture and features crystal clearer to the user, with interacting uiux and flow in modules of each specifically.
+13. (Party guide DONE in 4B0: PartyGuideSheet from the Party list. Daily and Business guides still open; Business fits 4B6.) "How does daily khata works", "how does business khata works", and most important one "how does party works" same like we did for "udhaar" to make flow, architecture and features crystal clearer to the user, with interacting uiux and flow in modules of each specifically.
+14. Settlement links on server entries: a Daily entry's settlement is linked by entry id (source.id). sync() moves the link from the local id to the srv- id after upload. When the API can edit or delete server entries (item 5), cascade the settlement there too.
+15. PDF styles: export-transactions-data and party-export still carry their own CSS; party-list-export uses the shared pdfTableHtml in export-format.ts. Move the other two onto it in 4B4 (the third PDF).
+16. Contacts import needs a development build (expo-contacts is native). Expo Go cannot test it.

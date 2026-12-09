@@ -13,6 +13,7 @@ import { debtBalances, pkr } from "@/features/khata/lib/debt";
 import { useKhataStore } from "@/features/khata/store/khata-store";
 import { type IExpenseEntry } from "@/features/khata/types/types";
 import { PartyFormSheet } from "@/features/party/components/party-form-sheet";
+import { ContactsImportFlow } from "@/features/party/components/contacts-import-flow";
 import { PartyPickerSheet } from "@/features/party/components/party-picker-sheet";
 import { SettlementToggle } from "@/features/party/components/settlement-toggle";
 import { afterSheetClose, useSheetSwap } from "@/lib/sheet-swap";
@@ -46,6 +47,7 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
     const [errors, setErrors] = useState<Errors>({});
     const [picker, setPicker] = useState<Picker | null>(null);
     const [partyFormOpen, setPartyFormOpen] = useState(false);
+    const [contactsOpen, setContactsOpen] = useState(false);
     const swap = useSheetSwap();
 
     const income = kind === "income";
@@ -290,7 +292,19 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
                     setPicker(null);
                     afterSheetClose(() => setPartyFormOpen(true));
                 }}
+                onImportContacts={() => {
+                    setPicker(null);
+                    afterSheetClose(() => setContactsOpen(true));
+                }}
                 onClose={closePicker}
+            />
+            <ContactsImportFlow
+                visible={contactsOpen}
+                defaultType={kind === "income" ? "customer" : "supplier"}
+                onClose={() => {
+                    setContactsOpen(false);
+                    afterSheetClose(() => setPicker("party")); // back to the picker to choose one of them
+                }}
             />
             <OptionSheet
                 visible={picker === "category"}

@@ -22,6 +22,8 @@ import { DataModeBar } from "@/features/khata/components/data-mode-bar";
 import { ExportFlow } from "@/features/khata/components/export-flow";
 import { KhataBackupPanel } from "@/features/khata/components/khata-backup-panel";
 import { BulkPartySheet } from "@/features/party/components/bulk-party-sheet";
+import { ContactsImportFlow } from "@/features/party/components/contacts-import-flow";
+import { PartyGuideSheet } from "@/features/party/components/party-guide-sheet";
 import { PartyActionsSheet } from "@/features/party/components/party-actions-sheet";
 import { type BalanceFilter, PartyFilterSheet, type SortBy } from "@/features/party/components/party-filter-sheet";
 import { PartyFormSheet } from "@/features/party/components/party-form-sheet";
@@ -65,6 +67,8 @@ export default function PartyListScreen() {
     const [bulkOpen, setBulkOpen] = useState(false);
     const [filterOpen, setFilterOpen] = useState(false);
     const [exportOpen, setExportOpen] = useState(false);
+    const [contactsOpen, setContactsOpen] = useState(false);
+    const [guideOpen, setGuideOpen] = useState(false);
 
     // balance + latest entry per party
     const rows = useMemo<Row[]>(() => {
@@ -156,6 +160,9 @@ export default function PartyListScreen() {
                             <Pressable accessibilityRole="button" accessibilityLabel={t("list.exportA11y")} onPress={() => setExportOpen(true)} hitSlop={12}>
                                 <SymbolView name={{ ios: "square.and.arrow.up", android: "ios_share", web: "ios_share" }} size={21} tintColor={colors["text-secondary"]} />
                             </Pressable>
+                            <Pressable accessibilityRole="button" accessibilityLabel={t("list.contactsA11y")} onPress={() => setContactsOpen(true)} hitSlop={12}>
+                                <SymbolView name={{ ios: "person.crop.circle.badge.plus", android: "contacts", web: "contacts" }} size={21} tintColor={colors["text-secondary"]} />
+                            </Pressable>
                             <Pressable accessibilityRole="button" accessibilityLabel={t("list.bulkAddA11y")} onPress={() => setBulkOpen(true)} hitSlop={12}>
                                 <SymbolView
                                     name={{ ios: "person.3.fill", android: "groups", web: "groups" }}
@@ -240,6 +247,14 @@ export default function PartyListScreen() {
                                 </View>
                                 <Text className="font-jakarta-bold text-sm text-text-dark">{t("list.sectionTitle")}</Text>
                             </View>
+                            <Pressable
+                                accessibilityRole="button"
+                                onPress={() => setGuideOpen(true)}
+                                hitSlop={8}
+                                className="ms-auto me-2 min-h-8 flex-row items-center gap-1 rounded-full bg-primary-tint px-3 active:opacity-70">
+                                <SymbolView name={{ ios: "questionmark.circle", android: "help", web: "help" }} size={14} tintColor={colors.primary} />
+                                <Text className="font-jakarta-semibold text-[11px] text-primary">{t("guide.open")}</Text>
+                            </Pressable>
                             <View className="min-w-7 items-center rounded-full bg-page-bg px-2 py-1">
                                 <Text className="font-jakarta-semibold text-[10px] text-text-secondary">{shown.length}</Text>
                             </View>
@@ -300,6 +315,12 @@ export default function PartyListScreen() {
                     rows: shown, // everything that matches the tab, search and filter
                 }))}
             />
+            <ContactsImportFlow
+                visible={contactsOpen}
+                defaultType={tab === "all" ? "customer" : tab}
+                onClose={() => setContactsOpen(false)}
+            />
+            <PartyGuideSheet visible={guideOpen} onClose={() => setGuideOpen(false)} />
             <PartyFilterSheet
                 visible={filterOpen}
                 balanceFilter={balanceFilter}

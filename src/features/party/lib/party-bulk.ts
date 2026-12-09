@@ -2,6 +2,7 @@
 
 import { type IParty, PARTY_ROLE_DEFAULT_TYPE, PARTY_ROLE_MAX, PARTY_TYPES, type PartyType } from "@/features/khata/types/types";
 import { cleanRole, isRolePreset } from "@/features/party/lib/party";
+import { isValidPhone, normalizePhone, phoneKey } from "@/features/party/lib/phone";
 
 export type BulkRow = {
     line: number;
@@ -14,19 +15,9 @@ export type BulkRow = {
     message?: "errName" | "errPhone" | "errRole" | "errDuplicate";
 };
 
-const PHONE_RE = /^(\+92|0)3\d{9}$/;
-
-// Handles Excel dropping the leading 0 ("3001234567") and "92300..." formats
-export function normalizePhone(raw: string) {
-    let p = raw.replace(/[\s\-()]/g, "");
-    if (/^92\d{10}$/.test(p)) p = `+${p}`;
-    else if (/^3\d{9}$/.test(p)) p = `0${p}`;
-    return p;
-}
-
 export function parseBulkParties(text: string, existing: IParty[]): BulkRow[] {
     const names = new Set(existing.map((p) => p.name.trim().toLowerCase()));
-    const phones = new Set(existing.map((p) => p.phone).filter(Boolean) as string[]);
+    const phones = new Set(existing.map((p) => phoneKey(p.phone)).filter(Boolean));
     const out: BulkRow[] = [];
     const lines = text.split(/\r?\n/);
 
@@ -48,15 +39,15 @@ export function parseBulkParties(text: string, existing: IParty[]): BulkRow[] {
         const base = { line: i + 1, name, phone, type, role };
 
         if (name.length < 2) { out.push({ ...base, status: "error", message: "errName" }); continue; }
-        if (phone && !PHONE_RE.test(phone)) { out.push({ ...base, status: "error", message: "errPhone" }); continue; }
+        if (phone && !isValidPhone(phone)) { out.push({ ...base, status: "error", message: "errPhone" }); continue; }
         if (roleRaw.length > PARTY_ROLE_MAX) { out.push({ ...base, status: "error", message: "errRole" }); continue; }
 
         const key = name.toLowerCase();
-        const dup = phone ? phones.has(phone) : names.has(key);
+        const dup = phone ? phones.has(phoneKey(phone)) : names.has(key);
         if (dup) { out.push({ ...base, status: "duplicate", message: "errDuplicate" }); continue; }
 
         names.add(key);
-        if (phone) phones.add(phone);
+        if (phone) phones.add(phoneKey(phone));
         out.push({ ...base, status: "ok" });
     }
     return out.slice(0, 500); // safety cap

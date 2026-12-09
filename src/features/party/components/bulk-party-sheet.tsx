@@ -27,11 +27,13 @@ type Props = {
     visible: boolean;
     existing: IParty[];
     defaultType?: PartyType;
+    /** Prefilled list, e.g. from the contacts import. */
+    initialText?: string;
     onClose: () => void;
     onImport: (rows: NewParty[]) => void;
 };
 
-export function BulkPartySheet({ visible, existing, defaultType = "customer", onClose, onImport }: Props) {
+export function BulkPartySheet({ visible, existing, defaultType = "customer", initialText = "", onClose, onImport }: Props) {
     const { t } = useTranslation("party", { keyPrefix: "bulk" });
     const [text, setText] = useState("");
     const [type, setType] = useState<PartyType>(defaultType);
@@ -40,7 +42,7 @@ export function BulkPartySheet({ visible, existing, defaultType = "customer", on
     if (visible !== wasVisible) {
         setWasVisible(visible);
         if (visible) {
-            setText("");
+            setText(initialText);
             setType(defaultType);
         }
     }

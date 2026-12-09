@@ -29,6 +29,7 @@ import { useKhataStore } from "@/features/khata/store/khata-store";
 import type { IExpenseEntry, IParty, NewParty } from "@/features/khata/types/types";
 import { DebtEntrySheet } from "@/features/party/components/debt-entry-sheet";
 import { PartyFormSheet } from "@/features/party/components/party-form-sheet";
+import { ContactsImportFlow } from "@/features/party/components/contacts-import-flow";
 import { PartyPickerSheet } from "@/features/party/components/party-picker-sheet";
 import { PARTY_BASE, partyHref } from "@/features/party/lib/party";
 import { localDate } from "@/lib/date-format";
@@ -70,6 +71,7 @@ export default function UdhaarKhataScreen() {
     const [sign, setSign] = useState<1 | -1>(1); // 1 = You Gave, -1 = You Got (same as DebtEntrySheet)
     const [pickerOpen, setPickerOpen] = useState(false);
     const [partyFormOpen, setPartyFormOpen] = useState(false);
+    const [contactsOpen, setContactsOpen] = useState(false);
     const [sheet, setSheet] = useState<SheetState>({ open: false, party: null, editing: null });
 
     const debtEntries = useMemo(() => entries.filter((e) => e.kind === "debt"), [entries]);
@@ -283,7 +285,19 @@ export default function UdhaarKhataScreen() {
                 visible={pickerOpen}
                 onSelect={(party) => party && onPickParty(party.id)}
                 onAddParty={() => onPickParty(NEW_PARTY)}
+                onImportContacts={() => {
+                    setPickerOpen(false);
+                    afterSheetClose(() => setContactsOpen(true));
+                }}
                 onClose={() => setPickerOpen(false)}
+            />
+            <ContactsImportFlow
+                visible={contactsOpen}
+                defaultType={sign > 0 ? "customer" : "supplier"}
+                onClose={() => {
+                    setContactsOpen(false);
+                    afterSheetClose(() => setPickerOpen(true)); // back to the picker with the new parties
+                }}
             />
 
             <TransactionSortSheet visible={sortOpen} value={sortKey} onChange={setSortKey} onClose={() => setSortOpen(false)} />

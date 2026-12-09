@@ -20,6 +20,9 @@
         "android.permission.USE_BIOMETRIC",
         "android.permission.USE_FINGERPRINT"
       ],
+      "blockedPermissions": [
+        "android.permission.WRITE_CONTACTS"
+      ],
       "package": "com.anonymous.KhataPilot"
     },
     "web": {
@@ -46,6 +49,12 @@
         }
       ],
       "expo-localization",
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Allow $(PRODUCT_NAME) to read your contacts so you can pick people to add as parties. Only the contacts you select are saved, on this phone."
+        }
+      ],
       [
         "expo-audio",
         {

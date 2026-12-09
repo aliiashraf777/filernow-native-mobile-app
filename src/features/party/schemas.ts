@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 
+import { isValidPhone, normalizePhone } from "@/features/party/lib/phone";
 import { PARTY_ADDRESS_MAX, PARTY_ROLE_MAX, PARTY_TYPES } from "@/features/khata/types/types";
 
 /** Validation messages are keys under party:form, translated where the error is shown. */
@@ -16,8 +17,8 @@ export const partySchema = z.object({
     phone: z
         .string()
         .trim()
-        .regex(/^(\+92|0)3\d{9}$/, phoneError)
-        .or(z.literal(""))
+        .transform(normalizePhone)
+        .refine((p) => p === "" || isValidPhone(p), phoneError)
         .optional(),
     type: z.enum(PARTY_TYPES),
     /** A PartyRolePreset key, or "" for no role. */
