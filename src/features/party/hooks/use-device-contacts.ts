@@ -52,7 +52,8 @@ export function useDeviceContacts(visible: boolean) {
                 setStage(res && !res.canAskAgain ? "denied" : "rationale");
                 return;
             }
-            setStage("loading");
+            // stay on "checking" (same spinner as "loading"): changing stage here would re-run this effect,
+            // its cleanup would mark this run stale, and the list would never be shown
             try {
                 const list = await fetchContacts();
                 if (!alive) return;
