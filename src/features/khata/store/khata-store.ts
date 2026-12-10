@@ -716,6 +716,17 @@ export const useKhataStore = create<KhataState>()(
                         havePartyIds.add(party.id);
                         return true;
                     });
+                    // a party already on this phone keeps its own values; the backup only fills a missing role/address
+                    const fromBackup = new Map(backup.parties.map((party) => [party.id, party]));
+                    let filledParties = 0;
+                    const currentParties = cur.parties.map((party) => {
+                        const saved = fromBackup.get(party.id);
+                        const role = party.role ?? saved?.role;
+                        const address = party.address ?? saved?.address;
+                        if (role === party.role && address === party.address) return party;
+                        filledParties++;
+                        return { ...party, role, address };
+                    });
                     const restoredCategories = categories.filter((category) => {
                         if (haveCategoryIds.has(category.id)) return false;
                         haveCategoryIds.add(category.id);
@@ -734,6 +745,7 @@ export const useKhataStore = create<KhataState>()(
                         restoredEntries.length ||
                         restoredPending.length ||
                         parties.length ||
+                        filledParties ||
                         restoredCategories.length ||
                         restoredCards.length ||
                         Object.keys(links).length
@@ -744,7 +756,7 @@ export const useKhataStore = create<KhataState>()(
                                 [businessId]: {
                                     ...cur,
                                     entries: [...restoredEntries, ...cur.entries],
-                                    parties: [...parties, ...cur.parties],
+                                    parties: [...parties, ...currentParties],
                                     categories: [...restoredCategories, ...cur.categories],
                                     cards: [...restoredCards, ...cur.cards],
                                     pendingEntries: [...restoredPending, ...(cur.pendingEntries ?? [])],
