@@ -20,7 +20,7 @@ import { TransactionSortSheet } from "@/features/khata/components/transaction-so
 import { UdhaarActivityChart } from "@/features/khata/components/udhaar-activity-chart";
 import { UdhaarBalanceRow } from "@/features/khata/components/udhaar-balance-row";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
-import { usePagedList } from "@/features/khata/hooks/use-paged-list";
+import { PAGE_SIZE, usePagedList } from "@/features/khata/hooks/use-paged-list";
 import { TRANSACTION_COMPARATORS, type TransactionSortKey } from "@/features/khata/lib/transaction-sort";
 import { useUdhaarStats } from "@/features/khata/hooks/use-udhaar-stats";
 import { debtBalances, debtKey, debtLabel, debtSign, pkr } from "@/features/khata/lib/debt";
@@ -42,7 +42,6 @@ type Filter = "all" | "gave" | "got";
 /** The add/edit sheet. party/editing are kept after closing so the sheet can animate out with its content. */
 type SheetState = { open: boolean; party: IParty | null; editing: IExpenseEntry | null };
 
-const PAGE_SIZE = 10;
 const FILTERS: Filter[] = ["all", "gave", "got"];
 const NEW_PARTY = "__new__";
 const BALANCE_PREVIEW = 4;

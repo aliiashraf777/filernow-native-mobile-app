@@ -2,9 +2,9 @@
 
 import * as XLSX from "xlsx";
 
+import { partyTypeLabel, pkr } from "@/features/khata/lib/debt";
 import { type DeliverMode, type Exporters, MIME, deliverFile, deliverPdf } from "@/features/khata/lib/export-file";
 import { pdfTableHtml, toCsv } from "@/features/khata/lib/export-format";
-import { partyTypeLabel, pkr } from "@/features/khata/lib/debt";
 import type { IParty } from "@/features/khata/types/types";
 import { partyRoleLabel } from "@/features/party/lib/party";
 import i18n from "@/i18n";
