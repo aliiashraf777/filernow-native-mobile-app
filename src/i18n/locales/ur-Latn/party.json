@@ -313,6 +313,8 @@
     "statement": "Statement: {{name}}",
     "type": "Qism",
     "phone": "Phone",
+    "role": "Role",
+    "address": "Pata",
     "period": "Muddat",
     "allDates": "Tamam tareekhein",
     "range": "{{from}} se {{to}}",

@@ -5,6 +5,7 @@ import * as XLSX from "xlsx";
 import { deliverFile, deliverPdf, MIME } from "@/features/khata/lib/export-file";
 import { escapeHtml as esc, toCsv } from "@/features/khata/lib/export-format";
 import { type LedgerRow, debtLabel, partyTypeLabel, pkr } from "@/features/khata/lib/debt";
+import { partyRoleLabel } from "@/features/party/lib/party";
 import type { IParty } from "@/features/khata/types/types";
 import i18n from "@/i18n";
 import { getAppLanguage, isAppLanguage } from "@/i18n/languages";
@@ -46,6 +47,8 @@ function xlsxBytes({ party, rows, net, range }: ExportInput) {
         [x("statement", { name: party.name })],
         [x("type"), partyTypeLabel(party.type)],
         [x("phone"), party.phone ?? ""],
+        [x("role"), partyRoleLabel(party.role)],
+        [x("address"), party.address ?? ""],
         [x("period"), rangeText(range)],
         [],
         head("balanceSigned"),
@@ -93,7 +96,7 @@ tfoot td{background:#F3F4F6;font-weight:bold}
 .foot{margin-top:18px;font-size:9px;color:#6B7280;text-align:center}
 </style></head><body>
 <div class="band"><div><h1>${esc(x("statement", { name: party.name }))}</h1>
-<p>${partyTypeLabel(party.type)}${party.phone ? " • " + esc(party.phone) : ""} • ${rangeText(range)}</p></div>
+<p>${[partyTypeLabel(party.type), partyRoleLabel(party.role), party.phone, party.address].filter(Boolean).map((v) => esc(v ?? "")).join(" • ")} • ${rangeText(range)}</p></div>
 <div class="r"><p>${x("brand")}</p><p>${today}</p></div></div>
 <div class="boxes">
 <div class="box"><small>${x("youGave")}</small><b style="color:${colors.primary}">${pkr(gave)}</b></div>

@@ -313,6 +313,8 @@
     "statement": "اسٹیٹمنٹ: {{name}}",
     "type": "قسم",
     "phone": "فون",
+    "role": "کردار",
+    "address": "پتہ",
     "period": "مدت",
     "allDates": "تمام تاریخیں",
     "range": "{{from}} تا {{to}}",

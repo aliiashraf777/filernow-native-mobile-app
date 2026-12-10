@@ -313,6 +313,8 @@
     "statement": "Statement: {{name}}",
     "type": "Type",
     "phone": "Phone",
+    "role": "Role",
+    "address": "Address",
     "period": "Period",
     "allDates": "All dates",
     "range": "{{from}} to {{to}}",
