@@ -120,7 +120,8 @@
   "row": {
     "edit": "Entry edit karein",
     "delete": "Entry delete karein",
-    "party": "Party: {{name}}"
+    "party": "Party: {{name}}",
+    "settled": "{{amount}} udhaar mein"
   },
   "deleteEntry": {
     "title": "Entry delete karein?",

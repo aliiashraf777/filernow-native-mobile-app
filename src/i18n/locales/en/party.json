@@ -134,8 +134,11 @@
     "youOwe": "You owe {{name}} {{amount}}",
     "clear": "No udhaar is open with {{name}}",
     "offHint": "Off: only this entry is saved. The party balance does not change.",
-    "onHint": "On: a \"{{type}}\" entry with the same amount and date is also saved in the party ledger.",
-    "nothingOwed": "Nothing is owed in this direction, so the balance will flip. Check before saving."
+    "amountLabel": "Amount that settles udhaar",
+    "amountHint": "Up to {{max}}, what is owed. Leave empty to settle as much as possible.",
+    "splitIncome": "{{settled}} is saved as \"{{type}}\" in the party ledger. {{rest}} stays income.",
+    "splitExpense": "{{settled}} is saved as \"{{type}}\" in the party ledger. {{rest}} stays expense.",
+    "nothingOwed": "Nothing is owed in this direction, so there is nothing to settle."
   },
   "contacts": {
     "title": "Import from contacts",
@@ -171,7 +174,7 @@
     "step3Title": "Ledger and Activity",
     "step3": "Ledger holds Udhaar entries and is the only thing that sets the balance. Activity shows everything linked to the party, like Daily income and expense, and never changes the balance.",
     "step4Title": "Paying udhaar from Daily",
-    "step4": "When a Daily entry has a party, turn on \"This pays their udhaar\" to also save the matching settlement in the Ledger. Off by default.",
+    "step4": "When a Daily entry has a party, turn on \"This pays their udhaar\". Only the part that is owed goes to the Ledger; the rest stays income or expense. Off by default.",
     "step5Title": "Deleting a party",
     "step5": "Only its Udhaar entries are deleted. Daily entries are kept and simply unlinked.",
     "step6Title": "Adding many at once",

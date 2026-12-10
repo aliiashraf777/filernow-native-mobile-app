@@ -120,7 +120,8 @@
   "row": {
     "edit": "Edit entry",
     "delete": "Delete entry",
-    "party": "Party: {{name}}"
+    "party": "Party: {{name}}",
+    "settled": "{{amount}} to udhaar"
   },
   "deleteEntry": {
     "title": "Delete this entry?",

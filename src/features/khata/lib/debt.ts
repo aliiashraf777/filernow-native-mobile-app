@@ -94,3 +94,40 @@ export type LedgerRow = ReturnType<typeof buildLedger>[number];
  */
 export const settlementDebtType = (kind: "income" | "expense"): DebtType =>
     kind === "income" ? "diya_wapis_liya" : "liya_wapis_diya";
+
+/** True for the Udhaar entry that a Daily entry created through the settlement toggle. */
+export const isSettlementOf = (e: Pick<IExpenseEntry, "source">, dailyId: string) =>
+    e.source?.type === "daily" && e.source.id === dailyId;
+
+/** A party's Udhaar balance without the settlement of `dailyId` (the "before" state while that entry is edited). */
+export const balanceBefore = (entries: IExpenseEntry[], partyId: string, dailyId?: string) =>
+    debtBalances(dailyId ? entries.filter((e) => !isSettlementOf(e, dailyId)) : entries).get(partyId) ?? 0;
+
+/**
+ * The most a payment can settle: what is owed in its direction, never more than the payment itself.
+ * Income settles what they owe you (balance > 0), expense settles what you owe them (balance < 0).
+ * Example: they owe 11,000 and pay 50,000 -> 11,000 settles the udhaar, 39,000 stays income.
+ * A settlement never flips the balance: that would turn a payment into new udhaar.
+ */
+export const settlementCap = (kind: "income" | "expense", balance: number, amount: number) =>
+    Math.max(0, Math.min(amount, kind === "income" ? balance : -balance));
+
+/** Amount settled by each Daily entry, keyed by the Daily entry id. */
+export function settledByDaily(entries: IExpenseEntry[]) {
+    const m = new Map<string, number>();
+    for (const e of entries) if (e.kind === "debt" && e.source?.type === "daily") m.set(e.source.id, e.amount);
+    return m;
+}
+
+/**
+ * Entries with income/expense reduced to their own part: the settled share is udhaar, not income or expense.
+ * Use it for income/expense totals only. Cash and card balances keep the full amount (all of it moved).
+ * Pass `settled` from the full entry list when `entries` is a filtered slice without the Udhaar rows.
+ */
+export function ownAmounts(entries: IExpenseEntry[], settled = settledByDaily(entries)) {
+    if (settled.size === 0) return entries;
+    return entries.map((e) => {
+        const part = e.kind === "debt" ? 0 : (settled.get(e.id) ?? 0);
+        return part ? { ...e, amount: e.amount - part } : e;
+    });
+}

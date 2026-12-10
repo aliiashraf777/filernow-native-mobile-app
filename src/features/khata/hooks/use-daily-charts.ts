@@ -4,6 +4,7 @@
 import { useMemo } from "react";
 
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
+import { ownAmounts } from "@/features/khata/lib/debt";
 import { GRAIN, type Granularity, type TrendRow, buildTrend } from "@/features/khata/lib/trend";
 import type { ICategoryBreakdownItem } from "@/features/khata/types/types";
 
@@ -12,16 +13,18 @@ export function useDailyCharts() {
     const { entries, categories } = useBusinessData();
 
     return useMemo(() => {
+        // a settled share is udhaar, not income or expense
+        const own = ownAmounts(entries);
         const trends = {
-            day: buildTrend(entries, GRAIN.day.keyFn, GRAIN.day.limit),
-            week: buildTrend(entries, GRAIN.week.keyFn, GRAIN.week.limit),
-            month: buildTrend(entries, GRAIN.month.keyFn, GRAIN.month.limit),
+            day: buildTrend(own, GRAIN.day.keyFn, GRAIN.day.limit),
+            week: buildTrend(own, GRAIN.week.keyFn, GRAIN.week.limit),
+            month: buildTrend(own, GRAIN.month.keyFn, GRAIN.month.limit),
         } satisfies Record<Granularity, TrendRow[]>;
 
         const totals = categories
             .map((category) => ({
                 category,
-                amount: entries.filter((e) => e.kind === "expense" && e.categoryId === category.id).reduce((s, e) => s + e.amount, 0),
+                amount: own.filter((e) => e.kind === "expense" && e.categoryId === category.id).reduce((s, e) => s + e.amount, 0),
             }))
             .filter((c) => c.amount > 0);
         const total = totals.reduce((s, c) => s + c.amount, 0);

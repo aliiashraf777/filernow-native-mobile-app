@@ -9,7 +9,7 @@ import { Field, FormButton, Input } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
-import { debtBalances, pkr } from "@/features/khata/lib/debt";
+import { balanceBefore, isSettlementOf, pkr } from "@/features/khata/lib/debt";
 import { useKhataStore } from "@/features/khata/store/khata-store";
 import { type IExpenseEntry } from "@/features/khata/types/types";
 import { PartyFormSheet } from "@/features/party/components/party-form-sheet";
@@ -44,6 +44,7 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
     const [partyId, setPartyId] = useState("");
     const [note, setNote] = useState("");
     const [settle, setSettle] = useState(false);
+    const [settleAmount, setSettleAmount] = useState("");
     const [errors, setErrors] = useState<Errors>({});
     const [picker, setPicker] = useState<Picker | null>(null);
     const [partyFormOpen, setPartyFormOpen] = useState(false);
@@ -54,13 +55,7 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
     const KindIcon = income ? ArrowDownLeft : ArrowUpRight;
     const selectedParty = parties.find((party) => party.id === partyId);
     // the party's Udhaar balance without this entry's own settlement, so editing shows the "before" state
-    const partyBalance = useMemo(
-        () =>
-            partyId
-                ? (debtBalances(entries.filter((e) => !(editing && e.source?.type === "daily" && e.source.id === editing.id))).get(partyId) ?? 0)
-                : 0,
-        [entries, partyId, editing],
-    );
+    const partyBalance = partyId ? balanceBefore(entries, partyId, editing?.id) : 0;
     const selectedCategory = categoryOptions.find((category) => category.id === categoryId);
     const selectedCard = cards.find((card) => card.id === cardId);
     const cardOptions = [
@@ -100,7 +95,9 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
                 setCardId(editing.cardId ?? "");
                 setPartyId(editing.partyId ?? "");
                 setNote(editing.description ?? "");
-                setSettle(entries.some((e) => e.kind === "debt" && e.source?.type === "daily" && e.source.id === editing.id));
+                const linked = entries.find((e) => e.kind === "debt" && isSettlementOf(e, editing.id));
+                setSettle(!!linked);
+                setSettleAmount(linked ? String(linked.amount) : "");
             } else {
                 setSubject("");
                 setCategoryId(first);
@@ -111,6 +108,7 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
                 setPartyId("");
                 setNote("");
                 setSettle(false);
+                setSettleAmount("");
             }
         }
     }
@@ -137,7 +135,8 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
             partyId: partyId || undefined,
         };
         setSaving(true);
-        const options = { settle: settle && !!partyId };
+        // empty = settle as much as is owed; the store caps it either way (settlementCap)
+        const options = { settle: settle && !!partyId, settleAmount: settleAmount === "" ? undefined : Number(settleAmount) || 0 };
         const ok = editing ? updateEntry(editing.id, payload, options) : await addEntry(payload, options);
         setSaving(false);
         if (ok) onClose();
@@ -191,8 +190,11 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
                         kind={kind}
                         partyName={selectedParty.name}
                         balance={partyBalance}
+                        amount={Number(amount) || 0}
                         value={settle}
                         onChange={setSettle}
+                        settleAmount={settleAmount}
+                        onSettleAmountChange={setSettleAmount}
                     />
                 ) : null}
 

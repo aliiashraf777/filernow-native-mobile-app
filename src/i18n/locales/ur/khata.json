@@ -120,7 +120,8 @@
   "row": {
     "edit": "اندراج ایڈٹ کریں",
     "delete": "اندراج حذف کریں",
-    "party": "پارٹی: {{name}}"
+    "party": "پارٹی: {{name}}",
+    "settled": "{{amount}} ادھار میں"
   },
   "deleteEntry": {
     "title": "یہ اندراج حذف کریں؟",

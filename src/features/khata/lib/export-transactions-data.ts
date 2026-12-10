@@ -2,7 +2,7 @@
 
 import * as XLSX from "xlsx";
 
-import { cashFlow, debtBalances, debtTotals, pkr } from "@/features/khata/lib/debt";
+import { cashFlow, debtBalances, debtTotals, ownAmounts, pkr } from "@/features/khata/lib/debt";
 import { escapeHtml as esc, toCsv } from "@/features/khata/lib/export-format";
 import type { IExpenseEntry } from "@/features/khata/types/types";
 import { entryTime } from "@/lib/date-format";
@@ -15,6 +15,8 @@ export type TransactionsExport = {
     categoryLabel: (id: string) => string;
     partyName: (id?: string) => string;
     cardLabel: (id?: string) => string;
+    /** settledByDaily of ALL entries, so a filtered export still counts only each payment's own part. */
+    settled?: Map<string, number>;
 };
 
 type Row = {
@@ -54,19 +56,21 @@ const asArray = (r: Row) => [r.date, r.time, r.type, r.subject, r.category, r.pa
 // Udhaar-only exports (every row is debt) get Get/Give totals instead of Income/Expense.
 const isUdhaar = (entries: IExpenseEntry[]) => entries.length > 0 && entries.every((e) => e.kind === "debt");
 
-function totals(entries: IExpenseEntry[]) {
+function totals(entries: IExpenseEntry[], settled?: Map<string, number>) {
     if (isUdhaar(entries)) {
         const { youWillGet, youWillGive } = debtTotals(debtBalances(entries));
         return { labels: ["You Will Get", "You Will Give", "Net (Get - Give)"], first: youWillGet, second: youWillGive, net: youWillGet - youWillGive };
     }
-    const sum = (k: IExpenseEntry["kind"]) => entries.filter((e) => e.kind === k).reduce((s, e) => s + e.amount, 0);
+    // a settled share is udhaar, not income or expense (the rows still show the full payment)
+    const own = ownAmounts(entries, settled);
+    const sum = (k: IExpenseEntry["kind"]) => own.filter((e) => e.kind === k).reduce((s, e) => s + e.amount, 0);
     const income = sum("income");
     const expense = sum("expense");
     return { labels: ["Total Income", "Total Expense", "Net (Income - Expense)"], first: income, second: expense, net: income - expense };
 }
 
-const summaryRows = (entries: IExpenseEntry[]) => {
-    const t = totals(entries);
+const summaryRows = (entries: IExpenseEntry[], settled?: Map<string, number>) => {
+    const t = totals(entries, settled);
     return [
         ["", "", "", t.labels[0], "", "", "", t.first, ""],
         ["", "", "", t.labels[1], "", "", "", t.second, ""],
@@ -76,7 +80,7 @@ const summaryRows = (entries: IExpenseEntry[]) => {
 
 /* ------------------------------ CSV ------------------------------ */
 function csvText(i: TransactionsExport) {
-    return toCsv([HEAD, ...rowsOf(i).map(asArray), [], ...summaryRows(i.entries)]);
+    return toCsv([HEAD, ...rowsOf(i).map(asArray), [], ...summaryRows(i.entries, i.settled)]);
 }
 
 /* ------------------------------ XLSX ------------------------------ */
@@ -88,7 +92,7 @@ function xlsxBytes(i: TransactionsExport) {
         HEAD,
         ...rowsOf(i).map(asArray),
         [],
-        ...summaryRows(i.entries),
+        ...summaryRows(i.entries, i.settled),
     ]);
     ws["!cols"] = [{ wch: 12 }, { wch: 8 }, { wch: 10 }, { wch: 28 }, { wch: 20 }, { wch: 20 }, { wch: 16 }, { wch: 14 }, { wch: 30 }];
     const wb = XLSX.utils.book_new();
@@ -99,7 +103,7 @@ function xlsxBytes(i: TransactionsExport) {
 /* ------------------------------ PDF ------------------------------ */
 function pdfHtml(i: TransactionsExport) {
     // const { income, expense, net } = totals(i.entries);
-    const { labels, first, second, net } = totals(i.entries);
+    const { labels, first, second, net } = totals(i.entries, i.settled);
     
     // Udhaar: "You will get" is money you GAVE out, so it is red; "You will give" is green. Daily keeps income green / expense red.
     const udhaar = isUdhaar(i.entries);

@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
-import { cashFlow, debtBalances, debtTotals, netUdhaar, pkr } from "@/features/khata/lib/debt";
+import { cashFlow, debtBalances, debtTotals, netUdhaar, ownAmounts, pkr } from "@/features/khata/lib/debt";
 import type { EntryKind, FilterTab, IExpenseEntry, IExpenseStatItem } from "@/features/khata/types/types";
 import { lastMonthEnd } from "@/lib/date-format";
 
@@ -55,7 +55,9 @@ export function useDailyStats(): StatItem[] {
     const { entries, cards } = useBusinessData();
 
     return useMemo<StatItem[]>(() => {
-        const sum = (kind: EntryKind) => entries.filter((e) => e.kind === kind).reduce((s, e) => s + e.amount, 0);
+        // income/expense count only their own part: a settled share is udhaar, not income or expense
+        const own = ownAmounts(entries);
+        const sum = (kind: EntryKind) => own.filter((e) => e.kind === kind).reduce((s, e) => s + e.amount, 0);
         const { youWillGet, youWillGive } = debtTotals(debtBalances(entries));
         const cardsBalance = cards.reduce((s, c) => s + c.balance, 0);
 
@@ -75,8 +77,8 @@ export function useDailyStats(): StatItem[] {
                     direction: flowThisMonth >= 0 ? "up" : "down",
                 };
 
-        const inc = monthlyDelta(entries, "income");
-        const exp = monthlyDelta(entries, "expense");
+        const inc = monthlyDelta(own, "income");
+        const exp = monthlyDelta(own, "expense");
 
         // The card shows NET udhaar |get - give|, so its trend compares that exposure now with the end of last month.
         const cutoff = lastMonthEnd();

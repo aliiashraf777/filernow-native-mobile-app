@@ -34,7 +34,7 @@ import {
     type NewParty,
     MAX_CARDS,
 } from "@/features/khata/types/types";
-import { settlementDebtType } from "@/features/khata/lib/debt";
+import { balanceBefore, isSettlementOf, settlementCap, settlementDebtType } from "@/features/khata/lib/debt";
 import { cleanAddress, cleanRole, makeSlug } from "@/features/party/lib/party";
 import i18n from "@/i18n";
 import { apiErrorMessage } from "@/lib/api/errors";
@@ -91,7 +91,11 @@ const createDemoData = (): DemoBusinessData => ({
 });
 
 type NewEntry = Omit<IExpenseEntry, "id">;
-type EntryOptions = { settle?: boolean };
+/**
+ * settle: true adds or keeps the linked Udhaar settlement, false removes it, left out keeps what exists.
+ * settleAmount: how much of the payment settles udhaar; capped by settlementCap, defaults to the cap.
+ */
+type EntryOptions = { settle?: boolean; settleAmount?: number };
 
 /** One place that trims optional party text, so the form, bulk import, restore and migration agree. */
 const cleanParty = <T extends Partial<Pick<IParty, "role" | "address">>>(p: T): T => ({
@@ -213,17 +217,22 @@ export const useKhataStore = create<KhataState>()(
 
             /* ---- settlement: a Daily entry can also pay a party's udhaar (P5) ---- */
             /** The Udhaar entry derived from this Daily entry, if any. */
-            const settlementOf = (dailyId: string) =>
-                book().entries.find((e) => e.kind === "debt" && e.source?.type === "daily" && e.source.id === dailyId);
+            const settlementOf = (dailyId: string) => book().entries.find((e) => e.kind === "debt" && isSettlementOf(e, dailyId));
             /**
              * Keeps the derived settlement in step with its Daily entry: creates, updates or removes it.
-             * settle undefined = keep it only if one exists. Udhaar entries live in book() in both modes.
+             * It settles only what is owed (settlementCap); the rest of the payment stays income/expense.
+             * Udhaar entries live in book() in both modes.
              */
-            const applySettlement = (daily: IExpenseEntry, settle?: boolean) => {
+            const applySettlement = (daily: IExpenseEntry, options?: EntryOptions) => {
                 const linked = settlementOf(daily.id);
                 const party = daily.partyId ? book().parties.find((p) => p.id === daily.partyId) : undefined;
-                const want = (daily.kind === "income" || daily.kind === "expense") && !!party && (settle ?? !!linked);
-                if (!want || !party || daily.kind === "debt") {
+                const cap =
+                    party && daily.kind !== "debt"
+                        ? settlementCap(daily.kind, balanceBefore(book().entries, party.id, daily.id), daily.amount)
+                        : 0;
+                const want = options?.settle ?? !!linked;
+                const amount = Math.min(cap, Math.max(0, options?.settleAmount ?? linked?.amount ?? cap));
+                if (!want || !party || daily.kind === "debt" || !(amount > 0)) {
                     if (linked) updateBook((b) => ({ entries: b.entries.filter((e) => e.id !== linked.id) }));
                     return false;
                 }
@@ -231,7 +240,7 @@ export const useKhataStore = create<KhataState>()(
                     kind: "debt",
                     subject: party.name,
                     categoryId: DEBT_TYPE_META[settlementDebtType(daily.kind)].categoryId,
-                    amount: daily.amount,
+                    amount,
                     date: daily.date,
                     time: daily.time,
                     description: daily.subject,
@@ -755,7 +764,7 @@ export const useKhataStore = create<KhataState>()(
 
                 addEntry: async (entry, options) => {
                     const settle = (created: IExpenseEntry) => {
-                        if (options?.settle && applySettlement(created, true)) toast.success(t("settlementSaved"));
+                        if (options?.settle && applySettlement(created, options)) toast.success(t("settlementSaved"));
                     };
                     if (isDemoMode()) {
                         const created: IExpenseEntry = { ...entry, id: newId(), createdAt: new Date().toISOString() };
@@ -839,7 +848,7 @@ export const useKhataStore = create<KhataState>()(
                                 ),
                             }));
                             toast.success(t("updated", { name: updated.subject }));
-                            applySettlement(updated, options?.settle);
+                            applySettlement(updated, options);
                             return true;
                         }
                     }
@@ -853,7 +862,7 @@ export const useKhataStore = create<KhataState>()(
                     updateBook((b) => ({ entries: b.entries.map((e) => (e.id === id ? updated : e)) }));
                     adjustDemoCards(deltas);
                     toast.success(t("updated", { name: updated.subject }));
-                    if (updated.kind !== "debt") applySettlement(updated, options?.settle);
+                    if (updated.kind !== "debt") applySettlement(updated, options);
                     return true;
                 },
 
@@ -878,7 +887,7 @@ export const useKhataStore = create<KhataState>()(
                                     (item) => item.clientRequestId !== pending.clientRequestId,
                                 ),
                             }));
-                            applySettlement(pending.entry, false); // a derived settlement goes with its entry
+                            applySettlement(pending.entry, { settle: false }); // a derived settlement goes with its entry
                             toast.success(t("deleted", { name: pending.entry.subject }));
                             return true;
                         }
@@ -886,7 +895,7 @@ export const useKhataStore = create<KhataState>()(
                     const target = book().entries.find((e) => e.id === id);
                     if (!target) return false;
                     updateBook((b) => ({ entries: b.entries.filter((e) => e.id !== id) }));
-                    if (target.kind !== "debt") applySettlement(target, false); // a derived settlement goes with its entry
+                    if (target.kind !== "debt") applySettlement(target, { settle: false }); // a derived settlement goes with its entry
                     if (target.cardId && target.kind !== "debt") adjustDemoCards({ [target.cardId]: -cardDelta(target) });
                     toast.success(t("deleted", { name: target.subject }));
                     return true;

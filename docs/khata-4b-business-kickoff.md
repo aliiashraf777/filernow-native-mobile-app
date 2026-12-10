@@ -38,7 +38,7 @@ P3. **Two views of one party.**
 
 P4. **Daily income and expense with a party become visible**: party chip on the Daily row, party filter in the Daily list, and an Activity tab on the party screen with totals ("Received from this party", "Paid to this party").
 
-P5. **Optional settlement toggle** (shown only when a party is chosen, default off): "This pays their udhaar". When on, the same save also creates the matching settlement ledger entry with `source` pointing to the entry. One action, one event, two linked records. Used in Daily, Cashbook and bill payments through one shared component.
+P5. **Optional settlement toggle** (shown only when a party is chosen, default off): "This pays their udhaar". When on, the same save also creates the matching settlement ledger entry with `source` pointing to the entry. One action, one event, two linked records. The settlement covers only what is owed in that direction (default: as much as possible, editable down); the rest of the payment stays income or expense, so a 50,000 payment against 11,000 owed saves 11,000 to the ledger and counts 39,000 as income. A settlement never flips the balance. Used in Daily, Cashbook and bill payments through one shared component.
 
 P6. **One shared PartyPickerSheet** (the existing Udhaar picker, generalized): search, recents, filter by type, and inline "Add party" with name, phone, role dropdown with recommendations, and custom role text. Used by Daily entry, Udhaar, Stockbook supplier, Billbook, Cashbook.
 

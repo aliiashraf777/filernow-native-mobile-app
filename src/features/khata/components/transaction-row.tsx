@@ -28,9 +28,11 @@ type Props = {
     inSection?: boolean;
     /** Linked party, shown as a chip. */
     partyName?: string;
+    /** Part of this payment saved as an Udhaar settlement (settledByDaily); the rest is income/expense. */
+    settled?: number;
 };
 
-export function TransactionRow({ entry, categoryLabel, onDelete, onEdit, inSection = false, partyName }: Props) {
+export function TransactionRow({ entry, categoryLabel, onDelete, onEdit, inSection = false, partyName, settled }: Props) {
     const { t } = useTranslation("khata");
     const kind = KIND[entry.kind];
     // +1 money in, -1 money out, 0 no cash moved (forgiven udhaar): no sign
@@ -61,10 +63,15 @@ export function TransactionRow({ entry, categoryLabel, onDelete, onEdit, inSecti
                     </Text>
                 </View>
             </View>
-            <Text className={cn("font-jakarta-bold text-sm", flow > 0 ? "text-success" : flow < 0 && entry.kind === "debt" ? "text-danger" : "text-text-secondary")}>
-                {flow > 0 ? "+" : flow < 0 ? "-" : ""}
-                {pkr(entry.amount)}
-            </Text>
+            <View className="items-end">
+                <Text className={cn("font-jakarta-bold text-sm", flow > 0 ? "text-success" : flow < 0 && entry.kind === "debt" ? "text-danger" : "text-text-secondary")}>
+                    {flow > 0 ? "+" : flow < 0 ? "-" : ""}
+                    {pkr(entry.amount)}
+                </Text>
+                {settled ? (
+                    <Text className="mt-0.5 font-jakarta text-[10px] text-warning">{t("row.settled", { amount: pkr(settled) })}</Text>
+                ) : null}
+            </View>
             {onEdit ? (
                 <Pressable accessibilityRole="button" accessibilityLabel={t("row.edit")} onPress={() => onEdit(entry)} hitSlop={10}>
                     <SymbolView name={{ ios: "pencil", android: "edit", web: "edit" }} size={17} tintColor={colors["text-secondary"]} />

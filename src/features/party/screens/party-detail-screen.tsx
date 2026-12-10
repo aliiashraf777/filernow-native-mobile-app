@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/form";
 import { PlaceholderScreen } from "@/components/ui/placeholder-screen";
 import { DataModeBar } from "@/features/khata/components/data-mode-bar";
 import { SortButton } from "@/features/khata/components/sort-button";
-import { buildLedger, debtLabel, partyTypeLabel, pkr } from "@/features/khata/lib/debt";
+import { buildLedger, debtLabel, partyTypeLabel, pkr, settledByDaily } from "@/features/khata/lib/debt";
 import { useKhataStore } from "@/features/khata/store/khata-store";
 import { DEBT_TYPE_META, type IExpenseEntry } from "@/features/khata/types/types";
 import type { LedgerRow } from "@/features/khata/lib/debt";
@@ -63,6 +63,7 @@ export default function PartyDetailScreen() {
     // const party = useKhataStore((s) => s.parties.find((p) => p.slug === slug || p.id === slug));
     // const entries = useKhataStore((s) => s.entries);
     const { parties, entries, categories } = useBusinessData();
+    const settled = settledByDaily(entries);
     const party = parties.find((p) => p.slug === slug || p.id === slug);
     const entryCounts = useMemo(() => partyEntryCounts(entries).get(party?.id ?? "") ?? NO_COUNTS, [entries, party?.id]);
     const addEntry = useKhataStore((s) => s.addEntry);
@@ -297,7 +298,7 @@ export default function PartyDetailScreen() {
                         />
                     ) : (
                         // read only: Udhaar is edited in the Ledger, Daily entries in Daily Khata
-                        <TransactionRow entry={item.entry} categoryLabel={labelOf(item.entry)} inSection />
+                        <TransactionRow entry={item.entry} categoryLabel={labelOf(item.entry)} inSection settled={settled.get(item.entry.id)} />
                     )
                 }
                 ListFooterComponent={

@@ -15,10 +15,12 @@ type Props = {
     value: boolean;
     onValueChange: (next: boolean) => void;
     accessibilityLabel: string;
+    /** Greyed out and not pressable, for an action the store would reject. */
+    disabled?: boolean;
 };
 
 /** Brand switch: red gradient track when on, grey when off, sliding white knob. */
-export function ToggleSwitch({ value, onValueChange, accessibilityLabel }: Props) {
+export function ToggleSwitch({ value, onValueChange, accessibilityLabel, disabled }: Props) {
     const on = useSharedValue(value ? 1 : 0);
 
     useEffect(() => {
@@ -32,8 +34,10 @@ export function ToggleSwitch({ value, onValueChange, accessibilityLabel }: Props
         <Pressable
             onPress={() => onValueChange(!value)}
             accessibilityRole="switch"
-            accessibilityState={{ checked: value }}
+            disabled={disabled}
+            accessibilityState={{ checked: value, disabled }}
             accessibilityLabel={accessibilityLabel}
+            className={disabled ? "opacity-40" : undefined}
             hitSlop={8}>
             <View className="justify-center overflow-hidden rounded-full bg-[#DCD6D4]" style={{ width: W, height: H }}>
                 <Animated.View style={[{ position: "absolute", inset: 0 }, fillStyle]}>

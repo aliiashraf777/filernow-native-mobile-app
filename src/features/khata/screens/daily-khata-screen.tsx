@@ -25,10 +25,10 @@ import { TransactionListHeader } from "@/features/khata/components/transaction-l
 import { TransactionRow } from "@/features/khata/components/transaction-row";
 import { TransactionSortSheet } from "@/features/khata/components/transaction-sort-sheet";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
-import { usePagedList } from "@/features/khata/hooks/use-paged-list";
+import { PAGE_SIZE, usePagedList } from "@/features/khata/hooks/use-paged-list";
 import { TRANSACTION_COMPARATORS, type TransactionSortKey } from "@/features/khata/lib/transaction-sort";
 import { useDailyStats } from "@/features/khata/hooks/use-daily-stats";
-import { pkr } from "@/features/khata/lib/debt";
+import { pkr, settledByDaily } from "@/features/khata/lib/debt";
 import { type TransactionsExport, transactionExporters } from "@/features/khata/lib/export-transactions-data";
 import { useKhataStore } from "@/features/khata/store/khata-store";
 import type { FilterTab, IExpenseEntry } from "@/features/khata/types/types";
@@ -39,7 +39,6 @@ import { afterSheetClose } from "@/lib/sheet-swap";
 import { toast } from "@/lib/toast";
 import { colors } from "@/theme/tokens";
 
-const PAGE_SIZE = 10;
 /** Add button on the stat cards: "pencil" | "button" | "none". The sticky "+ Add Entry" works either way. */
 const STAT_CTA: StatCtaVariant = "pencil";
 
@@ -50,6 +49,7 @@ export default function DailyKhataScreen() {
     const router = useRouter();
     const business = useActiveBusiness();
     const { entries, parties, cards, categories } = useBusinessData();
+    const settled = settledByDaily(entries);
     // const categories = useKhataStore((s) => s.categories);
     const deleteEntry = useKhataStore((s) => s.deleteEntry);
     const stats = useDailyStats();
@@ -133,6 +133,7 @@ export default function DailyKhataScreen() {
         categoryLabel: labelOf,
         partyName: (id) => parties.find((p) => p.id === id)?.name ?? "",
         cardLabel: (id) => cards.find((c) => c.id === id)?.label ?? "Cash",
+        settled,
     });
 
     const sheetKind: "income" | "expense" = editing ? (editing.kind === "income" ? "income" : "expense") : (entryKind ?? "expense");
@@ -259,6 +260,7 @@ export default function DailyKhataScreen() {
                         onEdit={item.kind === "debt" || item.remote ? undefined : setEditing}
                         inSection
                         partyName={item.partyId ? partyName.get(item.partyId) : undefined}
+                        settled={settled.get(item.id)}
                     />
                 )}
                 ListFooterComponent={

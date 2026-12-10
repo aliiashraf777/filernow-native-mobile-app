@@ -134,8 +134,11 @@
     "youOwe": "Aap ne {{name}} ko {{amount}} dene hain",
     "clear": "{{name}} ke saath koi udhaar baqi nahi",
     "offHint": "Band: sirf yeh entry save hogi. Party ka balance nahi badlega.",
-    "onHint": "On: isi raqam aur tareekh ki \"{{type}}\" entry party ke ledger mein bhi save hogi.",
-    "nothingOwed": "Is taraf koi udhaar baqi nahi, is liye balance ulat jayega. Save karne se pehle dekh lein."
+    "amountLabel": "Udhaar mein jane wali raqam",
+    "amountHint": "Zyada se zyada {{max}}, jitna udhaar baqi hai. Khali chhorein to jitna mumkin ho utna ada hoga.",
+    "splitIncome": "{{settled}} party ke ledger mein \"{{type}}\" ke taur par save hoga. {{rest}} aamdani rahegi.",
+    "splitExpense": "{{settled}} party ke ledger mein \"{{type}}\" ke taur par save hoga. {{rest}} kharch rahega.",
+    "nothingOwed": "Is taraf koi udhaar baqi nahi, is liye ada karne ko kuch nahi."
   },
   "contacts": {
     "title": "Contacts se add karein",
@@ -171,7 +174,7 @@
     "step3Title": "Ledger aur Activity",
     "step3": "Ledger mein udhaar entries hoti hain aur sirf yehi balance tay karta hai. Activity mein party se juri har cheez hoti hai, jaise Daily aamdani aur kharcha, aur is se balance nahi badalta.",
     "step4Title": "Daily se udhaar ki adaigi",
-    "step4": "Jab Daily entry mein party ho to \"Yeh in ka udhaar ada karta hai\" on karein taake Ledger mein adaigi bhi save ho. Yeh pehle se band hota hai.",
+    "step4": "Jab Daily entry mein party ho to \"Yeh in ka udhaar ada karta hai\" on karein. Sirf baqi udhaar jitni raqam Ledger mein jati hai, baqi aamdani ya kharch rehti hai. Yeh pehle se band hota hai.",
     "step5Title": "Party delete karna",
     "step5": "Sirf is ki udhaar entries delete hoti hain. Daily entries mehfooz rehti hain aur sirf alag ho jati hain.",
     "step6Title": "Ek saath kai add karna",
