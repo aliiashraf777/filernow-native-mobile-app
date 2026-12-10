@@ -291,9 +291,10 @@ export default function UdhaarKhataScreen() {
             <ContactsImportFlow
                 visible={contactsOpen}
                 defaultType={sign > 0 ? "customer" : "supplier"}
-                onClose={() => {
+                onClose={(added) => {
                     setContactsOpen(false);
-                    afterSheetClose(() => setPickerOpen(true)); // back to the picker with the new parties
+                    // back to the picker only to choose one of the new parties; a cancel just closes
+                    if (added > 0) afterSheetClose(() => setPickerOpen(true));
                 }}
             />
 

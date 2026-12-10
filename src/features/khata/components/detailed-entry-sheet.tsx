@@ -303,9 +303,11 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
             <ContactsImportFlow
                 visible={contactsOpen}
                 defaultType={kind === "income" ? "customer" : "supplier"}
-                onClose={() => {
+                onClose={(added) => {
                     setContactsOpen(false);
-                    afterSheetClose(() => setPicker("party")); // back to the picker to choose one of them
+                    // new parties: back to the picker to choose one; cancelled: back to the entry form
+                    if (added > 0) afterSheetClose(() => setPicker("party"));
+                    else swap.back();
                 }}
             />
             <OptionSheet
