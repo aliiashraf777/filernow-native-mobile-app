@@ -101,20 +101,15 @@ export default function PartyDetailScreen() {
         return sorted;
     }, [rows, q, sortOrder]);
 
-    const activity = useMemo(() => partyActivity(entries, party?.id ?? ""), [entries, party?.id]);
-    const categoryLabel = useMemo(() => new Map(categories.map((c) => [c.id, c.label])), [categories]);
+    const activity = partyActivity(entries, party?.id ?? "");
+    const categoryLabel = new Map(categories.map((c) => [c.id, c.label]));
     const labelOf = (e: IExpenseEntry) => (e.kind === "debt" ? debtLabel(e.categoryId) : (categoryLabel.get(e.categoryId) ?? ""));
-    const activityShown = useMemo(() => {
-        const k = activityQ.trim().toLowerCase();
-        return activity.rows.filter(
-            (e) =>
-                (activityFilter === "all" || e.kind === activityFilter) &&
-                (!k ||
-                    `${e.subject} ${e.kind === "debt" ? debtLabel(e.categoryId) : (categoryLabel.get(e.categoryId) ?? "")} ${e.description ?? ""}`
-                        .toLowerCase()
-                        .includes(k)),
-        );
-    }, [activity.rows, activityFilter, activityQ, categoryLabel]);
+    const activityK = activityQ.trim().toLowerCase();
+    const activityShown = activity.rows.filter(
+        (e) =>
+            (activityFilter === "all" || e.kind === activityFilter) &&
+            (!activityK || `${e.subject} ${labelOf(e)} ${e.description ?? ""}`.toLowerCase().includes(activityK)),
+    );
     const activityPage = usePagedList(activityShown, PAGE_SIZE, `${activityFilter}|${activityQ}`);
     const listData: ListItem[] =
         view === "ledger"

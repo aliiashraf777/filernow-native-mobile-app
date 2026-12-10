@@ -3,7 +3,7 @@
 import { Stack, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { UsersRound, X } from "lucide-react-native";
 
@@ -68,40 +68,32 @@ export default function DailyKhataScreen() {
     const [partyFilter, setPartyFilter] = useState<string | null>(null);
     const [partyPickerOpen, setPartyPickerOpen] = useState(false);
 
-    const categoryLabel = useMemo(() => new Map(categories.map((c) => [c.id, c.label])), [categories]);
+    const categoryLabel = new Map(categories.map((c) => [c.id, c.label]));
     const labelOf = (id: string) => categoryLabel.get(id) ?? t("daily.list.uncategorized");
 
-    const partyName = useMemo(() => new Map(parties.map((p) => [p.id, p.name])), [parties]);
+    const partyName = new Map(parties.map((p) => [p.id, p.name]));
     // a filter on a party that was deleted (or belongs to the other mode) falls back to everyone
     const activePartyFilter = partyFilter && partyName.has(partyFilter) ? partyFilter : null;
-    const partyEntries = useMemo(
-        () => (activePartyFilter ? entries.filter((e) => e.partyId === activePartyFilter) : entries),
-        [entries, activePartyFilter],
-    );
+    const partyEntries = activePartyFilter ? entries.filter((e) => e.partyId === activePartyFilter) : entries;
 
-    const counts = useMemo<Record<FilterTab, number>>(
-        () => ({
-            all: partyEntries.length,
-            income: partyEntries.filter((e) => e.kind === "income").length,
-            expense: partyEntries.filter((e) => e.kind === "expense").length,
-            debt: partyEntries.filter((e) => e.kind === "debt").length,
-        }),
-        [partyEntries],
-    );
+    const counts: Record<FilterTab, number> = {
+        all: partyEntries.length,
+        income: partyEntries.filter((e) => e.kind === "income").length,
+        expense: partyEntries.filter((e) => e.kind === "expense").length,
+        debt: partyEntries.filter((e) => e.kind === "debt").length,
+    };
 
-    const shown = useMemo(() => {
-        const k = q.trim().toLowerCase();
-        return partyEntries
-            .filter(
-                (e) =>
-                    (filter === "all" || e.kind === filter) &&
-                    (!k ||
-                        `${e.subject} ${categoryLabel.get(e.categoryId) ?? ""} ${e.description ?? ""} ${(e.partyId && partyName.get(e.partyId)) || ""}`
-                            .toLowerCase()
-                            .includes(k)),
-            )
-            .sort(TRANSACTION_COMPARATORS[sortKey]);
-    }, [partyEntries, filter, q, sortKey, categoryLabel, partyName]);
+    const k = q.trim().toLowerCase();
+    const shown = partyEntries
+        .filter(
+            (e) =>
+                (filter === "all" || e.kind === filter) &&
+                (!k ||
+                    `${e.subject} ${categoryLabel.get(e.categoryId) ?? ""} ${e.description ?? ""} ${(e.partyId && partyName.get(e.partyId)) || ""}`
+                        .toLowerCase()
+                        .includes(k)),
+        )
+        .sort(TRANSACTION_COMPARATORS[sortKey]);
 
     const { page: safePage, setPage, pageRows } = usePagedList(shown, PAGE_SIZE, `${filter}|${q}|${sortKey}|${activePartyFilter ?? ""}`);
 

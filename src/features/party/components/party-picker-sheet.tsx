@@ -1,7 +1,7 @@
 // nativeApp\src\features\party\components\party-picker-sheet.tsx
 
 import { Check, ChevronRight, Contact, History, Plus, Search, UserRound, UserRoundX } from "lucide-react-native";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
@@ -117,21 +117,15 @@ export function PartyPickerSheet({
     }
 
     const normalizedQuery = query.trim().toLocaleLowerCase();
-    const filtered = useMemo(
-        () =>
-            parties.filter(
-                (party) =>
-                    (type === "all" || party.type === type) &&
-                    `${party.name} ${party.phone ?? ""} ${partyRoleLabel(party.role)}`.toLocaleLowerCase().includes(normalizedQuery),
-            ),
-        [parties, type, normalizedQuery],
+    const filtered = parties.filter(
+        (party) =>
+            (type === "all" || party.type === type) &&
+            `${party.name} ${party.phone ?? ""} ${partyRoleLabel(party.role)}`.toLocaleLowerCase().includes(normalizedQuery),
     );
-    const recents = useMemo(() => {
-        const byId = new Map(parties.map((party) => [party.id, party]));
-        return recentPartyIds(entries, RECENT_COUNT)
-            .map((id) => byId.get(id))
-            .filter((party): party is IParty => party !== undefined);
-    }, [parties, entries]);
+    const byId = new Map(parties.map((party) => [party.id, party]));
+    const recents = recentPartyIds(entries, RECENT_COUNT)
+        .map((id) => byId.get(id))
+        .filter((party): party is IParty => party !== undefined);
     const showRecents = !normalizedQuery && type === "all" && recents.length > 0 && parties.length > RECENT_COUNT;
     const { page, setPage, pageRows } = usePagedList(filtered, PAGE_SIZE, `${type}|${normalizedQuery}`);
 
