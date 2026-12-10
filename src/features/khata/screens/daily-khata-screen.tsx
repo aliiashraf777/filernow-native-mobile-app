@@ -4,7 +4,7 @@ import { Stack, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 import { useMemo, useState } from "react";
-import { Alert, FlatList, Pressable, Text, View } from "react-native";
+import { FlatList, Pressable, Text, View } from "react-native";
 import { UsersRound, X } from "lucide-react-native";
 
 import { Icon } from "@/components/ui/icon";
@@ -28,8 +28,9 @@ import { useBusinessData } from "@/features/khata/hooks/use-business-data";
 import { PAGE_SIZE, usePagedList } from "@/features/khata/hooks/use-paged-list";
 import { TRANSACTION_COMPARATORS, type TransactionSortKey } from "@/features/khata/lib/transaction-sort";
 import { useDailyStats } from "@/features/khata/hooks/use-daily-stats";
-import { pkr, settledByDaily } from "@/features/khata/lib/debt";
+import { settledByDaily } from "@/features/khata/lib/debt";
 import { type TransactionsExport, transactionExporters } from "@/features/khata/lib/export-transactions-data";
+import { DeleteEntryModal } from "@/features/khata/components/delete-entry-modal";
 import { useKhataStore } from "@/features/khata/store/khata-store";
 import type { FilterTab, IExpenseEntry } from "@/features/khata/types/types";
 import { PartyPickerSheet } from "@/features/party/components/party-picker-sheet";
@@ -104,18 +105,8 @@ export default function DailyKhataScreen() {
 
     const { page: safePage, setPage, pageRows } = usePagedList(shown, PAGE_SIZE, `${filter}|${q}|${sortKey}|${activePartyFilter ?? ""}`);
 
-    const confirmDelete = (entry: IExpenseEntry) =>
-        Alert.alert(
-            t("deleteEntry.title"),
-            [
-                `${entry.subject} · ${pkr(entry.amount)}`,
-                ...(entries.some((e) => e.source?.type === "daily" && e.source.id === entry.id) ? [t("deleteEntry.withSettlement")] : []),
-            ].join("\n"),
-            [
-            { text: t("common:actions.cancel"), style: "cancel" },
-            { text: t("deleteEntry.confirm"), style: "destructive", onPress: () => deleteEntry(entry.id) },
-            ],
-        );
+    const [deleting, setDeleting] = useState<IExpenseEntry | null>(null);
+    const confirmDelete = (entry: IExpenseEntry) => setDeleting(entry);
 
     // ids match both the stat cards and the "Add Entry" picker: income | expense | debt
     const onCta = (id: string) => {
@@ -288,6 +279,7 @@ export default function DailyKhataScreen() {
 
             <TransactionSortSheet visible={sortOpen} value={sortKey} onChange={setSortKey} onClose={() => setSortOpen(false)} />
 
+            <DeleteEntryModal entry={deleting} onClose={() => setDeleting(null)} onConfirm={(entry) => deleteEntry(entry.id)} />
             <ExportFlow
                 visible={exportOpen}
                 onClose={() => setExportOpen(false)}

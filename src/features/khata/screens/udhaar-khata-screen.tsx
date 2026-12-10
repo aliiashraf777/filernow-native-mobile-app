@@ -4,7 +4,7 @@ import { Stack, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, FlatList, Pressable, Text, View } from "react-native";
+import { FlatList, Pressable, Text, View } from "react-native";
 
 import { useActiveBusiness } from "@/features/business/store/business-store";
 import { DataModeBar } from "@/features/khata/components/data-mode-bar";
@@ -23,8 +23,9 @@ import { useBusinessData } from "@/features/khata/hooks/use-business-data";
 import { PAGE_SIZE, usePagedList } from "@/features/khata/hooks/use-paged-list";
 import { TRANSACTION_COMPARATORS, type TransactionSortKey } from "@/features/khata/lib/transaction-sort";
 import { useUdhaarStats } from "@/features/khata/hooks/use-udhaar-stats";
-import { debtBalances, debtKey, debtLabel, debtSign, pkr } from "@/features/khata/lib/debt";
+import { debtBalances, debtKey, debtLabel, debtSign } from "@/features/khata/lib/debt";
 import { type TransactionsExport, transactionExporters } from "@/features/khata/lib/export-transactions-data";
+import { DeleteEntryModal } from "@/features/khata/components/delete-entry-modal";
 import { useKhataStore } from "@/features/khata/store/khata-store";
 import type { IExpenseEntry, IParty, NewParty } from "@/features/khata/types/types";
 import { DebtEntrySheet } from "@/features/party/components/debt-entry-sheet";
@@ -136,11 +137,8 @@ export default function UdhaarKhataScreen() {
         if (party) setSheet({ open: true, party, editing: entry });
     };
 
-    const confirmDelete = (entry: IExpenseEntry) =>
-        Alert.alert(t("deleteEntry.title"), `${entry.subject} · ${pkr(entry.amount)}`, [
-            { text: t("common:actions.cancel"), style: "cancel" },
-            { text: t("deleteEntry.confirm"), style: "destructive", onPress: () => deleteEntry(entry.id) },
-        ]);
+    const [deleting, setDeleting] = useState<IExpenseEntry | null>(null);
+    const confirmDelete = (entry: IExpenseEntry) => setDeleting(entry);
 
     const buildExportInput = (): TransactionsExport => ({
         title: t("udhaar.export.docTitle", { name: business.name }),
@@ -303,6 +301,7 @@ export default function UdhaarKhataScreen() {
 
             <UdhaarGuideSheet visible={guideOpen} onClose={() => setGuideOpen(false)} />
 
+            <DeleteEntryModal entry={deleting} onClose={() => setDeleting(null)} onConfirm={(entry) => deleteEntry(entry.id)} />
             <ExportFlow
                 visible={exportOpen}
                 onClose={() => setExportOpen(false)}

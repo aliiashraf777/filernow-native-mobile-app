@@ -3,7 +3,7 @@
 # Tech debt (fix in dedicated PRs)
 1. Hardcoded text → i18n: chart-card, trend-chart, category-breakdown, cards-balance-chart, cards-manager, card-form-sheet, transfer-sheet, KHATA_LABELS (khata/types), export-transactions-data headers, date-time-field placeholder, stack-header label.
 2. Raw hex colors → tokens: more-screen, notification-card, assistant panel, app-tab-bar.
-3. Alert.alert deletes → ConfirmModal (daily/udhaar screens, cards-manager).
+3. Alert.alert deletes → ConfirmModal: Daily and Udhaar entry deletes DONE in 4B0 (DeleteEntryModal). cards-manager still open.
 4. Stale comments in khata-store.ts (demo data is persisted now).
 5. Live entry edit/delete: no API endpoints yet, so the Daily screen hides edit/delete on server (remote) entries and khata-store rejects them. When the backend ships them:
    a. add updateEntry and deleteEntry to expenses-api.ts
