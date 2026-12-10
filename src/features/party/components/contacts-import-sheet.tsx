@@ -1,26 +1,22 @@
 // nativeApp\src\features\party\components\contacts-import-sheet.tsx
 
-import { Contact, ContactField, getPermissionsAsync, requestPermissionsAsync } from "expo-contacts";
 import { Check, Contact as ContactIcon, Lock, Settings } from "lucide-react-native";
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Linking, Pressable, Text, View } from "react-native";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Field, FormButton, Input } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
-import { suspendLockWhile } from "@/features/app-lock/lib/lock-suspension";
 import { PaginationBar } from "@/features/khata/components/pagination-bar";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
 import { PAGE_SIZE, usePagedList } from "@/features/khata/hooks/use-paged-list";
 import type { PartyType } from "@/features/khata/types/types";
 import { PartyTypeToggle } from "@/features/party/components/party-type-toggle";
+import { useDeviceContacts } from "@/features/party/hooks/use-device-contacts";
 import { type ContactChoice, contactChoices } from "@/features/party/lib/party-contacts";
 import { cn } from "@/lib/cn";
 import { colors } from "@/theme/tokens";
-
-const FIELDS = [ContactField.FULL_NAME, ContactField.PHONES] as const;
-type Stage = "checking" | "rationale" | "denied" | "loading" | "list" | "failed";
 
 type RowProps = { row: ContactChoice; selected: boolean; onToggle: () => void };
 
@@ -67,8 +63,10 @@ type Props = {
 export function ContactsImportSheet({ visible, defaultType = "customer", onClose, onReview }: Props) {
     const { t } = useTranslation("party", { keyPrefix: "contacts" });
     const { parties } = useBusinessData();
-    const [stage, setStage] = useState<Stage>("checking");
-    const [contacts, setContacts] = useState<ContactChoice[]>([]);
+    const device = useDeviceContacts(visible);
+    const { stage, ask } = device;
+    // derived during render, so a party added meanwhile greys out its number at once
+    const contacts = contactChoices(device.contacts, parties);
     const [selected, setSelected] = useState<Set<string>>(() => new Set());
     const [query, setQuery] = useState("");
     const [type, setType] = useState<PartyType>(defaultType);
@@ -77,55 +75,14 @@ export function ContactsImportSheet({ visible, defaultType = "customer", onClose
     if (visible !== wasVisible) {
         setWasVisible(visible);
         if (visible) {
-            setStage("checking");
             setSelected(new Set());
             setQuery("");
             setType(defaultType);
         }
     }
 
-    const load = async () => {
-        setStage("loading");
-        try {
-            const raw = await Contact.getAllDetails(FIELDS);
-            setContacts(contactChoices(raw.map((c) => ({ id: c.id, fullName: c.fullName, phones: c.phones })), parties));
-            setStage("list");
-        } catch (e) {
-            console.warn("contacts load failed", e);
-            setStage("failed");
-        }
-    };
-
-    // the permission state lives in the OS, so it is read when the sheet opens
-    useEffect(() => {
-        if (!visible || stage !== "checking") return;
-        let alive = true;
-        getPermissionsAsync()
-            .then((res) => {
-                if (!alive) return;
-                if (res.granted) void load();
-                else setStage(res.canAskAgain ? "rationale" : "denied");
-            })
-            .catch(() => alive && setStage("rationale"));
-        return () => {
-            alive = false;
-        };
-        // load reads the latest parties; re-running on its identity would reload on every render
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [visible, stage]);
-
-    const ask = async () => {
-        // the system dialog can background the app: pause the PIN auto-lock meanwhile
-        const res = await suspendLockWhile(() => requestPermissionsAsync());
-        if (res.granted) await load();
-        else setStage("denied");
-    };
-
     const k = query.trim().toLocaleLowerCase();
-    const shown = useMemo(
-        () => (k ? contacts.filter((c) => `${c.name} ${c.phone}`.toLocaleLowerCase().includes(k)) : contacts),
-        [contacts, k],
-    );
+    const shown = k ? contacts.filter((c) => `${c.name} ${c.phone}`.toLocaleLowerCase().includes(k)) : contacts;
     const { page, setPage, pageRows } = usePagedList(shown, PAGE_SIZE, k);
     const toggle = (id: string) =>
         setSelected((cur) => {
