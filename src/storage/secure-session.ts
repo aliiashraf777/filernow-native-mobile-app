@@ -19,6 +19,12 @@ const SESSION_TOKEN_KEY = "filernow.session.token";
  */
 const BIOMETRIC_TOKEN_KEY = "filernow.biometric.token";
 
+/**
+ * Per account (10-digit phone): "salt:hash" of the PIN, saved after a successful online login, so
+ * App Lock can check the PIN without the internet. Never the PIN itself.
+ */
+const pinVerifierKey = (phone: string) => `filernow.pin.${phone}`;
+
 async function read(key: string) {
     try {
         return await SecureStore.getItemAsync(key, OPTIONS);
@@ -61,3 +67,7 @@ export async function clearBiometricPhone() {
     await remove(BIOMETRIC_PHONE_KEY);
     await remove(BIOMETRIC_TOKEN_KEY);
 }
+
+export const getPinVerifier = (phone: string) => read(pinVerifierKey(phone));
+export const setPinVerifier = (phone: string, verifier: string) => SecureStore.setItemAsync(pinVerifierKey(phone), verifier, OPTIONS);
+export const clearPinVerifier = (phone: string) => remove(pinVerifierKey(phone));

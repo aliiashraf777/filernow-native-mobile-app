@@ -18,8 +18,8 @@ export function useLockOnBackground() {
             if (next === "background") {
                 backgroundedAt = Date.now();
             } else if (next === "active" && backgroundedAt !== null) {
-                if (Date.now() - backgroundedAt >= LOCK_AFTER_MS) useAppLockStore.getState().lock();
-                if (isLockSuspended()) return;
+                // a system screen we opened (picker, share sheet, contacts prompt) is not "leaving the app"
+                if (!isLockSuspended() && Date.now() - backgroundedAt >= LOCK_AFTER_MS) useAppLockStore.getState().lock();
                 backgroundedAt = null;
             }
         });

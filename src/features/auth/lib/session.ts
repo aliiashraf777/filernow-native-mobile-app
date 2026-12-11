@@ -8,6 +8,7 @@ import { getBiometricPhone, getBiometricToken, setBiometricToken } from "@/stora
 
 import { type ApiBusiness, type TokenResponse, authApi, toApiPhone } from "../api/auth-api";
 import { useAuthStore } from "../store/auth-store";
+import { checkPinOffline, rememberPin } from "./pin-verifier";
 
 /** Makes the server's businesses the app's, carrying the pre-backend local Khata data over once. */
 function syncBusinesses(list: ApiBusiness[], activeId: number | null) {
@@ -28,6 +29,7 @@ async function applyTokenResponse(phone: string, res: TokenResponse) {
 export async function loginWithPin(phone: string, pin: string): Promise<boolean> {
     try {
         await applyTokenResponse(phone, await authApi.login(phone, pin));
+        await rememberPin(phone, pin);
         return true;
     } catch (e) {
         if (e instanceof ApiError && e.status === 401) return false;
@@ -35,11 +37,21 @@ export async function loginWithPin(phone: string, pin: string): Promise<boolean>
     }
 }
 
+/**
+ * App Lock: checks the PIN on this phone first, so unlocking never needs the internet. Only an
+ * account with no saved verifier yet (last login before offline unlock existed) asks the server once.
+ */
+export async function unlockWithPin(phone: string, pin: string): Promise<boolean> {
+    const local = await checkPinOffline(phone, pin);
+    return local ?? loginWithPin(phone, pin);
+}
+
 /** Creates the account (after Get Started said the number is new). */
 export async function registerAccount(phone: string, pin: string) {
     // phone + PIN only: the backend creates the first business ("Personal"); email is linked later
     const res = await authApi.register({ phone_number: toApiPhone(phone), pin });
     await applyTokenResponse(phone, res);
+    await rememberPin(phone, pin);
 }
 
 /** Get Started: which screen a number goes to. Throws ApiError (429 rate limit, 409 CMS-owned number…). */
@@ -60,7 +72,8 @@ export async function linkEmail(email: string) {
  */
 export async function restoreBiometricSession(phone: string): Promise<boolean> {
     const auth = useAuthStore.getState();
-    if (auth.phone === phone && auth.token) return true; // App Lock: the session is still open
+    // App Lock: the session is still open, or it expired but the phone data stays usable offline
+    if (auth.phone === phone && (auth.token || auth.sessionExpired)) return true;
 
     const token = await getBiometricToken();
     if (!token) return false;

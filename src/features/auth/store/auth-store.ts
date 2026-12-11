@@ -16,10 +16,16 @@ type AuthState = {
     token: string | null;
     /** The token has been read from secure storage (startup). */
     sessionLoaded: boolean;
+    /**
+     * The server rejected the token (401). The user stays in the app with their phone data; only
+     * syncing waits until they sign in again (offline unlock rule, kickoff section 8).
+     */
+    sessionExpired: boolean;
     /** Stores a new session (login, register, business add/switch). */
     setSession: (session: { phone: string; token: string; account?: ApiAccount }) => Promise<void>;
     loadSession: () => Promise<void>;
     signOut: () => void;
+    expireSession: () => void;
 };
 
 let loading: Promise<void> | null = null;
@@ -31,16 +37,17 @@ export const useAuthStore = create<AuthState>()(
             account: null,
             token: null,
             sessionLoaded: false,
+            sessionExpired: false,
 
             setSession: async ({ phone, token, account }) => {
                 await setSessionToken(token);
-                set((s) => ({ phone, token, account: account ?? s.account }));
+                set((s) => ({ phone, token, account: account ?? s.account, sessionExpired: false }));
             },
 
             loadSession: () => {
                 loading ??= getSessionToken().then((token) => {
                     // signed in before the backend existed (no token): start over from login
-                    if (get().phone && !token) set({ phone: null, account: null });
+                    if (get().phone && !token && !get().sessionExpired) set({ phone: null, account: null });
                     set({ token, sessionLoaded: true });
                 });
                 return loading;
@@ -48,24 +55,31 @@ export const useAuthStore = create<AuthState>()(
 
             signOut: () => {
                 clearSessionToken();
-                set({ phone: null, account: null, token: null });
+                set({ phone: null, account: null, token: null, sessionExpired: false });
+            },
+
+            expireSession: () => {
+                if (!get().phone) return;
+                clearSessionToken();
+                set({ token: null, sessionExpired: true });
             },
         }),
         {
             name: "filernow-auth",
             version: 2,
             storage: createJSONStorage(() => AsyncStorage),
-            partialize: (s) => ({ phone: s.phone, account: s.account }),
+            partialize: (s) => ({ phone: s.phone, account: s.account, sessionExpired: s.sessionExpired }),
             migrate: (persisted) => ({ account: null, ...(persisted as object) }) as AuthState,
         },
     ),
 );
 
-export const useIsSignedIn = () => useAuthStore((s) => s.phone !== null && s.token !== null);
+/** Signed in on this phone. An expired server session still counts: phone data never needs the server. */
+export const useIsSignedIn = () => useAuthStore((s) => s.phone !== null && (s.token !== null || s.sessionExpired));
 
-// Every API call reads the current token; an expired one signs the user out (the tabs layout
-// then redirects to Welcome).
+// Every API call reads the current token. An expired one pauses syncing instead of signing out,
+// so Udhaar, parties and Business Khata (phone only) stay reachable offline.
 configureApi({
     getToken: () => useAuthStore.getState().token,
-    onUnauthorized: () => useAuthStore.getState().signOut(),
+    onUnauthorized: () => useAuthStore.getState().expireSession(),
 });

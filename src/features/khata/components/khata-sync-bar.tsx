@@ -1,10 +1,11 @@
 // nativeApp\src\features\khata\components\khata-sync-bar.tsx
 
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
+import { useAuthStore } from "@/features/auth/store/auth-store";
 import { useBusinessStore } from "@/features/business/store/business-store";
 import { EMPTY_LOCAL, EMPTY_REMOTE, useKhataStore } from "@/features/khata/store/khata-store";
 import { colors } from "@/theme/tokens";
@@ -24,6 +25,10 @@ export function KhataSyncBar() {
     const pendingCount = localData.pendingEntries?.length ?? 0;
     const restoredCount = localData.entries.filter((entry) => entry.kind !== "debt").length;
     const busy = syncing || outboxSyncing;
+    const phone = useAuthStore((s) => s.phone);
+    const sessionExpired = useAuthStore((s) => s.sessionExpired);
+    // the server session expired: entries stay on the phone, the button signs in again instead of syncing
+    const onPress = sessionExpired && phone ? () => router.push({ pathname: "/(auth)/login-pin", params: { phone, reauth: "1" } }) : syncKhata;
 
     useFocusEffect(
         useCallback(() => {
@@ -34,6 +39,8 @@ export function KhataSyncBar() {
     const status =
         dataMode === "demo"
             ? t("sync.demoMode")
+            : sessionExpired
+              ? t("sync.sessionExpired")
             : syncing && !syncedAt
               ? t("sync.loading")
               : pendingCount > 0
@@ -49,12 +56,12 @@ export function KhataSyncBar() {
             <Text className="flex-1 font-jakarta-medium text-xs leading-4 text-text-secondary">{status}</Text>
             <Pressable
                 accessibilityRole="button"
-                onPress={syncKhata}
+                onPress={onPress}
                 disabled={busy}
                 className="min-h-10 flex-row items-center justify-center gap-2 rounded-brand-8 bg-primary px-3 active:opacity-80 disabled:opacity-60">
                 {busy ? <ActivityIndicator size="small" color={colors.surface} /> : null}
                 <Text className="font-jakarta-semibold text-xs text-white">
-                    {busy ? t("sync.syncing") : t("sync.button")}
+                    {busy ? t("sync.syncing") : sessionExpired ? t("sync.signInButton") : t("sync.button")}
                 </Text>
             </Pressable>
         </View>

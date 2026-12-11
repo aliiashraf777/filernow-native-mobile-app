@@ -50,6 +50,7 @@ export function AppLockGate() {
         <View style={StyleSheet.absoluteFill}>
             <LoginPinScreen
                 phone={phone}
+                mode="unlock"
                 onChangeNumber={confirmLogout}
                 // let the success line show for a moment
                 onSuccess={() => setTimeout(unlock, 300)}

@@ -240,6 +240,7 @@ After 4B: 4C Home tiles, FastAPI backend (parties, Udhaar and Business sync), we
 6. Business data phone only until the FastAPI phase (yes).
 7. Stock link in Cashbook postponed until after 4B6 (yes).
 8. Backup key `businessKhata` inside format version 1 (yes).
+9. Offline unlock (pre-4B1, closes the decision part of TECH-DEBT 12): the first sign in on a phone needs the internet; after it, App Lock checks the PIN or fingerprint on the phone, with no network. An expired server session (401) never signs the user out: phone data stays usable and only syncing waits for a fresh sign in. A reinstall or a new phone needs the internet, and phone-only data comes back only from a backup.
 
 ## 9. Definition of done for the phase
 
@@ -376,6 +377,19 @@ Types rule: domain types only in `features/khata/types/` (`types.ts` for Khata, 
 ### 11.14 Device checklist (passed by the owner)
 Live and Demo, LTR and RTL (ur): party form role chips and address; picker search, recents, pages; Daily party filter and export; Activity totals and pages; settlement add, edit, partial, off, delete; contacts import; one toast in stacked sheets.
 
+
+### 11.15 Pre-4B1 commit A: offline unlock
+1. `app-lock/hooks/use-lock-on-background.ts`: the suspension check now runs before the lock (it used to run after `lock()`, so a picker or share sheet open over 30 s still locked the app).
+2. `auth/lib/pin-verifier.ts`: `rememberPin(phone, pin)` saves `salt:sha256(salt:pin)` in SecureStore (`storage/secure-session.ts`, key `filernow.pin.<phone>`, `getPinVerifier`/`setPinVerifier`/`clearPinVerifier`); `checkPinOffline(phone, pin)` returns true, false, or null when there is no verifier yet. Saved after every successful `loginWithPin` and `registerAccount`.
+3. `auth/lib/session.ts`: `unlockWithPin` checks locally and asks the server only when there is no verifier. `restoreBiometricSession` also accepts an expired session, so the fingerprint unlocks offline.
+4. `LoginPinScreen` has `mode: "login" | "unlock"`; `AppLockGate` passes `"unlock"`. An "Offline?" link with an info icon opens `OfflineUnlockSheet` (4 steps and a note, `auth.offline.*`).
+5. `auth-store.ts`: `sessionExpired` (persisted) and `expireSession()`. The API's 401 hook calls `expireSession` instead of `signOut`. `useIsSignedIn` counts an expired session as signed in. `loadSession` keeps the phone when the session expired.
+6. `khata-store.ts`: cached server data is cleared on sign out only (`prev.phone && !s.phone`), not when the token goes away, so the last synced entries stay visible.
+7. `KhataSyncBar`: with an expired session it shows `sync.sessionExpired` and a "Sign in to sync" button that opens `/(auth)/login-pin` with `reauth=1`; the route goes back after the login.
+8. `components/ui/guide-steps.tsx`: `GuideSteps`, the numbered step cards, extracted from `PartyGuideSheet` (now used by Party and offline unlock guides).
+9. Test `auth/lib/__tests__/pin-verifier.test.ts`.
+10. Not done (TECH-DEBT 12 remainder): an account list on the login screen to switch between accounts offline. The verifier is already stored per phone, so this is UI only.
+
 ---
 
 ## 12. Rules added during 4B0 (also in AGENTS.md)
@@ -389,6 +403,7 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 7. No habit `useMemo`/`useCallback` (React Compiler is on).
 8. Commits are authored by the owner, one per item, no AI trailers.
 9. Docs stay in sync: every phase or fix updates this file (sections 11 to 13), `TECH-DEBT.md` and any other doc in `docs/` it affects, in the same change. Every doc starts with its path comment.
+10. Phone data never depends on the network. Only syncing may: a 401 pauses sync and never signs out (pre-4B1 A).
 
 ---
 

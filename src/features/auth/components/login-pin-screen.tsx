@@ -1,17 +1,19 @@
 // nativeApp\src\features\auth\components\login-pin-screen.tsx
 
-import { FingerprintPattern, ScanFace, Smartphone } from "lucide-react-native";
+import { FingerprintPattern, Info, ScanFace, Smartphone } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/components/ui/icon";
 import { useBiometric } from "@/features/biometric/hooks/use-biometric";
 import { apiErrorMessage } from "@/lib/api/errors";
 import { colors } from "@/theme/tokens";
 
 import { usePinEntry } from "../hooks/use-pin-entry";
 import { maskPhone } from "../lib/phone";
-import { loginWithPin, restoreBiometricSession } from "../lib/session";
+import { loginWithPin, restoreBiometricSession, unlockWithPin } from "../lib/session";
+import { OfflineUnlockSheet } from "./offline-unlock-sheet";
 import { PinDots } from "./pin-dots";
 import { PinKeypad } from "./pin-keypad";
 import { PinScreenLayout } from "./pin-screen-layout";
@@ -26,6 +28,8 @@ type Props = {
   onChangeNumber: () => void;
   onSuccess: () => void;
   onForgotPin?: () => void;
+  /** "unlock" (App Lock) checks the PIN on the phone, so it works offline; "login" asks the server. */
+  mode?: "login" | "unlock";
 };
 
 /** Login (and the App Lock screen): enter the PIN or use biometrics. Opens a server session. */
@@ -35,12 +39,14 @@ export default function LoginPinScreen({
   onChangeNumber,
   onSuccess,
   onForgotPin,
+  mode = "login",
 }: Props) {
   const { t } = useTranslation("auth");
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [attemptsLeft, setAttemptsLeft] = useState(MAX_ATTEMPTS);
   const locked = attemptsLeft === 0;
+  const [offlineInfoOpen, setOfflineInfoOpen] = useState(false);
   const disabled = loading || done || locked;
 
   const entry = usePinEntry({
@@ -48,7 +54,7 @@ export default function LoginPinScreen({
     onComplete: async (pin, { fail }) => {
       setLoading(true);
       try {
-        if (await loginWithPin(phone, pin)) {
+        if (await (mode === "unlock" ? unlockWithPin : loginWithPin)(phone, pin)) {
           setDone(true);
           onSuccess();
           return;
@@ -154,9 +160,22 @@ export default function LoginPinScreen({
         success={done ? t("pin.loggedIn") : null}
       />
 
-      <Pressable onPress={onForgotPin} accessibilityRole="button" hitSlop={10} className="mt-2 active:opacity-70">
-        <Text className="font-jakarta-bold text-[14px] text-primary">{t("pin.forgot")}</Text>
-      </Pressable>
+      <View className="mt-2 flex-row items-center gap-5">
+        <Pressable onPress={onForgotPin} accessibilityRole="button" hitSlop={10} className="active:opacity-70">
+          <Text className="font-jakarta-bold text-[14px] text-primary">{t("pin.forgot")}</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => setOfflineInfoOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel={t("offline.linkA11y")}
+          hitSlop={10}
+          className="flex-row items-center gap-1 active:opacity-70"
+        >
+          <Icon icon={Info} size={15} color="text-secondary" />
+          <Text className="font-jakarta-semibold text-[13px] text-text-secondary">{t("offline.link")}</Text>
+        </Pressable>
+      </View>
+      <OfflineUnlockSheet visible={offlineInfoOpen} onClose={() => setOfflineInfoOpen(false)} />
     </PinScreenLayout>
   );
 }

@@ -378,6 +378,8 @@
     "partial": "{{synced}} synced. {{remaining}} remain saved on this phone.",
     "failed": "Couldn’t sync yet. Your {{count}} entries are safe on this phone.",
     "signIn": "Sign in to sync. Your entries are safe on this phone.",
+    "sessionExpired": "Your session expired. Entries are safe on this phone; sign in to sync.",
+    "signInButton": "Sign in to sync",
     "demoMode": "Demo records stay separate. This button syncs saved Live entries only.",
     "cardUnavailable": "This card is not linked to a server account. Choose Cash or a server card before saving.",
     "wait": "Wait for syncing to finish before changing a queued entry."

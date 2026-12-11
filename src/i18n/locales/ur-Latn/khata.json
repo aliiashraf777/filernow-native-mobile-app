@@ -378,6 +378,8 @@
     "partial": "{{synced}} sync ho gayin. {{remaining}} is phone mein saved hain.",
     "failed": "Abhi sync nahi ho saka. Aap ki {{count}} entries is phone mein mehfooz hain.",
     "signIn": "Sync karne ke liye sign in karein. Aap ki entries is phone mein mehfooz hain.",
+    "sessionExpired": "Aap ka session khatam ho gaya. Entries phone mein mehfooz hain; sync ke liye sign in karein.",
+    "signInButton": "Sync ke liye sign in",
     "demoMode": "Demo entries alag rehti hain. Ye button sirf saved Live entries sync karta hai.",
     "cardUnavailable": "Ye card server account se linked nahi. Save karne se pehle Cash ya server card chunein.",
     "wait": "Queue mein maujood entry badalne se pehle sync mukammal hone ka intezar karein."

@@ -1110,9 +1110,10 @@ export const useKhataStore = create<KhataState>()(
     ),
 );
 
-// Signed out (logout or an expired session): drop the cached server data from this phone.
+// Signed out: drop the cached server data from this phone. An expired session keeps it, so the
+// last synced entries stay visible offline until the user signs in again.
 useAuthStore.subscribe((s, prev) => {
-    if (prev.token && !s.token) {
+    if (prev.phone && !s.phone) {
         useKhataStore.setState({ remote: {}, cardMeta: {}, categories: [...defaultCategories], syncError: null });
     }
 });

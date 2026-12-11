@@ -7,7 +7,8 @@ import { offerBiometricLogin } from "@/features/biometric/lib/offer-biometric-lo
 import { useAppStore } from "@/stores/app-store";
 
 export default function LoginPinRoute() {
-  const { phone = "" } = useLocalSearchParams<{ phone: string }>();
+  // reauth: the session expired and the user signs in again from the sync bar, then returns there
+  const { phone = "", reauth } = useLocalSearchParams<{ phone: string; reauth?: string }>();
   const completeOnboarding = useAppStore((s) => s.completeOnboarding);
 
   return (
@@ -16,6 +17,10 @@ export default function LoginPinRoute() {
       onBack={() => router.back()}
       onChangeNumber={() => router.back()}
       onSuccess={() => {
+        if (reauth) {
+          setTimeout(() => router.back(), 500);
+          return;
+        }
         // the session (token, businesses) is already stored by the login call
         completeOnboarding();
         // let the "Logged in successfully." line show for a moment
