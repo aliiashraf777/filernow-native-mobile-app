@@ -1,8 +1,10 @@
-# Phase 4B: Business Khata (mobile) kickoff brief, version 2
+# Phase 4B: Business Khata (mobile) kickoff brief, version 3
 
-Paste this file at the start of the new 4B chat. Conventions live in AGENTS.md. This file holds the decisions specific to Business Khata. It replaces version 1, because the product owner changed the architecture.
+Paste this file at the start of every 4B chat. It is the single source of truth for 4B: decisions (sections 1 to 10), what is already built and how (section 11), the rules that came out of the work (section 12), and what is still open (section 13). Conventions live in AGENTS.md. Version 3 adds the full 4B0 implementation record; version 2 replaced version 1 because the product owner changed the architecture.
 
-State at kickoff: branch feat/business. Reviewed and verified up to de906f7. Copilot work after that (N1 to N8, icon fix, jest tests) is not reviewed yet and will be the first diff of the next review.
+Current state: branch feat/business, HEAD 6c23e2f. 4B0 is complete and owner verified (device tested, every commit hand checked). `npm run check` exits 0: tsc, expo lint, i18n parity, icon check, jest 7 suites / 24 tests. Persisted Khata store "filernow-khata" is at version 8. Next phase: 4B1 Business foundation.
+
+How to read this file if you are an AI assistant: anything in section 11 exists in the code with the exact names given; do not rebuild it and do not rename it. Anything in sections 4 and 6 marked "planned" does not exist yet. If a name you need is not in this file, ask for the file (the owner can send it with `aipack <paths>`) instead of guessing.
 
 ---
 
@@ -39,8 +41,10 @@ P3. **Two views of one party.**
 P4. **Daily income and expense with a party become visible**: party chip on the Daily row, party filter in the Daily list, and an Activity tab on the party screen with totals ("Received from this party", "Paid to this party").
 
 P5. **Optional settlement toggle** (shown only when a party is chosen, default off): "This pays their udhaar". When on, the same save also creates the matching settlement ledger entry with `source` pointing to the entry. One action, one event, two linked records. The settlement covers only what is owed in that direction (default: as much as possible, editable down); the rest of the payment stays income or expense, so a 50,000 payment against 11,000 owed saves 11,000 to the ledger and counts 39,000 as income. A settlement never flips the balance. Used in Daily, Cashbook and bill payments through one shared component.
+Implemented in 4B0 (section 11, items 6 and 10). The cap is `settlementCap(kind, balance, amount)` in `khata/lib/debt.ts`; income and expense totals subtract the settled part with `ownAmounts`; cash and card balances keep the full payment.
 
 P6. **One shared PartyPickerSheet** (the existing Udhaar picker, generalized): search, recents, filter by type, and inline "Add party" with name, phone, role dropdown with recommendations, and custom role text. Used by Daily entry, Udhaar, Stockbook supplier, Billbook, Cashbook.
+Implemented in 4B0 as `src/features/party/components/party-picker-sheet.tsx` (section 11, item 2). "Add party" is not a form inside the picker: the picker calls `onAddParty`, the host closes the picker and opens the shared `PartyFormSheet` (role chips, custom role, address) through the sheet swap. Business screens use it the same way.
 
 P7. **How each Business book links to a party**
 1. Stock item: `supplierId` (a supplier party). Name and phone come from the party. The table shows a party chip, not free text.
@@ -64,8 +68,10 @@ P9. Business parties section on the Business home
 Show parties with at least one bill, stock supplied or cash entry. The chips are All, Customers and Suppliers. Row totals are derived and never stored. Customer rows show Billed, Received and Udhaar balance; supplier rows show Purchased, Paid, Stock supplied and Udhaar balance. Tapping a row opens that party's Activity filtered to Business. The section has two actions: All parties and Add party.
 P10. Contacts import is part of 4B0
 Use `expo-contacts`. Show a permission rationale sheet before the system prompt, then an Open settings state if permission is denied. Provide a searchable multi-select list with one number per contact; skip duplicates by normalized phone. Apply one type to all selected rows and reuse the BulkPartySheet preview and `addParties`. Save only selected contacts. Make import available from the shared party picker too.
+Implemented in 4B0 (section 11, item 8).
 
 Phone rule: Pakistani mobiles are still accepted, and international numbers are accepted in E.164 form with the country code stored. WhatsApp reachability cannot be verified offline, so the app accepts the number and the user is responsible for it.
+Implemented in 4B0 as `src/features/party/lib/phone.ts`, the only phone normalizer in the app (section 11, item 8). Business forms that take a phone must reuse it.
 
 ---
 
@@ -76,6 +82,7 @@ S1. New feature folder `src/features/business-khata/{screens,components,hooks,li
 S2. Its own store, `business-khata-store.ts`, persisted under its own key. Reason: `khata-store.ts` is already about 1,000 lines. Read through one hook, `useBusinessKhataData()`, which mirrors `useBusinessData()`. Never read raw slices in screens.
 
 S3. Types live in `src/features/khata/types/business.ts` (the AGENTS rule becomes: domain types only in `features/khata/types/`). Party additions go in `types.ts`.
+Done in 4B0: the AGENTS rule is updated, and the Party additions (`role`, `address`) and `IEntrySource` are in `types.ts`. `business.ts` does not exist yet; 4B1 creates it.
 
 S4. Data is per business profile id, phone only for now, no server sync until the FastAPI phase. Every Business screen shows the phone only note and the backup panel.
 
@@ -121,10 +128,14 @@ export interface BusinessKhataData {
   stockItems: IStockItem[]; stockMoves: IStockMove[]; bills: IBill[];
   cashEntries: ICashEntry[]; cashCategories: ICategory[]; openingCash: number; settings: IBillSettings;
 }
-// types.ts additions
+// types.ts additions: DONE in 4B0, these are the real names
 export interface IParty { /* existing */ role?: string; address?: string }
-export interface IExpenseEntry { /* existing */ source?: { type: "bill" | "cash" | "daily"; id: string } }
+export type EntrySourceType = "bill" | "cash" | "daily";
+export const ENTRY_SOURCE_TYPES: readonly EntrySourceType[] = ["bill", "cash", "daily"];
+export interface IEntrySource { type: EntrySourceType; id: string }
+export interface IExpenseEntry { /* existing */ source?: IEntrySource }
 ```
+Only `source.type === "daily"` is written today. 4B3 and 4B4 write `"cash"` and `"bill"`; the backup parser already accepts all three.
 A bill's paid amount is derived from cash entries that carry its `billId`. There is no stored "paid" number to drift.
 
 ---
@@ -144,7 +155,8 @@ A bill's paid amount is derived from cash entries that carry its `billId`. There
 2. Payment: "Paid now" creates a linked cash entry. More payments later through "Receive payment" or "Make payment", also cash entries with `billId`.
 3. Status is derived: Unpaid, Partial, Paid, Overdue.
 4. Effects (all in one store action): stock lines create stock out (sale) or stock in (purchase) movements when "Update stock" is on; the unpaid portion with a party creates one derived Udhaar entry (sale uses `diya`, purchase uses `liya`); each payment creates one derived settlement entry. Editing a bill replaces all of its derived records together, deleting a bill removes them after a confirmation that lists what will be removed.
-5. Templates: three defaults (Classic, Modern, Receipt 58 mm) plus settings (business name, address, phone, tax id, footer note, accent colour, show unit, show discount). PDF through expo print, shared through the share sheet. This is the third PDF in the app: extract the shared PDF style into `export-format.ts` at that point.
+5. Templates: three defaults (Classic, Modern, Receipt 58 mm) plus settings (business name, address, phone, tax id, footer note, accent colour, show unit, show discount). PDF through expo print, shared through the share sheet. The shared PDF style already exists since 4B0: `pdfTableHtml(PdfTable)` in `khata/lib/export-format.ts` (used by the party list export). In 4B4 move `export-transactions-data.ts` and `party-export.ts` onto it too (TECH-DEBT 15) and build the bill templates on the same tokens.
+8. Posting rules from 4B0 that bills must follow: each derived record carries `source: { type: "bill", id }`; a payment never settles more than the bill still owes (same idea as `settlementCap`); deleting or editing the bill removes or replaces every record with its source, exactly like the Daily delete cascade (`applySettlement(entry, { settle: false })` in the store). Unit tests for these rules come first (pattern: `khata/lib/__tests__/settlement.test.ts`).
 6. List: tabs All, Sale, Purchase; filters Unpaid, Partial, Paid, Overdue; search by number or party; sort by date, amount, due date; pagination; export; full CRUD.
 7. Stats: Sales, Purchases, To collect, To pay. Charts: monthly sales vs purchases bar, status donut, top customers.
 
@@ -155,6 +167,7 @@ A bill's paid amount is derived from cash entries that carry its `billId`. There
 4. Filters: All, In, Out; search; sort; export; full CRUD.
 5. Stats: Cash in hand, Cash in, Cash out, Net this month (honest month over month trend). Charts: cash flow bar, category donut.
 6. Extension after 4B6, only if wanted: link a cash out to stock items (purchase) so it also creates stock in movements.
+7. Reuse from 4B0: a cash entry with a party and no bill shows the shared `SettlementToggle` (`party/components/settlement-toggle.tsx`) exactly like Daily, with the same cap. Cashbook income and expense totals must count only each entry's own part (generalize `settledByDaily`/`ownAmounts` to read `source.type === "cash"`), while cash in hand keeps the full amount.
 
 ---
 
@@ -163,7 +176,7 @@ A bill's paid amount is derived from cash entries that carry its `billId`. There
 1. Header with icon, title, one line subtitle.
 2. Sections in the order the user thinks: Who, What, How much, When, Note.
 3. A hint under every field. Translated errors that clear on typing.
-4. Pickers open as sheets through `useSheetSwap`. Dates through `DateTimeFields`. Single choices through `ChoiceRow`. Party through the shared `PartyPickerSheet`.
+4. Pickers open as sheets through `useSheetSwap`. Dates through `DateTimeFields`. Single choices through `ChoiceRow`. Party through the shared `PartyPickerSheet`. Short multi choice chips through `ChipGroup`. Deletes through `ConfirmModal` (see `DeleteEntryModal`).
 5. The footer button shows the live result ("Save bill, Rs 12,500").
 6. Height ratio 0.85 for long forms.
 7. Icons coloured only through the `Icon` component.
@@ -172,7 +185,7 @@ A bill's paid amount is derived from cash entries that carry its `billId`. There
 
 ## 6. Phases (each ends with `npm run check` green and its device checklist, in Live and Demo, LTR and RTL)
 
-**4B0 Prerequisites (small, first)**
+**4B0 Prerequisites (small, first): DONE, 6364644 to 6c23e2f, full record in section 11**
 1. Udhaar and Party list: add the compact backup panel and top bar actions like Daily (data mode, export, backup and restore). Categories are not applicable to Udhaar (fixed types).
 2. Generalize `UdhaarPartyPickerSheet` into `PartyPickerSheet` (type filter, recents, inline add with role dropdown and custom role).
 3. Party fields `role` and `address`: type, migration, backup parse, party form (key remount instead of the reset effect, closes N9), bulk import column, role chip in lists.
@@ -182,10 +195,10 @@ A bill's paid amount is derived from cash entries that carry its `billId`. There
 7. AGENTS.md: update the types rule.
 8. Contacts import as specified in P10.
 
-**4B1 Business foundation**
+**4B1 Business foundation (next)**
 1. Types, store, `useBusinessKhataData`, demo seeds, backup `businessKhata` key, migration, tests.
-2. Extract the list scaffold from Daily (header with filters, search, sort, pagination, empty states) and a generic month over month stat helper. Daily must look and behave exactly as before.
-3. Business screen with three tabs and empty states.
+2. Extract the list scaffold from Daily (header with filters, search, sort, pagination, empty states) and a generic month over month stat helper. Daily must look and behave exactly as before. Since 4B0 the Daily screen also has: the party filter button and clear chip (`activePartyFilter`, derived), the compact backup panel, `ExportFlow` with `transactionExporters`, `DeleteEntryModal`, the settled hint on rows (`settledByDaily`), and the shared `PAGE_SIZE`. The scaffold must keep all of them.
+3. Business screen with three tabs and empty states, each with the compact `KhataBackupPanel` and an export button wired through the `Exporters` contract (`khata/lib/export-file.ts`).
 
 **4B2 Stockbook** (items are needed by bills)
 
@@ -197,6 +210,7 @@ A bill's paid amount is derived from cash entries that carry its `billId`. There
 
 **4B5 Party integration**
 1. Party tabs: Ledger, Activity, Bills, Stock supplied. Delete rules from P8 across all books.
+2. Ledger and Activity already exist since 4B0 (`PartyViewTabs`, `party/lib/party-activity.ts`). Extend `partyActivity` and `ACTIVITY_FILTERS` with bills, cash entries and stock instead of writing a second activity list.
 
 **4B6 Close out**
 1. Full i18n in en, ur, ur-Latn. Device checklist. Backend handoff doc updated with the Business tables. Web follow ups below.
@@ -214,7 +228,7 @@ After 4B: 4C Home tiles, FastAPI backend (parties, Udhaar and Business sync), we
 
 ---
 
-## 8. Decisions to confirm (recommended default in brackets)
+## 8. Decisions (all confirmed by the owner: defaults approved)
 
 1. One Party directory for everything, P1 to P8 (yes).
 2. Settlement toggle in Daily, Cashbook and bill payments, default off (yes).
@@ -235,6 +249,154 @@ After 4B: 4C Home tiles, FastAPI backend (parties, Udhaar and Business sync), we
 
 ## 10. What to share at kickoff
 
-1. `docs/khata-offline-first-sync-backend-handoff.md`.
-2. The web dashboard business files and types, packed with `aipack` (see docs/aisync-aimark.md).
-3. Answers to section 8, or "use the defaults".
+1. This file (version 3) and AGENTS.md. Link the GitHub repo on branch feat/business.
+2. `docs/khata-offline-first-sync-backend-handoff.md` and `docs/TECH-DEBT.md`.
+3. The web dashboard business files and types, packed with `aipack` (see docs/aisync-aimark.md).
+4. Section 8 is answered: use the defaults.
+
+---
+
+## 11. 4B0 implementation record (what exists now, exact names)
+
+Range 33824b4 to 6c23e2f on feat/business, 19 commits, one per item plus review fixes. Every commit leaves `npm run check` green. Paths are under `src/` unless they start with `docs/` or are root files.
+
+### 11.1 Commit map
+
+| # | Commit | What |
+|---|---|---|
+| 1 | 6364644 | Backup panel and top bar parity for Udhaar and Party |
+| 2 | 2a5a9ec | UdhaarPartyPickerSheet generalized into PartyPickerSheet |
+| 3 | b7678d7 | Party role and address (store version 8) |
+| 4 | bd21381 | Party chip and party filter on Daily |
+| 5 | c43ea1c | Activity tab on the party screen |
+| 6 | a0639ec | Settlement toggle, used in Daily |
+| 7 | cb723c2 | AGENTS.md types rule |
+| 8 | 26d4fe7 | Contacts import, one phone rule, Party guide |
+| 9 | f3a13b5 | Only the top bottom sheet renders the sheet Toaster |
+| 10 | 7b895ef | Settlement settles only what is owed; the rest stays income or expense |
+| 11 | e7c699c | Test: sync moves settlement links to server ids |
+| 12 | d95f575 | Import order in export files; Udhaar uses the shared PAGE_SIZE |
+| 13 | 60be5b9 | Daily and Udhaar deletes use a shared DeleteEntryModal |
+| 14 | 911ae30 | After a contacts import, the picker reopens only when parties were added |
+| 15 | 6d980a0 | Restore fills a missing party role or address without overwriting |
+| 16 | 1e4a165 | Party report export shows role and address |
+| 17 | 590a7bf | Contacts permission moved into useDeviceContacts (no eslint disable) |
+| 18 | c09d0c9 | Habit useMemo removed in Daily, party picker and Activity |
+| 19 | 6c23e2f | Contacts list no longer stuck on "Reading contacts" |
+
+### 11.2 Item 1: backup panel, export and top bar parity
+1. `features/khata/lib/export-file.ts`: `ExportKind = "pdf" | "xlsx" | "csv"` and `Exporters = Record<ExportKind, (name, mode) => Promise<DeliverResult>>`. Any screen that exports passes an `Exporters` object.
+2. `features/khata/components/export-flow.tsx`: takes `exporters: Exporters` (it used to take `buildInput`).
+3. `features/khata/lib/export-transactions-data.ts`: `transactionExporters(build)` for Daily and Udhaar. `TransactionsExport` has `title, entries, categoryLabel, partyName, cardLabel, settled?`.
+4. `features/khata/lib/export-format.ts`: `pdfTableHtml(PdfTable)`, the shared PDF table style on theme tokens, plus `toCsv`, `escapeHtml`.
+5. `features/khata/components/khata-backup-panel.tsx`: `KhataBackupPanel({ compact })`. Compact = one row with guide, Back up, Restore. Used on Daily, Udhaar and Party list; the Khata home keeps the full card.
+6. `features/party/lib/party-list-export.ts`: `partyListExporters(build)`: name, phone, type, role, address, balance, status.
+7. Party list header: export button and `ExportFlow`.
+
+### 11.3 Item 2: PartyPickerSheet
+1. `features/party/components/party-picker-sheet.tsx`. Props: `visible, onClose, onSelect(party | null), onAddParty?, onImportContacts?, selectedId?, initialType?, allowNone?, noneLabel?, title?, subtitle?`.
+2. Search over name, phone and role label. Type chips (All, Customer, Supplier) through `ChipGroup`. Recents: 3 most recent parties from entries (`recentPartyIds` in `party/lib/party.ts`), shown only when there are more than 3 parties and no search or type filter. 10 per page.
+3. "No party" row only with `allowNone` (Daily entry uses it; the Daily filter uses `noneLabel` "All parties").
+4. `udhaar-party-picker-sheet.tsx` is deleted. Locale keys moved from `khata.udhaar.picker` to `party.picker`.
+5. `features/khata/hooks/use-paged-list.ts` exports `PAGE_SIZE = 10`, the only page size constant (Daily, Udhaar, picker, contacts, Activity all import it).
+
+### 11.4 Item 3: party role and address
+1. `features/khata/types/types.ts`: `PARTY_ROLE_DEFAULT_TYPE` (customer → customer, supplier → supplier, wholesaler → supplier, retailer → customer, distributor → supplier, employee → supplier, landlord → supplier, lender → supplier, borrower → customer, family → customer, other → customer), `PartyRolePreset`, `PARTY_ROLE_PRESETS`, `PARTY_ROLE_MAX = 24`, `PARTY_ADDRESS_MAX = 160`. `IParty.role?` holds a preset key or custom text; `IParty.address?`. `NewParty` includes both.
+2. `features/party/lib/party.ts`: `isRolePreset`, `partyRoleLabel` (preset → translated label, custom → as typed), `cleanRole`, `cleanAddress` (the only place that trims and clips).
+3. Store `features/khata/store/khata-store.ts`: `cleanParty` used by `addParty`, `addParties`, `updateParty`. Persist version 8; `migrate` step `version < 8` cleans parties in `data` and `demoData`.
+4. Backup `features/khata/lib/khata-backup.ts`: role and address parsed through the same cleaners. Restore fills a missing role or address on a party that already exists, never overwrites (commit 15, test `restore-party.test.ts`).
+5. `features/party/components/party-form-sheet.tsx`: `PartyFormSheet` wrapper counts opens; the body is keyed `${party?.id ?? "new"}:${openCount}`, so it remounts fresh, no reset effect (closes N9). Role chips set the type from the role's default; "Other" shows a custom role input; address field.
+6. `features/party/schemas.ts`: `rolePreset`, `roleCustom`, `address`; phone through `phone.ts`.
+7. Bulk import (`party/lib/party-bulk.ts`, `bulk-party-sheet.tsx`): optional 4th column = role; a preset role also fills the type.
+8. `party/components/party-role-chip.tsx`: `PartyRoleChip` in PartyRow, the picker and the party screen. Address shown on the party screen.
+9. Exports: party list export and the per party report (XLSX header rows and PDF band) include role and address.
+10. Demo parties have roles.
+
+### 11.5 Item 4: Daily party chip and filter
+1. `features/khata/components/transaction-row.tsx`: props `partyName?` (chip) and `settled?` (see 11.7).
+2. `transaction-list-header.tsx`: `footer` slot (the active filter chip sits there).
+3. `features/khata/screens/daily-khata-screen.tsx`: `partyFilter` state; `activePartyFilter` is derived (a deleted party clears the filter by itself, no effect). Tab counts, search, sort, pagination and export all follow the filtered list. Filter button (UsersRound icon) opens PartyPickerSheet with `allowNone` and "All parties".
+
+### 11.6 Item 5: party Activity tab
+1. `features/party/lib/party-activity.ts`: `partyActivity(entries, partyId)` → `{ rows, received, paid, counts }`, newest first; `ACTIVITY_FILTERS = ["all", "income", "expense", "debt"]`. `received`/`paid` are cash totals (full payment amounts).
+2. `party/components/party-view-tabs.tsx` (`PartyViewTabs`, `PartyView = "ledger" | "activity"`) and `party-activity-summary.tsx` (`PartyActivitySummary`).
+3. `features/party/screens/party-detail-screen.tsx`: one FlatList for both views (a `ListItem` union, no nested lists); Activity is read only (`TransactionRow` without edit/delete), with search, filter chips and 10 per page. Activity never changes the balance (P3).
+
+### 11.7 Items 6 and 10: settlement (P5)
+1. Types: `EntrySourceType`, `ENTRY_SOURCE_TYPES`, `IEntrySource`, `IExpenseEntry.source?` (section 3).
+2. `features/khata/lib/debt.ts` (the only home of sign and settlement rules):
+   1. `settlementDebtType(kind)`: income → `diya_wapis_liya` (they repay you), expense → `liya_wapis_diya` (you repay them).
+   2. `isSettlementOf(entry, dailyId)`.
+   3. `balanceBefore(entries, partyId, dailyId?)`: the party balance without that entry's own settlement.
+   4. `settlementCap(kind, balance, amount)`: min(payment, what is owed in that direction), never below 0. Income settles only a positive balance (they owe you), expense only a negative one (you owe them).
+   5. `settledByDaily(entries)`: Map of Daily entry id → settled amount.
+   6. `ownAmounts(entries, settled?)`: income and expense reduced to their own part. Pass `settled` from the full list when `entries` is a filtered slice.
+3. Store: `EntryOptions = { settle?: boolean; settleAmount?: number }`. `addEntry(entry, options?)`, `updateEntry(id, patch, options?)`. Inside: `settlementOf(dailyId)` and `applySettlement(daily, options)`. Amount = min(cap, settleAmount ?? existing settlement ?? cap); 0 means no settlement. `settle: false` removes it; left out keeps what exists (clamped). Delete of a Daily entry removes its settlement (`{ settle: false }`), in demo, local and queued paths.
+4. Sync: after upload, `uploadedIds` maps `local-…` → `srv-…` and `relinkSource` rewrites `source.id` (test `settlement-sync.test.ts`).
+5. Backup parses `source` with the `ENTRY_SOURCE_TYPES` whitelist.
+6. UI `features/party/components/settlement-toggle.tsx`: `SettlementToggle({ kind, partyName, balance, amount, value, onChange, settleAmount, onSettleAmountChange })`. Shows who owes whom, the editable "Amount that settles udhaar" (empty = as much as owed) and the split line ("Rs 11,000 is saved as … Rs 39,000 stays income"). Disabled when nothing is owed (`ToggleSwitch` has `disabled`). Used in `features/khata/components/detailed-entry-sheet.tsx`, which passes `settleAmount` to the store and pre-fills it from the existing settlement when editing.
+7. Totals: `use-daily-stats.ts` (Income/Expense cards and month deltas), `use-daily-charts.ts` (trend and category breakdown) and export totals use `ownAmounts`. Card balances and cash flow keep the full amount. Rows show "Rs X to udhaar" under the amount (Daily and Activity).
+8. Example: Ali owes 11,000 and pays 50,000 with the toggle on → ledger gets 11,000 "diya wapis liya", balance 0, Income card +39,000, card/cash +50,000.
+
+### 11.8 Item 7: AGENTS.md
+Types rule: domain types only in `features/khata/types/` (`types.ts` for Khata, Udhaar and Party; `business.ts` for Business Khata). Plus the settlement rule (section 12).
+
+### 11.9 Item 8: contacts import, phone rule, Party guide
+1. `features/party/lib/phone.ts`: `normalizePhone`, `isValidPhone` (Pakistani mobile `^(\+92|0)3\d{9}$` or E.164 `^\+[1-9]\d{7,14}$`), `phoneKey` (0300… and +92300… give the same key). Used by party schemas, bulk import and contacts.
+2. `features/party/lib/party-contacts.ts`: `RawContact`, `ContactChoice`, `contactChoices(contacts, parties)` (first valid number per contact, no nameless or numberless rows, same number shown once, `exists` when a party already has it), `contactsToBulkText`.
+3. `features/party/hooks/use-device-contacts.ts`: `useDeviceContacts(visible)` → `{ stage, contacts, ask }`. Stages: checking, rationale, denied, loading, list, failed. Reads only full name and phones (`Contact.getAllDetails([ContactField.FULL_NAME, ContactField.PHONES])`, expo-contacts ~57.0.9). `ask` wraps the system prompt in `suspendLockWhile` so the PIN lock does not fire behind it. The effect never sets a stage it depends on before its async work finishes (that was the 6c23e2f bug).
+4. `party/components/contacts-import-sheet.tsx`: rationale, denied with Open settings, searchable multi-select, 10 per page, one type for all; rows derived during render so new parties grey out at once.
+5. `party/components/contacts-import-flow.tsx`: contacts → BulkPartySheet preview (`initialText`) → `addParties`. `onClose(added)`: hosts reopen the picker only when `added > 0`.
+6. Entry points: Party list header button, PartyPickerSheet `onImportContacts` (Udhaar and Daily entry).
+7. `app.json`: expo-contacts plugin with `contactsPermission` text; `android.blockedPermissions: ["android.permission.WRITE_CONTACTS"]` (read only).
+8. `party/components/party-guide-sheet.tsx`: `PartyGuideSheet`, 6 steps (what a party is, ledger, activity, settlement, deleting, adding many) plus a note; opened from the Party list.
+
+### 11.10 Shared pieces added or fixed in 4B0
+1. `lib/toast.ts`: `useOwnsSheetToaster(mounted)`; `components/ui/bottom-sheet.tsx` renders the sheet `Toaster` only in the top mounted sheet (fixes the sonner "Multiple Toaster id=sheet" warning).
+2. `features/khata/components/delete-entry-modal.tsx`: `DeleteEntryModal({ entry, onClose, onConfirm })` on `ConfirmModal`, says when the settlement goes too. Daily and Udhaar use it; no `Alert.alert` left there.
+3. `components/ui/toggle-switch.tsx`: `disabled` prop.
+
+### 11.11 Locale keys added (en, ur, ur-Latn, same order)
+1. `party`: `roles.*`, `picker.*`, `views.*`, `activity.*`, `settlement.*` (labelIncome, labelExpense, theyOwe, youOwe, clear, offHint, amountLabel, amountHint, splitIncome, splitExpense, nothingOwed), `contacts.*`, `guide.*`, `listExport.*`, `export.role`, `export.address`, `list.exportA11y`, form phone/role/address hints and errors, `bulk.errRole`, `bulk.errPhone`, `bulk.placeholder`.
+2. `khata`: `row.party`, `row.settled`, `deleteEntry.withSettlement`.
+
+### 11.12 Tests (jest, 7 suites, 24 tests)
+`khata/lib/__tests__/`: `debt.test.ts`, `khata-backup.test.ts`, `settlement.test.ts` (add, edit, cap at what is owed, 50,000 vs 11,000 case, expense with nothing owed, toggle off, delete cascade, backup of `source`), `settlement-sync.test.ts`, `restore-party.test.ts`. `party/lib/__tests__/`: `party.test.ts`, `phone-contacts.test.ts`. Tests that touch the store mock `@/lib/id` (variable named `mock…`) and `@/lib/toast`.
+
+### 11.13 Stored data checklist (AGENTS.md 1 to 6) for 4B0
+1. Type and default: role, address, source are optional; no EMPTY change.
+2. Version: 7 → 8 with migrate (parties cleaned). The settled amount lives on the existing Udhaar entry, so no further bump.
+3. Backup: role, address, source parsed; restore adds missing parties and fills missing role/address.
+4. Delete: Daily delete removes its settlement; deleteParty removes Udhaar entries (settlements included) and unlinks the rest (P8).
+5. Exports and demo: exports include role/address and own part totals; demo parties have roles; demo data never in backups.
+6. UI = store: settlement toggle hidden without a party and disabled when nothing is owed; store saves nothing in both cases.
+
+### 11.14 Device checklist (passed by the owner)
+Live and Demo, LTR and RTL (ur): party form role chips and address; picker search, recents, pages; Daily party filter and export; Activity totals and pages; settlement add, edit, partial, off, delete; contacts import; one toast in stacked sheets.
+
+---
+
+## 12. Rules added during 4B0 (also in AGENTS.md)
+
+1. Settlements: a payment settles at most what is owed in its direction (`settlementCap`); the rest stays income or expense; a settlement never flips a balance. Income/expense totals use `ownAmounts`; cash and card balances keep the full payment. The UI disables the toggle when nothing is owed. Cashbook and bill payments follow the same rule.
+2. Domain types only in `features/khata/types/`.
+3. One phone rule: `party/lib/phone.ts`.
+4. One page size: `PAGE_SIZE` from `use-paged-list.ts`.
+5. Deletes in new code: `ConfirmModal` (or `DeleteEntryModal` for entries).
+6. Effects: never set, inside an effect, a state that is in that effect's own dependency list before the async work is done.
+7. No habit `useMemo`/`useCallback` (React Compiler is on).
+8. Commits are authored by the owner, one per item, no AI trailers.
+
+---
+
+## 13. Open after 4B0 (planned, not built)
+
+1. TECH-DEBT 15: move `export-transactions-data.ts` and `party-export.ts` PDF CSS (raw hex) onto `pdfTableHtml` in 4B4.
+2. TECH-DEBT 3: cards-manager delete still uses `Alert.alert` (and has a hardcoded Roman Urdu string, TECH-DEBT 1).
+3. TECH-DEBT 14 and 5: when the API can edit or delete server entries, cascade settlements there too.
+4. TECH-DEBT 13: Daily and Business "how it works" guides (Business in 4B6). The Party guide is done.
+5. TECH-DEBT 7 and 8: `entryPartyLinks` is phone only; the dashboard backup parser must keep it and `pendingEntries`.
+6. TECH-DEBT 16: contacts ran in the owner's Expo Go test on Android; the `app.json` permission text and the WRITE_CONTACTS block only apply in a development or store build, so check there before release.
+7. Older `useMemo` calls in `party-detail-screen.tsx` (ledger, totals, entry counts) and the entry sheet's category options were left as they were.
+8. No hook tests yet (React Native Testing Library is not installed); `useDeviceContacts` would be the first.
+9. Web follow ups in section 7, plus: the web party screen and Daily need the settled part rule when the web adopts settlements.
