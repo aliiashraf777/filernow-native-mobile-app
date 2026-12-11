@@ -23,10 +23,12 @@ type Props = {
     right?: ReactNode;
     /** Nested rows (inside Settings) are indented with a smaller icon tile. */
     nested?: boolean;
+    /** Greyed out but still tappable, so onPress can explain why (e.g. an info popup). */
+    dimmed?: boolean;
 };
 
 /** One line on the More screen: tinted icon tile, label, chevron or a custom control. */
-export function MoreRow({ icon, tint, label, labelExtra, onPress, chevron = "red", right, nested }: Props) {
+export function MoreRow({ icon, tint, label, labelExtra, onPress, chevron = "red", right, nested, dimmed }: Props) {
     const tile = nested ? 40 : 44;
 
     return (
@@ -35,7 +37,8 @@ export function MoreRow({ icon, tint, label, labelExtra, onPress, chevron = "red
             disabled={!onPress}
             accessibilityRole={onPress ? "button" : undefined}
             accessibilityLabel={label}
-            className="flex-row items-center active:bg-[#FAF7F7]"
+            accessibilityState={dimmed ? { disabled: true } : undefined}
+            className={dimmed ? "flex-row items-center opacity-50 active:bg-[#FAF7F7]" : "flex-row items-center active:bg-[#FAF7F7]"}
             style={{
                 minHeight: nested ? 60 : 66,
                 paddingVertical: 10,

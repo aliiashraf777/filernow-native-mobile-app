@@ -79,7 +79,7 @@ Docs: https://docs.expo.dev/eas/index.md
 1. Type and EMPTY_ default updated in one place.
 2. Persist `version` bumped and `migrate` handles old data.
 3. Backup build, parse and restore include it (khata-backup.ts, restoreLocalData).
-4. Delete paths clean it up (deleteParty, resets, logout).
+4. Delete paths clean it up (deleteParty, resets, logout). A store that keys data by business id registers a cleaner with `registerBusinessPurger` (`src/lib/business-data.ts`).
 5. Exports and demo mode behave the same way.
 6. The UI hides actions the store or API will reject, using the same rule in both places.
 In the PR note, say which of the six you touched and why the rest do not apply.

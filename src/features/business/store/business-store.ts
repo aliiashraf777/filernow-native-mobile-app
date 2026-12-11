@@ -65,6 +65,8 @@ export const useBusinessStore = create<BusinessState>()(
             },
             updateBusiness: (id, patch) =>
                 set((s) => ({ businesses: s.businesses.map((b) => (b.id === id ? { ...b, ...patch } : b)) })),
+            // Phone only and not wired to any screen: the server list brings the business back on the next
+            // refresh. Enable together with DELETE /businesses/{id} and purgeBusinessData (TECH-DEBT 17).
             deleteBusiness: (id) => {
                 const { businesses, activeId } = get();
                 if (businesses.length <= 1) return false;

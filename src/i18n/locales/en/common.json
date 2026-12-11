@@ -8,6 +8,7 @@
     "edit": "Edit",
     "logOut": "Log out",
     "no": "No",
+    "ok": "OK",
     "yes": "Yes"
   },
   "comingSoon": "Coming soon.",
@@ -27,7 +28,15 @@
     "more": "More"
   },
   "date": {
-    "days": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    "days": [
+      "Sun",
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+    ],
     "months": [
       "Jan",
       "Feb",

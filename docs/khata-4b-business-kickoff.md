@@ -241,6 +241,8 @@ After 4B: 4C Home tiles, FastAPI backend (parties, Udhaar and Business sync), we
 7. Stock link in Cashbook postponed until after 4B6 (yes).
 8. Backup key `businessKhata` inside format version 1 (yes).
 9. Offline unlock (pre-4B1, closes the decision part of TECH-DEBT 12): the first sign in on a phone needs the internet; after it, App Lock checks the PIN or fingerprint on the phone, with no network. An expired server session (401) never signs the user out: phone data stays usable and only syncing waits for a fresh sign in. A reinstall or a new phone needs the internet, and phone-only data comes back only from a backup.
+10. Sign out (pre-4B1): signing out keeps the account's data on the phone, keyed by its business ids, so another account never sees it. A second action, "Sign out and erase this phone's data", shows the counts, offers "Back up first" and then removes everything through `purgeBusinessData`. Encrypting the stores at rest is TECH-DEBT 18, before release.
+11. Delete Business (pre-4B1): the row stays visible but dimmed and opens an info popup until the backend has `DELETE /businesses/{id}` (TECH-DEBT 17). A phone-only delete would come back on the next refresh.
 
 ## 9. Definition of done for the phase
 
@@ -390,6 +392,12 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 9. Test `auth/lib/__tests__/pin-verifier.test.ts`.
 10. Not done (TECH-DEBT 12 remainder): an account list on the login screen to switch between accounts offline. The verifier is already stored per phone, so this is UI only.
 
+### 11.16 Pre-4B1 commit B: safe delete and sign out
+1. `lib/business-data.ts`: `registerBusinessPurger(fn)` and `purgeBusinessData(ids)`. `khata-store.ts` registers a cleaner that removes `data`, `remote`, `demoData` and `dataMode` for the business. Every new store that keys data by business (Business Khata from 4B1) must register one. Test `lib/__tests__/business-data.test.ts`.
+2. `auth/components/sign-out-sheet.tsx`: `SignOutSheet` with "Sign out, keep my data", "Back up first (Khata)" (opens the Khata tab) and "Sign out and erase this phone's data" (red, then a `ConfirmModal` with record, party and queue counts). Erase runs `purgeBusinessData` for the account's businesses, clears the PIN verifier and the fingerprint login for that phone, then logs out. Used by More and Settings; no `Alert.alert` left there.
+3. More: Delete Business is `dimmed` (new `MoreRow` prop) and opens an info `ConfirmModal` (new `info` prop: info icon, one button). `business-store.deleteBusiness` is kept but not wired (comment points to TECH-DEBT 17). The old `deleteBusinessTitle`/`deleteBusinessMessage`/`businessDeleted`/`needOneBusiness` keys stay for stage 2.
+4. Locale keys: `auth.logout.*` (subtitle, message, keep, backupFirst, erase, eraseTitle, eraseMessage, eraseConfirm), `more.deleteBusinessUnavailable*`, `common.actions.ok`.
+
 ---
 
 ## 12. Rules added during 4B0 (also in AGENTS.md)
@@ -404,6 +412,7 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 8. Commits are authored by the owner, one per item, no AI trailers.
 9. Docs stay in sync: every phase or fix updates this file (sections 11 to 13), `TECH-DEBT.md` and any other doc in `docs/` it affects, in the same change. Every doc starts with its path comment.
 10. Phone data never depends on the network. Only syncing may: a 401 pauses sync and never signs out (pre-4B1 A).
+11. Every store that keys data by business id registers a cleaner with `registerBusinessPurger` (pre-4B1 B).
 
 ---
 

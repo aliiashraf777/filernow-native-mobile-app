@@ -8,6 +8,7 @@
     "edit": "Edit",
     "logOut": "Log out",
     "no": "Nahi",
+    "ok": "Theek hai",
     "yes": "Haan"
   },
   "comingSoon": "Jald aa raha hai.",
@@ -27,7 +28,15 @@
     "more": "Mazeed"
   },
   "date": {
-    "days": ["Itwar", "Peer", "Mangal", "Budh", "Jumerat", "Juma", "Hafta"],
+    "days": [
+      "Itwar",
+      "Peer",
+      "Mangal",
+      "Budh",
+      "Jumerat",
+      "Juma",
+      "Hafta"
+    ],
     "months": [
       "Jan",
       "Feb",

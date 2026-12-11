@@ -20,5 +20,7 @@
   "deleteBusinessTitle": "\"{{name}}\" delete karein?",
   "deleteBusinessMessage": "Yeh karobar is phone se hata diya jayega.",
   "businessDeleted": "{{name}} delete ho gaya",
+  "deleteBusinessUnavailableTitle": "Abhi dastiyab nahi",
+  "deleteBusinessUnavailableMessage": "Business delete karne ke liye server zaroori hai, jo abhi tayyar nahi. Agar hum ise sirf is phone se hatate to app refresh hone par ye wapis aa jata. Aap ka business aur us ka data mehfooz hai.",
   "couldNotOpen": "{{name}} nahi khul saka"
 }

@@ -7,17 +7,17 @@ import { StatusBar } from "expo-status-bar";
 import { ChevronDown, ChevronLeft } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { ToggleSwitch } from "@/components/ui/toggle-switch";
 import { emIcons } from "@/constants/expense-manager-icons";
 import { images } from "@/constants/images";
-import { useLogout } from "@/features/auth/hooks/use-logout";
+import { SignOutSheet } from "@/features/auth/components/sign-out-sheet";
 import { useIsSignedIn } from "@/features/auth/store/auth-store";
 import { currencyOf } from "@/features/business/data/business-options";
-import { businessName } from "@/features/business/lib/business-name";
-import { useActiveBusiness, useBusinessStore } from "@/features/business/store/business-store";
+import { useActiveBusiness } from "@/features/business/store/business-store";
 import { useOpenService } from "@/features/home/hooks/use-open-service";
 import { LanguageSheet } from "@/features/language/components/language-sheet";
 import { AppLockSheet } from "@/features/more/components/app-lock-sheet";
@@ -34,7 +34,7 @@ import { colors } from "@/theme/tokens";
 const NAVY = "#13294B";
 const HEADER_BG_HEIGHT = 280;
 
-type Sheet = "language" | "currency" | "app-lock" | null;
+type Sheet = "language" | "currency" | "app-lock" | "sign-out" | "delete-business" | null;
 
 /** "More" page (header Apps button): shortcuts, settings, support, logout, socials. */
 export default function MoreScreen() {
@@ -42,12 +42,9 @@ export default function MoreScreen() {
     const { t } = useTranslation(["more", "common", "auth"]);
     const openService = useOpenService();
     const isSignedIn = useIsSignedIn();
-    const logout = useLogout();
     const quickNotification = useAppStore((s) => s.quickNotification);
     const setQuickNotification = useAppStore((s) => s.setQuickNotification);
     const business = useActiveBusiness();
-    const businessCount = useBusinessStore((s) => s.businesses.length);
-    const deleteBusiness = useBusinessStore((s) => s.deleteBusiness);
 
     const [settingsOpen, setSettingsOpen] = useState(true);
     const [sheet, setSheet] = useState<Sheet>(null);
@@ -56,33 +53,6 @@ export default function MoreScreen() {
     if (!isSignedIn) return <Redirect href="/welcome" />;
 
     const soon = (name: string) => openService(name);
-
-    const confirmDeleteBusiness = () => {
-        if (businessCount <= 1) {
-            toast.error(t("needOneBusiness"));
-            return;
-        }
-        Alert.alert(t("deleteBusinessTitle", { name: businessName(business) }), t("deleteBusinessMessage"), [
-            { text: t("common:actions.cancel"), style: "cancel" },
-            {
-                text: t("common:actions.delete"),
-                style: "destructive",
-                onPress: () => {
-                    if (deleteBusiness(business.id)) toast.success(t("businessDeleted", { name: businessName(business) }));
-                },
-            },
-        ]);
-    };
-
-    const confirmLogout = () =>
-        Alert.alert(t("auth:logout.title"), t("auth:logout.message"), [
-            { text: t("common:actions.cancel"), style: "cancel" },
-            {
-                text: t("common:actions.logOut"),
-                style: "destructive",
-                onPress: logout,
-            },
-        ]);
 
     const openSocial = (s: SocialLink) => {
         if (s.url) Linking.openURL(s.url).catch(() => toast.error(t("couldNotOpen", { name: s.label })));
@@ -190,7 +160,8 @@ export default function MoreScreen() {
                                     tint="#FFF4DC"
                                     label={t("deleteBusiness")}
                                     chevron="grey"
-                                    onPress={confirmDeleteBusiness}
+                                    dimmed
+                                    onPress={() => setSheet("delete-business")}
                                 />
                                 <MoreDivider />
                                 <MoreRow
@@ -211,7 +182,7 @@ export default function MoreScreen() {
                         <MoreDivider />
                         <MoreRow icon="aboutUs" tint="#E8F2FF" label={t("aboutUs")} onPress={() => soon(t("aboutUs"))} />
                         <MoreDivider />
-                        <MoreRow icon="logout" tint="#FFE8EC" label={t("logout")} chevron="none" onPress={confirmLogout} />
+                        <MoreRow icon="logout" tint="#FFE8EC" label={t("logout")} chevron="none" onPress={() => setSheet("sign-out")} />
                     </MoreCard>
 
                     {/* Socials */}
@@ -241,6 +212,18 @@ export default function MoreScreen() {
             <LanguageSheet visible={sheet === "language"} onClose={closeSheet} />
             <CurrencySheet visible={sheet === "currency"} onClose={closeSheet} />
             <AppLockSheet visible={sheet === "app-lock"} onClose={closeSheet} />
+            <SignOutSheet visible={sheet === "sign-out"} onClose={closeSheet} />
+            {/* needs DELETE /businesses/{id}: a phone-only delete comes back on the next refresh (TECH-DEBT 17) */}
+            <ConfirmModal
+                visible={sheet === "delete-business"}
+                info
+                title={t("deleteBusinessUnavailableTitle")}
+                message={t("deleteBusinessUnavailableMessage")}
+                cancelLabel={t("common:actions.close")}
+                confirmLabel={t("common:actions.ok")}
+                onClose={closeSheet}
+                onConfirm={closeSheet}
+            />
         </View>
     );
 }

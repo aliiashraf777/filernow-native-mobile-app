@@ -20,5 +20,7 @@
   "deleteBusinessTitle": "\"{{name}}\" حذف کریں؟",
   "deleteBusinessMessage": "یہ کاروبار اس فون سے ہٹا دیا جائے گا۔",
   "businessDeleted": "{{name}} حذف ہو گیا",
+  "deleteBusinessUnavailableTitle": "ابھی دستیاب نہیں",
+  "deleteBusinessUnavailableMessage": "کاروبار حذف کرنے کے لیے سرور ضروری ہے، جو ابھی تیار نہیں۔ اگر ہم اسے صرف اس فون سے ہٹاتے تو ایپ ریفریش ہونے پر یہ واپس آ جاتا۔ آپ کا کاروبار اور اس کا ڈیٹا محفوظ ہے۔",
   "couldNotOpen": "{{name}} نہیں کھل سکا"
 }

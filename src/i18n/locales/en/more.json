@@ -20,5 +20,7 @@
   "deleteBusinessTitle": "Delete \"{{name}}\"?",
   "deleteBusinessMessage": "This business will be removed from this phone.",
   "businessDeleted": "{{name}} deleted",
+  "deleteBusinessUnavailableTitle": "Not available yet",
+  "deleteBusinessUnavailableMessage": "Deleting a business needs the server, and that isn't ready yet. If we removed it only from this phone, it would come back the next time the app refreshes. Your business and its data are safe.",
   "couldNotOpen": "Couldn't open {{name}}"
 }

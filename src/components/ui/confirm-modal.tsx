@@ -1,4 +1,4 @@
-import { AlertTriangle, X } from "lucide-react-native";
+import { AlertTriangle, Info, X } from "lucide-react-native";
 import { Modal, Pressable, Text, View } from "react-native";
 
 import { Icon } from "@/components/ui/icon";
@@ -13,6 +13,8 @@ type Props = {
     onClose: () => void;
     onConfirm: () => void;
     destructive?: boolean;
+    /** Information only: an info icon and a single button (confirmLabel), e.g. "feature not available yet". */
+    info?: boolean;
 };
 
 export function ConfirmModal({
@@ -24,6 +26,7 @@ export function ConfirmModal({
     onClose,
     onConfirm,
     destructive = false,
+    info = false,
 }: Props) {
     return (
         <Modal
@@ -46,7 +49,7 @@ export function ConfirmModal({
                                 "h-11 w-11 items-center justify-center rounded-brand-12",
                                 destructive ? "bg-danger-bg" : "bg-primary-tint",
                             )}>
-                            <Icon icon={AlertTriangle} size={21} color={destructive ? "danger" : "primary"} strokeWidth={2.2} />
+                            <Icon icon={info ? Info : AlertTriangle} size={21} color={destructive ? "danger" : "primary"} strokeWidth={2.2} />
                         </View>
                         <Pressable
                             accessibilityRole="button"
@@ -68,14 +71,16 @@ export function ConfirmModal({
                     </Text>
 
                     <View className="mt-5 flex-row gap-3">
-                        <Pressable
-                            accessibilityRole="button"
-                            onPress={onClose}
-                            className="min-h-12 flex-1 items-center justify-center rounded-brand-12 border border-border-strong bg-white active:bg-page-bg">
-                            <Text className="font-jakarta-semibold text-sm text-text-secondary">
-                                {cancelLabel}
-                            </Text>
-                        </Pressable>
+                        {info ? null : (
+                            <Pressable
+                                accessibilityRole="button"
+                                onPress={onClose}
+                                className="min-h-12 flex-1 items-center justify-center rounded-brand-12 border border-border-strong bg-white active:bg-page-bg">
+                                <Text className="font-jakarta-semibold text-sm text-text-secondary">
+                                    {cancelLabel}
+                                </Text>
+                            </Pressable>
+                        )}
                         <Pressable
                             accessibilityRole="button"
                             onPress={() => {

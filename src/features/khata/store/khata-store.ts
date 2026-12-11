@@ -38,6 +38,7 @@ import { balanceBefore, isSettlementOf, settlementCap, settlementDebtType } from
 import { cleanAddress, cleanRole, makeSlug } from "@/features/party/lib/party";
 import i18n from "@/i18n";
 import { apiErrorMessage } from "@/lib/api/errors";
+import { registerBusinessPurger } from "@/lib/business-data";
 import { newId } from "@/lib/id";
 import { toast } from "@/lib/toast";
 
@@ -1109,6 +1110,18 @@ export const useKhataStore = create<KhataState>()(
         },
     ),
 );
+
+// Delete business / sign out and erase: drop every record this store keeps for the business.
+registerBusinessPurger((id) => {
+    useKhataStore.setState((s) => {
+        const without = <T>(map: Record<string, T>) => {
+            const next = { ...map };
+            delete next[id];
+            return next;
+        };
+        return { data: without(s.data), remote: without(s.remote), demoData: without(s.demoData), dataMode: without(s.dataMode) };
+    });
+});
 
 // Signed out: drop the cached server data from this phone. An expired session keeps it, so the
 // last synced entries stay visible offline until the user signs in again.
