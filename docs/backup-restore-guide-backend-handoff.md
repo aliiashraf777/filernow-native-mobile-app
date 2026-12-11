@@ -1,3 +1,5 @@
+<!-- nativeApp\docs\backup-restore-guide-backend-handoff.md -->
+
 # Khata backup and restore: handoff guide
 
 ## Purpose
@@ -32,10 +34,10 @@ The standard arrays contain:
 
 | Field | Contents |
 |---|---|
-| `entries` | Income, expenses, and Udhaar, including category, card, party, date, and description references where available. |
+| `entries` | Income, expenses, and Udhaar, including category, card, party, date, and description references where available. An Udhaar entry created by the settlement toggle also carries `source: { "type": "daily", "id": "<entry id>" }` (allowed types: `daily`, `cash`, `bill`). |
 | `categories` | Category ID, label, kind, and colour. |
 | `cards` | Card ID, label, balance, last four digits, expiry, and display colour. The full card number is not included. |
-| `parties` | Party ID, name, type, phone, slug, and creation or reminder dates where available. |
+| `parties` | Party ID, name, type, phone, slug, optional `role` (a preset key such as `wholesaler`, or custom text up to 24 characters) and optional `address` (up to 160 characters), and creation or reminder dates where available. |
 
 Mobile backups can also contain `entryPartyLinks` and `pendingEntries`. These are mobile extensions. The current dashboard parser ignores unknown top level fields, while still reading the standard arrays.
 
@@ -67,7 +69,7 @@ Restore runs locally on the active business:
 1. The app checks the file ID, version, and record shapes.
 2. Invalid individual rows are skipped rather than trusted.
 3. Existing entries, parties, categories, and cards are matched by stable ID. A category with a different ID but the same kind and name can be linked to the existing category.
-4. Only missing records are added to the phone's persisted business data.
+4. Only missing records are added to the phone's persisted business data. One exception fills gaps without overwriting: a party that already exists on the phone gets the backup's `role` or `address` only when its own value is empty.
 5. App queue metadata is restored as a pending queue entry. Other income and expense rows from a dashboard backup remain phone only.
 
 Restore does not call income, expense, card, or category create endpoints. It never uses an imported card ID as if it were a server account ID. A restored card that has no matching server card is shown as a phone only snapshot and cannot be selected for a new server synced entry.
@@ -103,3 +105,5 @@ If a future feature is meant to import a backup into server records, design it a
 7. Confirm a card without known expiry is accepted by the dashboard with numeric zero expiry fields, displays as `00/00`, and is unknown again after mobile restore.
 8. Confirm imported cards without a matching server card cannot be used as account IDs for new entries.
 9. Confirm a restored receipt file URI is not assumed to be available on a different device.
+10. Confirm a party's `role` and `address` survive a backup and restore, and that restore fills them on an existing party only when they are empty.
+11. Confirm a settlement entry keeps its `source` link after a restore, and that a file without `role`, `address` or `source` (older backups, dashboard files) still restores.

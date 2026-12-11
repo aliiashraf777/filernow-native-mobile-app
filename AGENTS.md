@@ -56,6 +56,7 @@ Docs: https://docs.expo.dev/eas/index.md
 - Deletes: prefer `ConfirmModal` over `Alert.alert` in new code.
 - Backend is a separate repo: don't change endpoint shapes without agreement.
 - Known debt: see `docs/TECH-DEBT.md`.
+- Docs stay in sync with the code: every phase or fix updates `docs/khata-4b-business-kickoff.md` (sections 11 to 13), `docs/TECH-DEBT.md`, and any other doc in `docs/` whose subject it changes, in the same change. Every doc starts with its path comment (`<!-- nativeApp\docs\<file>.md -->`).
 
 ## React rules (enforced by lint; `npm run check` must exit 0)
 - Never call setState in useEffect to reset or derive state. Derive during render, key the component, or use the previous-key pattern. Effects are for external systems only.

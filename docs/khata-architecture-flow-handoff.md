@@ -1,3 +1,5 @@
+<!-- nativeApp\docs\khata-architecture-flow-handoff.md -->
+
 # Khata architecture and data flow
 
 ## What this guide explains
@@ -36,7 +38,7 @@ Reading the server snapshot and uploading a queued entry are different operation
 | Backend | Validates the authenticated business, stores server records, and must enforce retry safety for queue entries. |
 | Backup module | Validates the shared JSON format and performs an additive phone restore. It does not call the backend. |
 
-The persisted Khata store is currently at schema version 7. A migration fills in the new local category and card snapshot fields when older app data is loaded.
+The persisted Khata store is currently at schema version 8. Version 7 added the local category and card snapshot fields; version 8 (4B0) cleans the new optional party `role` and `address` fields. Each migration step runs on older app data when it is loaded.
 
 ## Save flow
 
@@ -55,6 +57,16 @@ Cash is represented by leaving `account_id` out of the eventual API request. A c
 Udhaar entries and party records remain phone records. They do not use the income and expense upload queue.
 
 Deleting a party deletes its linked Udhaar entries, but keeps linked income and expense records and removes their party association. This applies to restored phone entries, queued entries, and server entries linked through the phone's `entryPartyLinks` map. The queue is not canceled, and no server transaction is deleted; the party association is phone-side data.
+
+### Settlement: a payment that also pays udhaar (4B0)
+
+When an income or expense entry has a party, the form shows "This pays their udhaar". When it is on, the same save writes a second, linked Udhaar entry:
+
+1. Income settles what the party owes you ("diya wapis liya"); expense settles what you owe them ("liya wapis diya").
+2. The settled amount is at most what is owed in that direction (`settlementCap` in `khata/lib/debt.ts`). The user can lower it. The rest of the payment stays income or expense, so a balance never flips. Example: the party owes 11,000 and pays 50,000, so 11,000 goes to the ledger and 39,000 counts as income.
+3. The Udhaar entry carries `source: { type: "daily", id }`. Editing the payment keeps it in step; deleting the payment deletes it.
+4. Income and expense totals count only the own part (`ownAmounts`); card and cash balances keep the full payment.
+5. The settlement is phone data like any Udhaar entry. A queued payment is linked by its `local-` ID; after sync confirms the upload, the link moves to the `srv-` ID.
 
 ### Demo
 
@@ -121,7 +133,7 @@ The shared arrays contain entries, categories, cards, and parties. The format is
 
 Restore is not server sync. It never calls a create endpoint. App queue rows remain queued, while ordinary income and expense rows imported from the dashboard are phone only. This avoids turning a copied snapshot into duplicate server entries.
 
-Restore is additive. It compares IDs, adds missing records, and leaves existing records alone. It does not delete or overwrite.
+Restore is additive. It compares IDs, adds missing records, and leaves existing records alone. It does not delete or overwrite. The only change to an existing record is filling an empty party `role` or `address` from the file.
 
 ## Where records live
 
@@ -130,7 +142,7 @@ Restore is additive. It compares IDs, adds missing records, and leaves existing 
 | Server income and expense | Cached server snapshot | Already on server | Yes |
 | New app income and expense | Per business pending queue | Yes, after user presses Sync | Yes, including queue identity |
 | Dashboard imported income and expense | Phone restored snapshot | No | Yes |
-| Udhaar and parties | Phone business data | No | Yes |
+| Udhaar and parties (including role, address and settlement links) | Phone business data | No | Yes |
 | Income or expense party associations | Phone entry data or `entryPartyLinks` map | No | Yes |
 | Server cards and categories | Cached server snapshot | No, except missing categories are created before entry upload | Yes |
 | Restored cards and categories without server matches | Phone snapshot | No | Yes |
@@ -146,6 +158,7 @@ Restore is additive. It compares IDs, adds missing records, and leaves existing 
 6. Demo records never enter the Live queue or Live backup.
 7. Unknown card expiry is serialized as numeric `0` for both expiry fields to satisfy the dashboard's current strict parser. The dashboard displays this as `00/00`; mobile reads the zeros back as unknown, not as a real expiry date.
 8. Deleting a party never deletes or cancels an income or expense record; it only removes the phone-side party association.
+9. A settlement never settles more than is owed in its direction, and it always moves or disappears together with its payment.
 
 ## Failure behavior
 

@@ -1,3 +1,5 @@
+<!-- nativeApp\docs\khata-4b-business-kickoff.md -->
+
 # Phase 4B: Business Khata (mobile) kickoff brief, version 3
 
 Paste this file at the start of every 4B chat. It is the single source of truth for 4B: decisions (sections 1 to 10), what is already built and how (section 11), the rules that came out of the work (section 12), and what is still open (section 13). Conventions live in AGENTS.md. Version 3 adds the full 4B0 implementation record; version 2 replaced version 1 because the product owner changed the architecture.
@@ -386,6 +388,7 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 6. Effects: never set, inside an effect, a state that is in that effect's own dependency list before the async work is done.
 7. No habit `useMemo`/`useCallback` (React Compiler is on).
 8. Commits are authored by the owner, one per item, no AI trailers.
+9. Docs stay in sync: every phase or fix updates this file (sections 11 to 13), `TECH-DEBT.md` and any other doc in `docs/` it affects, in the same change. Every doc starts with its path comment.
 
 ---
 

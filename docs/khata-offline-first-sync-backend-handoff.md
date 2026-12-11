@@ -1,3 +1,5 @@
+<!-- nativeApp\docs\khata-offline-first-sync-backend-handoff.md -->
+
 # Khata offline-first sync: backend handoff
 
 This note describes the backend work needed for the mobile app to save income and expense entries on the phone first, then send them to the server from the **Sync Khata** button on the Digital Khata screen.
@@ -21,6 +23,8 @@ Opening or returning to the Digital Khata screen refreshes the server snapshot. 
 The queue contains new Live income and expense entries. Udhaar is stored on the phone and is not part of this server upload route. The app keeps category name and colour in each queued envelope, so a missing server category can be created before its entry is sent.
 
 Party associations are also phone-side data. Deleting a party removes its Udhaar entries, but income and expense entries are retained and unlinked, including pending queue entries and server entries associated through the local `entryPartyLinks` map. It does not cancel queued uploads or delete server transactions. No backend endpoint or schema change is needed for this behavior.
+
+Settlements (4B0) are phone-side too. When a queued income or expense also pays a party's udhaar, the app saves a separate Udhaar entry linked by `source.id` to the queued entry's `local-<clientRequestId>` ID. After sync confirms the upload, the app moves that link to the `srv-<id>` ID. Nothing about settlements is sent to the server, and no endpoint change is needed. When the API later supports editing or deleting server entries, the app must cascade the settlement too (TECH-DEBT 14).
 
 The client matches category identity by entry kind and trimmed, case-insensitive name. Income and expense categories with the same name remain distinct. This is consistent with the normalized category creation contract below.
 

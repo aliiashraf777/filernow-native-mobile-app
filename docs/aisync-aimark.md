@@ -1,3 +1,5 @@
+<!-- nativeApp\docs\aisync-aimark.md -->
+
 # aisync, aimark and aipack: sharing code with Claude.ai
 
 Keep this file at `docs/aisync-aimark.md`. Update the history table after every review.
@@ -53,10 +55,15 @@ Usage inside any repo: `aipack src/features/khata/business src/types`. It lists 
 | 1 | `aisync 52d8c06` | 52d8c06 to e52fe23 | Store, lib, stats line by line. Pattern search of all other files | Lint errors fixed, duplicate files removed, AGENTS.md conventions added |
 | 2 | `aisync 644fdd1` | 644fdd1 to b8ae12f | Store (offline queue), backup, sync bar, cards, party, shared components, docs | Party delete data loss fixed, sync early return, shared helpers |
 | 3 | `aisync b8ae12f` | b8ae12f to de906f7 | Fix verification | All fixes confirmed |
-| 4 | not run yet | de906f7 to dc3f7c9 | Copilot work: N1 to N8, Icon component, jest tests | Pending review |
+| 4 | not run yet | de906f7 to dc3f7c9 | Copilot work: N1 to N8, Icon component, jest tests | Pending review (owner: mark Done if your Claude.ai review of it is finished) |
+| 5 | none (reviewed in the Claude project thread from the GitHub branch) | 33824b4 to 6c23e2f | 4B0: every changed file, per commit (reviews/4b0-review.md and reviews/4b0-fixes-review.md in the project files) | Owner hand checked every commit and device tested; settlement cap, review items 1 to 8 and the contacts stuck spinner fixed |
+| 6 | none | 6c23e2f to the docs sync commit | Docs only: kickoff v3, docs synced with 4B0, path comments | Docs |
 
-Current bookmark: `de906f7`.
+Current bookmark: `de906f7` (not moved yet).
 
-Next action: run `aisync` from `de906f7` to review row 4.
+Next action:
+1. If row 4 is reviewed: pull, then `aimark` (moves the bookmark to the current HEAD, which includes all of 4B0 and the docs).
+2. If row 4 is not reviewed: `aisync de906f7` and attach the two files to your Claude.ai chat for row 4 first, then `aimark`.
+3. From 4B1 on: after each finished phase review, `aimark`, and add a row here.
 
 Add a row here each time: fill the commands, the range, what was read, and the result.
