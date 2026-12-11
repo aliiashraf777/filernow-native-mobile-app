@@ -28,6 +28,7 @@
 | 18 | Encrypt stored data at rest | Open | Before release |
 | 19 | Dark theme | Open | Before release |
 | 20 | Sync retry safety | Waiting on backend | After the backend answer |
+| 21 | Business Khata is phone only | Open | FastAPI phase |
 
 ---
 
@@ -62,7 +63,7 @@ The Delete button is disabled outside demo mode. Same steps as item 5: API metho
 When the API stores a party on income and expense entries, migrate the links and drop the local map.
 
 ### 8. Dashboard backup parser
-Extend it to keep the mobile-only `entryPartyLinks` and `pendingEntries`, then restore the cross-platform backup guide copy.
+Extend it to keep the mobile-only `entryPartyLinks`, `pendingEntries` and `businessKhata` (since 4B1-1), then restore the cross-platform backup guide copy.
 
 ### N9. Party form reset effect (closed)
 Closed in 4B0 step 3: the form body is keyed by party id and open count, with no reset effect.
@@ -123,3 +124,6 @@ If the answer is no:
 3. When reads don't return the id, ask the user before sending again.
 
 Work on it once the backend side is decided.
+
+### 21. Business Khata is phone only (open)
+Since 4B1-1 the Business Khata store (`filernow-business-khata`) has no server sync. A lost phone loses it unless the user made a backup; the `businessKhata` backup key is the only copy off the phone. Add sync when the backend has the Business tables (FastAPI phase), using the same queue and `client_request_id` rules as Khata (and item 20).

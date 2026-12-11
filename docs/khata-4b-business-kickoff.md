@@ -11,9 +11,10 @@
 | **Branch** | `feat/business`; run `git log --oneline -1` for the exact HEAD |
 | **4B0** | Complete and owner verified (device tested, every commit hand checked). Last 4B0 commit `6c23e2f` |
 | **Pre-4B1 fixes** | Commits A to C: offline unlock, safe delete and sign out, release config (sections 11.15 to 11.17) |
-| **`npm run check`** | Green: tsc, expo lint, i18n parity, icon check, jest 9 suites / 30 tests |
+| **`npm run check`** | Green: tsc, expo lint, i18n parity, icon check, jest 11 suites / 37 tests |
 | **Khata store** | `filernow-khata` at persist version 8 |
-| **Next** | 4B1 Business foundation |
+| **4B1** | 4B1-1 done: types, store, hook, demo, backup (section 11.18) |
+| **Next** | 4B1-2 list scaffold, then 4B1-3 Business screen |
 
 ## How this file is organised
 
@@ -109,7 +110,7 @@ S1. New feature folder `src/features/business-khata/{screens,components,hooks,li
 S2. Its own store, `business-khata-store.ts`, persisted under its own key. Reason: `khata-store.ts` is already about 1,000 lines. Read through one hook, `useBusinessKhataData()`, which mirrors `useBusinessData()`. Never read raw slices in screens.
 
 S3. Types live in `src/features/khata/types/business.ts` (the AGENTS rule becomes: domain types only in `features/khata/types/`). Party additions go in `types.ts`.
-Done in 4B0: the AGENTS rule is updated, and the Party additions (`role`, `address`) and `IEntrySource` are in `types.ts`. `business.ts` does not exist yet; 4B1 creates it.
+Done in 4B0: the AGENTS rule is updated, and the Party additions (`role`, `address`) and `IEntrySource` are in `types.ts`. `business.ts` exists since 4B1-1 (section 11.18).
 
 S4. Data is per business profile id, phone only for now, no server sync until the FastAPI phase. Every Business screen shows the phone only note and the backup panel.
 
@@ -223,7 +224,7 @@ A bill's paid amount is derived from cash entries that carry its `billId`. There
 |---|---|---|
 | 4B0 | Prerequisites | Done |
 | Pre-4B1 | Offline unlock, safe delete and sign out, release config | Done (A to C) |
-| 4B1 | Business foundation | Next |
+| 4B1 | Business foundation | In progress (4B1-1 done) |
 | 4B2 | Stockbook | Planned |
 | 4B3 | Cashbook, basic | Planned |
 | 4B4 | Billbook | Planned |
@@ -241,8 +242,8 @@ A bill's paid amount is derived from cash entries that carry its `billId`. There
 7. AGENTS.md: update the types rule.
 8. Contacts import as specified in P10.
 
-### 4B1 Business foundation (next)
-1. Types, store, `useBusinessKhataData`, demo seeds, backup `businessKhata` key, migration, tests.
+### 4B1 Business foundation (in progress)
+1. Done in 4B1-1 (section 11.18): types, store, `useBusinessKhataData`, demo seeds, backup `businessKhata` key, migration, tests.
 2. Extract the list scaffold from Daily (header with filters, search, sort, pagination, empty states) and a generic month over month stat helper. Daily must look and behave exactly as before. Since 4B0 the Daily screen also has: the party filter button and clear chip (`activePartyFilter`, derived), the compact backup panel, `ExportFlow` with `transactionExporters`, `DeleteEntryModal`, the settled hint on rows (`settledByDaily`), and the shared `PAGE_SIZE`. The scaffold must keep all of them.
 3. Business screen with three tabs and empty states, each with the compact `KhataBackupPanel` and an export button wired through the `Exporters` contract (`khata/lib/export-file.ts`).
 
@@ -457,6 +458,15 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 3. Removed unused `home/components/shortcut-card.tsx`, `ShortcutItem` and `KHATA_SHORTCUTS`.
 4. `language.globeA11y` says Roman Urdu instead of Hindi (3 locales).
 5. Docs: TECH-DEBT N10 (`xlsx`), 19 (dark theme), 20 (sync retry safety); backend handoff "Open question for the backend developer"; architecture failure table.
+
+### 11.18 4B1-1: Business Khata types, store, hook, demo, backup
+1. `khata/types/business.ts`: `IStockItem`, `IStockMove`, `IBill`, `IBillLine`, `ICashEntry` (with `method?: PaymentMethod`), `IBillSettings`, `BusinessKhataData`, the `as const` lists (`STOCK_UNIT_PRESETS`, `STOCK_MOVE_KINDS`, `STOCK_MOVE_REASONS`, `BILL_KINDS`, `BILL_TEMPLATES`, `DISCOUNT_TYPES`, `PAYMENT_METHODS`, `CASH_DIRECTIONS`), `DEFAULT_BILL_SETTINGS`, `EMPTY_BUSINESS_KHATA`.
+2. `business-khata/store/business-khata-store.ts`: `useBusinessKhataStore`, persisted as `filernow-business-khata` version 1; `data` and `demoData` per business id; `restoreBusinessKhata(id, backup)` (additive, returns counts). `followKhataDemoMode` seeds or drops the demo copy whenever the Khata `dataMode` changes and once both stores have loaded. Registers a purger.
+3. `business-khata/hooks/use-business-khata-data.ts`: `useBusinessKhataData()` returns the data plus `dataMode`. The only read path for screens.
+4. `business-khata/data/demo-business-khata.ts`: `createDemoBusinessKhata(today?)`: 4 items, 3 movements, 3 cash categories, 4 cash entries (all four methods), opening cash 50,000. Uses the Khata demo parties.
+5. Backup: `khata/lib/backup-guards.ts` holds the shared checks (moved out of `khata-backup.ts`); `business-khata/lib/business-khata-backup.ts` has `parseBusinessKhata` and `isEmptyBusinessKhata`. `KhataBackupData.businessKhata?` is built only when not empty, parsed when present. The backup panel backs up and restores it (live data only).
+6. `use-stores-hydrated.ts` waits for the new store.
+7. Tests: `business-khata-backup.test.ts`, `business-khata-store.test.ts` (11 suites, 37 tests).
 
 ---
 

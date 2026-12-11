@@ -38,6 +38,7 @@ The standard arrays contain:
 | `categories` | Category ID, label, kind, and colour. |
 | `cards` | Card ID, label, balance, last four digits, expiry, and display colour. The full card number is not included. |
 | `parties` | Party ID, name, type, phone, slug, optional `role` (a preset key such as `wholesaler`, or custom text up to 24 characters) and optional `address` (up to 160 characters), and creation or reminder dates where available. |
+| `businessKhata` | Optional, mobile only since 4B1. Stock items, stock movements, bills, cash entries (with `method`: cash, bank, jazzcash, easypaisa), cash categories, opening cash and bill settings. The dashboard ignores it until web W4. |
 
 Mobile backups can also contain `entryPartyLinks` and `pendingEntries`. These are mobile extensions. The current dashboard parser ignores unknown top level fields, while still reading the standard arrays.
 

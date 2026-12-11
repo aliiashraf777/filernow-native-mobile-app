@@ -1,14 +1,15 @@
 // nativeApp\src\features\khata\lib\khata-backup.ts
 
-import { DEBT_CATEGORY_TYPE, ENTRY_SOURCE_TYPES, PARTY_TYPES, type ICard, type ICategory, type IExpenseEntry, type IParty } from "@/features/khata/types/types";
+import { isEmptyBusinessKhata, parseBusinessKhata } from "@/features/business-khata/lib/business-khata-backup";
+import { CATEGORY_COLORS, ENTRY_KINDS, cleanCategory, isObj, list, num, oneOf, optStr, str } from "@/features/khata/lib/backup-guards";
 import { SERVER_ENTRY_PREFIX } from "@/features/khata/lib/server-mapping";
+import type { BusinessKhataData } from "@/features/khata/types/business";
+import { DEBT_CATEGORY_TYPE, ENTRY_SOURCE_TYPES, PARTY_TYPES, type ICard, type ICategory, type IExpenseEntry, type IParty } from "@/features/khata/types/types";
 import { cleanAddress, cleanRole } from "@/features/party/lib/party";
 
 const APP = "filernow-khata-backup";
 const VERSION = 1;
 const LOCAL_ENTRY_PREFIX = "local-";
-const KINDS = ["expense", "income", "debt"] as const;
-const COLORS = ["primary", "secondary", "warning", "info", "danger", "neutral"] as const;
 const GRADIENTS = ["primary", "secondary", "dark"] as const;
 
 export type BackupPendingEntry = {
@@ -26,6 +27,8 @@ export type KhataBackupData = {
     parties: IParty[];
     entryPartyLinks: Record<string, string>;
     pendingEntries: BackupPendingEntry[];
+    /** Business Khata of the same business (additive key, format stays v1). Missing in older and dashboard files. */
+    businessKhata?: BusinessKhataData;
 };
 
 export type KhataBackup = KhataBackupData & { app: typeof APP; version: number; exportedAt: string };
@@ -59,21 +62,17 @@ export function buildBackup(data: KhataBackupData): KhataBackup {
         parties: data.parties,
         entryPartyLinks: data.entryPartyLinks,
         pendingEntries: data.pendingEntries,
+        ...(data.businessKhata && !isEmptyBusinessKhata(data.businessKhata) ? { businessKhata: data.businessKhata } : {}),
     };
 }
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const str = (v: unknown): v is string => typeof v === "string" && v.length > 0;
-const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
-const optStr = (v: unknown) => (typeof v === "string" ? v : undefined);
-const oneOf = <T extends string>(list: readonly T[], v: unknown): v is T => typeof v === "string" && (list as readonly string[]).includes(v);
 const hasValidExpiry = (month: unknown, year: unknown): boolean =>
     num(month) && num(year) && Number.isInteger(month) && Number.isInteger(year) && month >= 1 && month <= 12 && year >= 0 && year <= 99;
 
 function cleanEntry(raw: unknown): IExpenseEntry | null {
     if (!isObj(raw)) return null;
     if (!str(raw.id) || !str(raw.subject) || !str(raw.date) || !str(raw.categoryId)) return null;
-    if (!oneOf(KINDS, raw.kind) || !num(raw.amount) || raw.amount <= 0) return null;
+    if (!oneOf(ENTRY_KINDS, raw.kind) || !num(raw.amount) || raw.amount <= 0) return null;
     if (raw.kind === "debt" && !(raw.categoryId in DEBT_CATEGORY_TYPE)) return null;
     return {
         id: raw.id,
@@ -94,12 +93,6 @@ function cleanEntry(raw: unknown): IExpenseEntry | null {
                 ? { type: raw.source.type, id: raw.source.id }
                 : undefined,
     };
-}
-
-function cleanCategory(raw: unknown): ICategory | null {
-    if (!isObj(raw) || !str(raw.id) || !str(raw.label)) return null;
-    if (!oneOf(KINDS, raw.kind) || !oneOf(COLORS, raw.color)) return null;
-    return { id: raw.id, label: raw.label, kind: raw.kind, color: raw.color };
 }
 
 function cleanCard(raw: unknown): ICard | null {
@@ -134,9 +127,6 @@ function cleanParty(raw: unknown): IParty | null {
     };
 }
 
-const list = <T,>(raw: unknown, clean: (r: unknown) => T | null): T[] =>
-    Array.isArray(raw) ? raw.map(clean).filter((x): x is T => x !== null) : [];
-
 function cleanLinks(raw: unknown): Record<string, string> {
     if (!isObj(raw)) return {};
     const links: Record<string, string> = {};
@@ -152,7 +142,7 @@ function cleanPendingEntries(raw: unknown, entries: IExpenseEntry[], categories:
     const seenEntryIds = new Set<string>();
     const pending: BackupPendingEntry[] = (Array.isArray(raw) ? raw : []).flatMap((item) => {
         if (!isObj(item) || !str(item.clientRequestId) || !str(item.entryId) || !str(item.categoryName)) return [];
-        if (!oneOf(COLORS, item.categoryColor) || seen.has(item.clientRequestId) || seenEntryIds.has(item.entryId)) return [];
+        if (!oneOf(CATEGORY_COLORS, item.categoryColor) || seen.has(item.clientRequestId) || seenEntryIds.has(item.entryId)) return [];
         const entry = entriesById.get(item.entryId);
         if (!entry || (entry.kind !== "income" && entry.kind !== "expense")) return [];
         seen.add(item.clientRequestId);
@@ -200,6 +190,7 @@ export function parseBackup(text: string): KhataBackupData | null {
             parties: list(raw.parties, cleanParty),
             entryPartyLinks: cleanLinks(raw.entryPartyLinks),
             pendingEntries: cleanPendingEntries(raw.pendingEntries, entries, categories),
+            businessKhata: parseBusinessKhata(raw.businessKhata),
         };
     } catch {
         return null;

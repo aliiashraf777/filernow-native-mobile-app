@@ -62,7 +62,7 @@ To find candidates first: `git ls-files | grep -iE "stock|bill|cash|business|par
 ## Review history
 
 **Bookmark now:** `2973e87` (moved by `aimark` on 2026-12-11).
-**Waiting for review:** `59b0408`, `4dcc6f3`, `1abf65f` and the path comments + docs commit after it (pre-4B1 fixes A to C; review file `reviews/pre-4b1-review.md` in the project files). After you finish it: `git fetch origin` then `git merge --ff-only origin/feat/business`, `aimark`, then add row 8.
+**Waiting for review:** `59b0408`, `4dcc6f3`, `1abf65f`, `e44a968` (pre-4B1 fixes A to C; review file `reviews/pre-4b1-review.md` in the project files), then the 4B1-1 commit (review file `reviews/4b1-1-review.md`). After you finish it: `git fetch origin` then `git merge --ff-only origin/feat/business`, `aimark`, then add row 8.
 
 ### At a glance
 

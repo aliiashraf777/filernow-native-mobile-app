@@ -10,6 +10,8 @@ import { Pressable, Text, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { suspendLockWhile } from "@/features/app-lock/lib/lock-suspension";
 import { useBusinessStore } from "@/features/business/store/business-store";
+import { isEmptyBusinessKhata } from "@/features/business-khata/lib/business-khata-backup";
+import { useBusinessKhataStore } from "@/features/business-khata/store/business-khata-store";
 import { BackupGuideSheet } from "@/features/khata/components/backup-guide-sheet";
 import { composeBusinessData } from "@/features/khata/hooks/use-business-data";
 import { categoryKeyOf } from "@/features/khata/lib/category-key";
@@ -31,6 +33,9 @@ export function KhataBackupPanel({ compact = false }: { compact?: boolean }) {
     const remote = useKhataStore((s) => s.remote[businessId] ?? EMPTY_REMOTE);
     const categories = useKhataStore((s) => s.categories);
     const restoreLocalData = useKhataStore((s) => s.restoreLocalData);
+    // live Business Khata only: demo data never goes into a backup (S5)
+    const businessKhata = useBusinessKhataStore((s) => s.data[businessId]);
+    const restoreBusinessKhata = useBusinessKhataStore((s) => s.restoreBusinessKhata);
     const [guideOpen, setGuideOpen] = useState(false);
     const liveData = composeBusinessData("blank", EMPTY_DEMO_DATA, local, remote, categories);
 
@@ -59,7 +64,8 @@ export function KhataBackupPanel({ compact = false }: { compact?: boolean }) {
                 liveData.cards.length +
                 local.categories.length +
                 remote.categories.length ===
-            0
+                0 &&
+            (!businessKhata || isEmptyBusinessKhata(businessKhata))
         ) {
             return toast(t("nothing"));
         }
@@ -82,6 +88,7 @@ export function KhataBackupPanel({ compact = false }: { compact?: boolean }) {
                                 categoryColor: pending.categoryColor,
                                 serverId: pending.serverId,
                             })),
+                            businessKhata,
                         }),
                     ),
                 },
@@ -101,7 +108,9 @@ export function KhataBackupPanel({ compact = false }: { compact?: boolean }) {
             const parsed = parseBackup(await new File(res.assets[0].uri).text());
             if (!parsed) return toast.error(t("invalid"));
             const added = restoreLocalData(parsed);
-            if (added.entries + added.parties + added.categories + added.cards === 0) toast(t("upToDate"));
+            const business = parsed.businessKhata ? restoreBusinessKhata(businessId, parsed.businessKhata) : null;
+            const businessAdded = business ? business.stockItems + business.stockMoves + business.bills + business.cashEntries : 0;
+            if (added.entries + added.parties + added.categories + added.cards + businessAdded === 0) toast(t("upToDate"));
             else toast.success(t("restored", added));
         } catch (e) {
             console.warn("restore failed", e);

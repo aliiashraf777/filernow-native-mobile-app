@@ -147,6 +147,7 @@ Restore is additive. It compares IDs, adds missing records, and leaves existing 
 | Server cards and categories | Cached server snapshot | No, except missing categories are created before entry upload | Yes |
 | Restored cards and categories without server matches | Phone snapshot | No | Yes |
 | Demo records | Separate practice data | No | No |
+| Business Khata (stock, movements, bills, cash entries, settings) | Phone, per business (filernow-business-khata) | No | Yes, under the businessKhata key |
 
 ## Important invariants
 
