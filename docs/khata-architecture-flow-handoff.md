@@ -168,7 +168,7 @@ Restore is additive. It compares IDs, adds missing records, and leaves existing 
 | Session expired (401) | The user stays in the app with all phone data and the cached server data. The sync bar asks to sign in again; nothing is uploaded until then. |
 | Initial refresh fails | Do not start queue uploads. Show the refresh error and leave pending entries unchanged. |
 | Category endpoint unavailable | Built in categories keep entry capture usable. A category that cannot be created remains with its entry in the queue. |
-| Entry create times out | Keep the same request ID and retry only after backend idempotency is available. |
+| Entry create times out | Keep the same request ID and retry only after backend idempotency is available. Open: the backend has not confirmed idempotency yet (backend handoff "Open question", mobile TECH-DEBT 20). |
 | No entries sync after upload failures | Keep the entries queued and show the first upload error with the failed count. |
 | Entry appears in create response but not yet in list | Keep its acknowledged server ID on the phone until a later refresh confirms it. |
 | Backup file is malformed | Reject the file and do not mutate the store. |

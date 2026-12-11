@@ -20,6 +20,7 @@ N9. Party form resets with an effect. CLOSED in 4B0 step 3: the form body is key
 
 N10. Dependency alerts
 GitHub reports 30 vulnerabilities (12 high). Most are build tool dependencies, not shipped code. Run npm audit --omit=dev to see what ships in the app, fix those first with npx expo install --fix, and do not run a blind npm audit fix --force on an Expo project because it can break SDK pinned versions.
+`xlsx ^0.18.5` (SheetJS on npm) has known advisories, mostly about parsing files. The app only writes XLSX, so the practical risk is low; upgrade from the SheetJS CDN build or replace it before release.
 
 11. Test 6: use Live mode. Demo data is excluded from backups, and restore does nothing in demo mode.
 In Live mode, add a few entries, a party and a queued entry, then tap Back up.
@@ -35,3 +36,5 @@ For the full test, install fresh (or use a second device), log in, switch to the
 16. Contacts import needs a development build (expo-contacts is native). Expo Go cannot test it.
 17. Delete business needs `DELETE /businesses/{id}` on the backend. Until then the More row is dimmed and shows an info popup (pre-4B1 B). Stage 2, when the API exists: ConfirmModal with "Back up first", call the API, switch with the returned token (`applyTokenResponse`), then `purgeBusinessData([id])`. Rewrite `business-store.deleteBusiness` then; reuse the existing `deleteBusinessTitle`/`deleteBusinessMessage`/`businessDeleted`/`needOneBusiness` keys.
 18. Encrypt the persisted stores at rest before release (key in `expo-secure-store`). Signing out keeps data on purpose (kickoff section 8, item 10); AsyncStorage is sandboxed per app but readable on a rooted phone.
+19. Dark theme. Wanted before release. `app.json` `userInterfaceStyle` is `light` until it ships (with `automatic`, system dark mode paints native parts dark over light screens); switch back to `automatic` in the same change. Tokens in `src/theme/tokens.js` need dark values; the raw hex list in item 2 must be gone first.
+20. Sync retry safety. Duplicates after a timed out create depend on the backend making creates idempotent on `client_request_id` (question in `docs/khata-offline-first-sync-backend-handoff.md`, "Open question"). If the answer is no: mark a create that fails after it was sent as uncertain, refresh the list before resending, and ask the user when the id is not in reads. Work on it once the backend side is decided.

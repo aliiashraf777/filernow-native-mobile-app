@@ -1,7 +1,6 @@
 // nativeApp\src\features\home\data\services.ts
 
 import type { Href } from "expo-router";
-import { BriefcaseBusiness, CalendarDays, HandCoins, Trash2, type LucideIcon } from "lucide-react-native";
 
 import type { ServiceIconName } from "@/constants/service-icons";
 import type { Resources } from "@/i18n/resources";
@@ -14,15 +13,6 @@ export type ServiceItem = {
     /** Key under home:services. */
     labelKey: ServiceLabelKey;
     icon: ServiceIconName;
-    href?: Href;
-};
-
-/** A shortcut card with a line icon, title and one-line description. */
-export type ShortcutItem = {
-    id: string;
-    title: string;
-    description: string;
-    icon: LucideIcon;
     href?: Href;
 };
 
@@ -44,32 +34,3 @@ export const ADVANCE_SERVICES: ServiceItem[] = [
     { id: "team-sharing", labelKey: "teamSharing", icon: "teamSharing" },
 ];
 
-export const KHATA_SHORTCUTS: ShortcutItem[] = [
-    {
-        id: "daily-khata",
-        title: "Daily Khata",
-        description: "Record your daily sales and spending.",
-        icon: CalendarDays,
-        href: "/khata/daily",
-    },
-    {
-        id: "business-khata",
-        title: "Business Khata",
-        description: "Track your business accounts in one place.",
-        icon: BriefcaseBusiness,
-        href: "/khata/business",
-    },
-    {
-        id: "udhaar-khata",
-        title: "Udhar Khata",
-        description: "Manage credit given and payments due.",
-        icon: HandCoins,
-        href: "/khata/udhaar",
-    },
-    {
-        id: "recycle-bin",
-        title: "Recycle Bin",
-        description: "Restore deleted entries anytime.",
-        icon: Trash2,
-    },
-];

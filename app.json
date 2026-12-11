@@ -1,14 +1,15 @@
 {
   "expo": {
     "name": "Filernow Khata",
-    "slug": "Filernow Khata",
+    "slug": "filernow-khata",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/khataPilotWhite.png",
     "scheme": "filernowmobile",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.filernow.khata"
     },
     "android": {
       "adaptiveIcon": {
@@ -23,7 +24,7 @@
       "blockedPermissions": [
         "android.permission.WRITE_CONTACTS"
       ],
-      "package": "com.anonymous.KhataPilot"
+      "package": "com.filernow.khata"
     },
     "web": {
       "output": "static",
@@ -34,7 +35,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#FFFFFF",
           "image": "./assets/images/khataPilot.png",
           "imageWidth": 76
         }

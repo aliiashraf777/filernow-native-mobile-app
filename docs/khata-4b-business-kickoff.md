@@ -4,7 +4,7 @@
 
 Paste this file at the start of every 4B chat. It is the single source of truth for 4B: decisions (sections 1 to 10), what is already built and how (section 11), the rules that came out of the work (section 12), and what is still open (section 13). Conventions live in AGENTS.md. Version 3 adds the full 4B0 implementation record; version 2 replaced version 1 because the product owner changed the architecture.
 
-Current state: branch feat/business, HEAD 6c23e2f. 4B0 is complete and owner verified (device tested, every commit hand checked). `npm run check` exits 0: tsc, expo lint, i18n parity, icon check, jest 7 suites / 24 tests. Persisted Khata store "filernow-khata" is at version 8. Next phase: 4B1 Business foundation.
+Current state: branch feat/business. 4B0 is complete and owner verified (device tested, every commit hand checked; last 4B0 commit 6c23e2f). The pre-4B1 fixes A to C follow it (sections 11.15 to 11.17); run `git log --oneline -1` for the exact HEAD. `npm run check` exits 0: tsc, expo lint, i18n parity, icon check, jest 9 suites / 30 tests. Persisted Khata store "filernow-khata" is at version 8. Next phase: 4B1 Business foundation.
 
 How to read this file if you are an AI assistant: anything in section 11 exists in the code with the exact names given; do not rebuild it and do not rename it. Anything in sections 4 and 6 marked "planned" does not exist yet. If a name you need is not in this file, ask for the file (the owner can send it with `aipack <paths>`) instead of guessing.
 
@@ -97,6 +97,8 @@ S7. Derived values are never stored: stock on hand, sold quantity, bill totals, 
 ### Types sketch (final names are decided in 4B1)
 
 ```ts
+export type PaymentMethod = "cash" | "bank" | "jazzcash" | "easypaisa"; // same values as the web paymentMethod
+export const PAYMENT_METHODS: readonly PaymentMethod[] = ["cash", "bank", "jazzcash", "easypaisa"];
 export const STOCK_UNIT_PRESETS = ["pcs", "kg", "g", "litre", "ml", "dozen", "box", "pack", "meter"] as const; // custom text allowed
 
 export interface IStockItem {
@@ -121,6 +123,8 @@ export interface IBill {
 export interface ICashEntry {
   id: string; direction: "in" | "out"; amount: number; date: string; time?: string;
   categoryId: string; partyId?: string; billId?: string; note?: string; createdAt: string;
+  method?: PaymentMethod; // missing = "cash"
+
 }
 export interface IBillSettings {
   businessName: string; address?: string; phone?: string; taxId?: string; footer?: string;
@@ -165,8 +169,9 @@ A bill's paid amount is derived from cash entries that carry its `billId`. There
 ### Cashbook
 1. Cash in and cash out entries: amount, date and time, category (its own business list: Sale, Purchase, Rent, Salary, Utilities, Transport, Other, plus custom), optional party, optional bill, note.
 2. Selecting a bill auto fills party and amount (remaining due) and blocks paying more than remains. The bill link is optional: the owner can always add plain cash in or out.
-3. Cash in hand = opening cash + cash in minus cash out (opening cash is one number per business).
-4. Filters: All, In, Out; search; sort; export; full CRUD.
+3. Cash in hand = opening cash + cash in minus cash out, over every method (opening cash is one number per business). Cashbook tracks money, whatever form it came in: cash, bank, JazzCash or Easypaisa all count in the one total. Cards stay a Daily Khata feature (maybe Business later).
+4. Each entry has a method (cash, bank, JazzCash, Easypaisa; default cash). Icons: lucide `Banknote` and `Landmark` through `<Icon>`; the official JazzCash and Easypaisa marks from `assets/images/payment-methods/` (192 px, transparent).
+5. Filters: All, In, Out, plus a method filter (All methods, Cash, Bank, JazzCash, Easypaisa) that narrows the list and the totals; search; sort; export; full CRUD.
 5. Stats: Cash in hand, Cash in, Cash out, Net this month (honest month over month trend). Charts: cash flow bar, category donut.
 6. Extension after 4B6, only if wanted: link a cash out to stock items (purchase) so it also creates stock in movements.
 7. Reuse from 4B0: a cash entry with a party and no bill shows the shared `SettlementToggle` (`party/components/settlement-toggle.tsx`) exactly like Daily, with the same cap. Cashbook income and expense totals must count only each entry's own part (generalize `settledByDaily`/`ownAmounts` to read `source.type === "cash"`), while cash in hand keeps the full amount.
@@ -243,6 +248,8 @@ After 4B: 4C Home tiles, FastAPI backend (parties, Udhaar and Business sync), we
 9. Offline unlock (pre-4B1, closes the decision part of TECH-DEBT 12): the first sign in on a phone needs the internet; after it, App Lock checks the PIN or fingerprint on the phone, with no network. An expired server session (401) never signs the user out: phone data stays usable and only syncing waits for a fresh sign in. A reinstall or a new phone needs the internet, and phone-only data comes back only from a backup.
 10. Sign out (pre-4B1): signing out keeps the account's data on the phone, keyed by its business ids, so another account never sees it. A second action, "Sign out and erase this phone's data", shows the counts, offers "Back up first" and then removes everything through `purgeBusinessData`. Encrypting the stores at rest is TECH-DEBT 18, before release.
 11. Delete Business (pre-4B1): the row stays visible but dimmed and opens an info popup until the backend has `DELETE /businesses/{id}` (TECH-DEBT 17). A phone-only delete would come back on the next refresh.
+12. Release identity (pre-4B1 C): Android `package` and iOS `bundleIdentifier` are `com.filernow.khata` (the filernow.com domain reversed, the store convention). They can never change after the first store upload. Slug `filernow-khata`. Splash: white background with the red app icon (a primary red background would swallow the red logo). `userInterfaceStyle: "light"` until the dark theme ships (TECH-DEBT 19).
+13. Cashbook money rule (pre-4B1): every method counts in cash in hand; the method is a label and a filter, not a separate balance (section 4, Cashbook).
 
 ## 9. Definition of done for the phase
 
@@ -398,6 +405,13 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 3. More: Delete Business is `dimmed` (new `MoreRow` prop) and opens an info `ConfirmModal` (new `info` prop: info icon, one button). `business-store.deleteBusiness` is kept but not wired (comment points to TECH-DEBT 17). The old `deleteBusinessTitle`/`deleteBusinessMessage`/`businessDeleted`/`needOneBusiness` keys stay for stage 2.
 4. Locale keys: `auth.logout.*` (subtitle, message, keep, backupFirst, erase, eraseTitle, eraseMessage, eraseConfirm), `more.deleteBusinessUnavailable*`, `common.actions.ok`.
 
+### 11.17 Pre-4B1 commit C: release config and cleanup
+1. `app.json`: `slug` `filernow-khata`, `android.package` and `ios.bundleIdentifier` `com.filernow.khata`, splash `backgroundColor` `#FFFFFF`, `userInterfaceStyle` `light`.
+2. `assets/images/payment-methods/jazzcash.png` and `easypaisa.png`: the official marks (no wordmark), 192 x 192, transparent, from the owner's files. Ready for 4B1; not used yet.
+3. Removed unused `home/components/shortcut-card.tsx`, `ShortcutItem` and `KHATA_SHORTCUTS`.
+4. `language.globeA11y` says Roman Urdu instead of Hindi (3 locales).
+5. Docs: TECH-DEBT N10 (`xlsx`), 19 (dark theme), 20 (sync retry safety); backend handoff "Open question for the backend developer"; architecture failure table.
+
 ---
 
 ## 12. Rules added during 4B0 (also in AGENTS.md)
@@ -427,3 +441,5 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 7. Older `useMemo` calls in `party-detail-screen.tsx` (ledger, totals, entry counts) and the entry sheet's category options were left as they were.
 8. No hook tests yet (React Native Testing Library is not installed); `useDeviceContacts` would be the first.
 9. Web follow ups in section 7, plus: the web party screen and Daily need the settled part rule when the web adopts settlements.
+10. TECH-DEBT 20: sync retry safety waits on the backend's idempotency answer (question in the backend handoff).
+11. TECH-DEBT 12 remainder: account list on the login screen to switch accounts offline. TECH-DEBT 17 to 19: delete business API, encryption at rest, dark theme.

@@ -88,6 +88,16 @@ The app gets the business scope from the authenticated request. The client must 
 
 ## Required backend changes
 
+### Open question for the backend developer (decide together)
+
+The app already sends one `client_request_id` per queued entry and reuses it on every retry. Whether a retry can create a duplicate depends only on the server. Please answer:
+
+1. Are `POST /api/expenses/income` and `POST /api/expenses/expense` idempotent on `client_request_id`, scoped to the authenticated business (section 1 below)?
+2. Do the create response and `GET /api/expenses/transactions` return `client_request_id`?
+3. Is `POST /api/expenses/categories` safe to repeat (section 3)?
+
+If all three are yes, the app needs no change. If not, the app adds a guard (mobile TECH-DEBT 20): a create that fails after it was sent (timeout or dropped connection) is marked uncertain and is not resent until a refreshed list shows it is missing; without the id in reads, the app asks the user before sending it again. Until the answer, the Sync Khata button stays manual.
+
 ### 1. Make entry creation idempotent
 
 Add a required `client_request_id` string to both create-entry form requests. The mobile app generates one UUID per local entry and reuses it on every attempt.
