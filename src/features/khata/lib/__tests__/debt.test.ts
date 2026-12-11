@@ -1,3 +1,5 @@
+// nativeApp\src\features\khata\lib\__tests__\debt.test.ts
+
 import { describe, expect, it } from "@jest/globals";
 
 import { cashFlow, debtBalances } from "@/features/khata/lib/debt";

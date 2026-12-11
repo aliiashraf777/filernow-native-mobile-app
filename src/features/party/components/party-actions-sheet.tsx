@@ -1,3 +1,5 @@
+// nativeApp\src\features\party\components\party-actions-sheet.tsx
+
 import { Pencil, Trash2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";

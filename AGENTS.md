@@ -46,7 +46,8 @@ Docs: https://docs.expo.dev/eas/index.md
 
 - `src/app/` = thin routes: `export { default } from "@/features/<f>/screens/<x>-screen"`. No logic.
 - `src/features/<f>/{screens,components,hooks,lib,api,store,data,types}`; shared code in `src/components/ui`, `src/lib`, `src/stores`.
-- Alias `@/*` → `src/*`. Kebab-case files; first line is a path comment (`// nativeApp\src\...`).
+- Alias `@/*` → `src/*`. Kebab-case files.
+- Path comment: the first line of every file that allows comments is its path from the repo root, with backslashes, then a blank line. `.ts/.tsx/.js/.mjs`: `// nativeApp\src\...`; `.md`: `<!-- nativeApp\docs\... -->`; `.css`: `/* nativeApp\global.css */`. JSON files are exempt (no comments). Add it when you create a file and when you touch a file that lacks it.
 - Styles: tokens from `src/theme/tokens.js` only (no raw hex/radii in new code). RTL: logical classes (ms-/me-/ps-/pe-), `flipInRTL` for directional icons.
 - Icons: lucide icons ignore text-* classes. Use <Icon icon={X} color="token" /> from components/ui/icon. Never className on an icon.
 - Text: no hardcoded user-facing strings. Add the key to `en` first, then `ur` and `ur-Latn` with identical key order. Run `npm run check:i18n`.

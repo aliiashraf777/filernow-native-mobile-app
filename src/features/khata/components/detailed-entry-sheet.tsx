@@ -1,3 +1,5 @@
+// nativeApp\src\features\khata\components\detailed-entry-sheet.tsx
+
 import { ArrowDownLeft, ArrowUpRight, ChevronDown, UserRound, UserRoundPlus } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

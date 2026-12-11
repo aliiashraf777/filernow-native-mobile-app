@@ -1,3 +1,5 @@
+// nativeApp\src\features\party\lib\__tests__\party.test.ts
+
 import { describe, expect, it, jest } from "@jest/globals";
 
 import { useBusinessStore } from "@/features/business/store/business-store";

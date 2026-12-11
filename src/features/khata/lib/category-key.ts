@@ -1,3 +1,5 @@
+// nativeApp\src\features\khata\lib\category-key.ts
+
 import type { EntryKind } from "@/features/khata/types/types";
 
 /** Identity of a category: kind plus trimmed lowercase name. The same name in income and expense stays distinct. */

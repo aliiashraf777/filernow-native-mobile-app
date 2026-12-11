@@ -1,12 +1,32 @@
 <!-- nativeApp\docs\khata-4b-business-kickoff.md -->
 
-# Phase 4B: Business Khata (mobile) kickoff brief, version 3
+# Phase 4B: Business Khata (mobile) · kickoff brief v3
 
-Paste this file at the start of every 4B chat. It is the single source of truth for 4B: decisions (sections 1 to 10), what is already built and how (section 11), the rules that came out of the work (section 12), and what is still open (section 13). Conventions live in AGENTS.md. Version 3 adds the full 4B0 implementation record; version 2 replaced version 1 because the product owner changed the architecture.
+> **The single source of truth for 4B.** Paste it at the start of every 4B chat. Conventions live in `AGENTS.md`.
 
-Current state: branch feat/business. 4B0 is complete and owner verified (device tested, every commit hand checked; last 4B0 commit 6c23e2f). The pre-4B1 fixes A to C follow it (sections 11.15 to 11.17); run `git log --oneline -1` for the exact HEAD. `npm run check` exits 0: tsc, expo lint, i18n parity, icon check, jest 9 suites / 30 tests. Persisted Khata store "filernow-khata" is at version 8. Next phase: 4B1 Business foundation.
+## Current state
 
-How to read this file if you are an AI assistant: anything in section 11 exists in the code with the exact names given; do not rebuild it and do not rename it. Anything in sections 4 and 6 marked "planned" does not exist yet. If a name you need is not in this file, ask for the file (the owner can send it with `aipack <paths>`) instead of guessing.
+| | |
+|---|---|
+| **Branch** | `feat/business`; run `git log --oneline -1` for the exact HEAD |
+| **4B0** | Complete and owner verified (device tested, every commit hand checked). Last 4B0 commit `6c23e2f` |
+| **Pre-4B1 fixes** | Commits A to C: offline unlock, safe delete and sign out, release config (sections 11.15 to 11.17) |
+| **`npm run check`** | Green: tsc, expo lint, i18n parity, icon check, jest 9 suites / 30 tests |
+| **Khata store** | `filernow-khata` at persist version 8 |
+| **Next** | 4B1 Business foundation |
+
+## How this file is organised
+
+| Sections | What they hold |
+|---|---|
+| 1 to 10 | Decisions and the plan |
+| 11 | What is already built, with exact names |
+| 12 | Rules that came out of the work |
+| 13 | What is still open |
+
+> **For AI assistants:** anything in section 11 exists in the code with the exact names given; don't rebuild or rename it. Anything in sections 4 and 6 marked "planned" doesn't exist yet. If you need a name that isn't here, ask for the file (the owner sends it with `aipack <paths>`) instead of guessing.
+
+Version history: v3 adds the full 4B0 record; v2 replaced v1 when the owner changed the architecture.
 
 ---
 
@@ -14,11 +34,13 @@ How to read this file if you are an AI assistant: anything in section 11 exists 
 
 A complete module for retail, grocery and mall stores, with three books:
 
-1. Stockbook: items, stock in and out, low stock, rates, units, supplier.
-2. Billbook: bills and invoices built from stock items, for customers and suppliers, with 2 to 3 default templates and customizable invoice details.
-3. Cashbook: the business cash in and cash out, optionally linked to bills.
+| Book | What it holds |
+|---|---|
+| **Stockbook** | Items, stock in and out, low stock, rates, units, supplier |
+| **Billbook** | Bills and invoices from stock items, for customers and suppliers; 2 to 3 default templates, customizable invoice details |
+| **Cashbook** | Business cash in and cash out (cash, bank, JazzCash, Easypaisa), optionally linked to bills |
 
-Business Khata is completely separate from Daily Khata. They share exactly one thing: the Party directory (customers and suppliers). They do not share entries, categories, stores or screens. Daily keeps its own "Cash" option for personal income and expense, and Cashbook is a different feature with a different purpose.
+> **Separate from Daily.** Business Khata is completely separate from Daily Khata. They share exactly one thing: the Party directory (customers and suppliers). They do not share entries, categories, stores or screens. Daily keeps its own "Cash" option for personal income and expense, and Cashbook is a different feature with a different purpose.
 
 ---
 
@@ -57,22 +79,25 @@ P8. **Deleting a party** never deletes money records. Udhaar entries are deleted
 
 ### Where each record shows
 
-| Record | Party chip | Party Ledger tab | Party Activity tab | Changes party balance |
-|---|---|---|---|---|
-| Udhaar entry | yes | yes | yes | yes |
-| Daily income or expense | yes | no | yes | only with the settlement toggle |
-| Bill (credit portion) | yes | yes, one derived entry | yes | yes, through the derived entry |
-| Cash entry linked to a bill | yes | yes, derived settlement | yes | yes, through the derived entry |
-| Cash entry with party, no bill | yes | no | yes | only with the settlement toggle |
-| Stock item (supplier) | yes | no | yes (items supplied) | no |
+| Record | Chip | Ledger | Activity | Balance |
+|---|:-:|:-:|:-:|:-:|
+| Udhaar entry | Yes | Yes | Yes | Yes |
+| Daily income or expense | Yes | No | Yes | Toggle |
+| Bill (credit portion) | Yes | Derived | Yes | Derived |
+| Cash entry linked to a bill | Yes | Derived | Yes | Derived |
+| Cash entry with party, no bill | Yes | No | Yes | Toggle |
+| Stock item (supplier) | Yes | No | Items supplied | No |
 
-P9. Business parties section on the Business home
+**Columns:** Chip = party chip on the row. Ledger = party Ledger tab. Activity = party Activity tab. Balance = changes the party balance.
+**Values:** Toggle = only with the settlement toggle. Derived = through one derived Udhaar entry (the bill's credit part, or a payment's settlement).
+
+**P9. Business parties section on the Business home.**
 Show parties with at least one bill, stock supplied or cash entry. The chips are All, Customers and Suppliers. Row totals are derived and never stored. Customer rows show Billed, Received and Udhaar balance; supplier rows show Purchased, Paid, Stock supplied and Udhaar balance. Tapping a row opens that party's Activity filtered to Business. The section has two actions: All parties and Add party.
-P10. Contacts import is part of 4B0
+**P10. Contacts import is part of 4B0.**
 Use `expo-contacts`. Show a permission rationale sheet before the system prompt, then an Open settings state if permission is denied. Provide a searchable multi-select list with one number per contact; skip duplicates by normalized phone. Apply one type to all selected rows and reuse the BulkPartySheet preview and `addParties`. Save only selected contacts. Make import available from the shared party picker too.
 Implemented in 4B0 (section 11, item 8).
 
-Phone rule: Pakistani mobiles are still accepted, and international numbers are accepted in E.164 form with the country code stored. WhatsApp reachability cannot be verified offline, so the app accepts the number and the user is responsible for it.
+**Phone rule:** Pakistani mobiles are still accepted, and international numbers are accepted in E.164 form with the country code stored. WhatsApp reachability cannot be verified offline, so the app accepts the number and the user is responsible for it.
 Implemented in 4B0 as `src/features/party/lib/phone.ts`, the only phone normalizer in the app (section 11, item 8). Business forms that take a phone must reuse it.
 
 ---
@@ -190,9 +215,23 @@ A bill's paid amount is derived from cash entries that carry its `billId`. There
 
 ---
 
-## 6. Phases (each ends with `npm run check` green and its device checklist, in Live and Demo, LTR and RTL)
+## 6. Phases
 
-**4B0 Prerequisites (small, first): DONE, 6364644 to 6c23e2f, full record in section 11**
+> Each phase ends with `npm run check` green and its device checklist in Live and Demo, LTR and RTL.
+
+| Phase | Scope | Status |
+|---|---|---|
+| 4B0 | Prerequisites | Done |
+| Pre-4B1 | Offline unlock, safe delete and sign out, release config | Done (A to C) |
+| 4B1 | Business foundation | Next |
+| 4B2 | Stockbook | Planned |
+| 4B3 | Cashbook, basic | Planned |
+| 4B4 | Billbook | Planned |
+| 4B5 | Party integration | Planned |
+| 4B6 | Close out | Planned |
+
+### 4B0 Prerequisites (done)
+`6364644` to `6c23e2f`, full record in section 11.
 1. Udhaar and Party list: add the compact backup panel and top bar actions like Daily (data mode, export, backup and restore). Categories are not applicable to Udhaar (fixed types).
 2. Generalize `UdhaarPartyPickerSheet` into `PartyPickerSheet` (type filter, recents, inline add with role dropdown and custom role).
 3. Party fields `role` and `address`: type, migration, backup parse, party form (key remount instead of the reset effect, closes N9), bulk import column, role chip in lists.
@@ -202,24 +241,27 @@ A bill's paid amount is derived from cash entries that carry its `billId`. There
 7. AGENTS.md: update the types rule.
 8. Contacts import as specified in P10.
 
-**4B1 Business foundation (next)**
+### 4B1 Business foundation (next)
 1. Types, store, `useBusinessKhataData`, demo seeds, backup `businessKhata` key, migration, tests.
 2. Extract the list scaffold from Daily (header with filters, search, sort, pagination, empty states) and a generic month over month stat helper. Daily must look and behave exactly as before. Since 4B0 the Daily screen also has: the party filter button and clear chip (`activePartyFilter`, derived), the compact backup panel, `ExportFlow` with `transactionExporters`, `DeleteEntryModal`, the settled hint on rows (`settledByDaily`), and the shared `PAGE_SIZE`. The scaffold must keep all of them.
 3. Business screen with three tabs and empty states, each with the compact `KhataBackupPanel` and an export button wired through the `Exporters` contract (`khata/lib/export-file.ts`).
 
-**4B2 Stockbook** (items are needed by bills)
+### 4B2 Stockbook
+Items are needed by bills.
 
-**4B3 Cashbook, basic** (no bill link yet)
+### 4B3 Cashbook, basic
+No bill link yet.
 
-**4B4 Billbook** (needs the unit tests for posting rules first)
+### 4B4 Billbook
+Needs the unit tests for posting rules first.
 1. Bills, lines, totals, status, stock effect, ledger effect, payments as cash entries, templates, PDF.
 2. Connect Cashbook bill selection.
 
-**4B5 Party integration**
+### 4B5 Party integration
 1. Party tabs: Ledger, Activity, Bills, Stock supplied. Delete rules from P8 across all books.
 2. Ledger and Activity already exist since 4B0 (`PartyViewTabs`, `party/lib/party-activity.ts`). Extend `partyActivity` and `ACTIVITY_FILTERS` with bills, cash entries and stock instead of writing a second activity list.
 
-**4B6 Close out**
+### 4B6 Close out
 1. Full i18n in en, ur, ur-Latn. Device checklist. Backend handoff doc updated with the Business tables. Web follow ups below.
 
 After 4B: 4C Home tiles, FastAPI backend (parties, Udhaar and Business sync), web W4 last.
@@ -235,21 +277,23 @@ After 4B: 4C Home tiles, FastAPI backend (parties, Udhaar and Business sync), we
 
 ---
 
-## 8. Decisions (all confirmed by the owner: defaults approved)
+## 8. Decisions (all confirmed by the owner)
 
-1. One Party directory for everything, P1 to P8 (yes).
-2. Settlement toggle in Daily, Cashbook and bill payments, default off (yes).
-3. Bill numbers: auto per business with prefix INV and PUR (yes).
-4. Three default templates: Classic, Modern, Receipt 58 mm (yes).
-5. Cashbook has its own category list (yes).
-6. Business data phone only until the FastAPI phase (yes).
-7. Stock link in Cashbook postponed until after 4B6 (yes).
-8. Backup key `businessKhata` inside format version 1 (yes).
-9. Offline unlock (pre-4B1, closes the decision part of TECH-DEBT 12): the first sign in on a phone needs the internet; after it, App Lock checks the PIN or fingerprint on the phone, with no network. An expired server session (401) never signs the user out: phone data stays usable and only syncing waits for a fresh sign in. A reinstall or a new phone needs the internet, and phone-only data comes back only from a backup.
-10. Sign out (pre-4B1): signing out keeps the account's data on the phone, keyed by its business ids, so another account never sees it. A second action, "Sign out and erase this phone's data", shows the counts, offers "Back up first" and then removes everything through `purgeBusinessData`. Encrypting the stores at rest is TECH-DEBT 18, before release.
-11. Delete Business (pre-4B1): the row stays visible but dimmed and opens an info popup until the backend has `DELETE /businesses/{id}` (TECH-DEBT 17). A phone-only delete would come back on the next refresh.
-12. Release identity (pre-4B1 C): Android `package` and iOS `bundleIdentifier` are `com.filernow.khata` (the filernow.com domain reversed, the store convention). They can never change after the first store upload. Slug `filernow-khata`. Splash: white background with the red app icon (a primary red background would swallow the red logo). `userInterfaceStyle: "light"` until the dark theme ships (TECH-DEBT 19).
-13. Cashbook money rule (pre-4B1): every method counts in cash in hand; the method is a label and a filter, not a separate balance (section 4, Cashbook).
+| # | Decision |
+|:-:|---|
+| 1 | One Party directory for everything, P1 to P8 |
+| 2 | Settlement toggle in Daily, Cashbook and bill payments, default off |
+| 3 | Bill numbers: auto per business with prefix INV and PUR |
+| 4 | Three default templates: Classic, Modern, Receipt 58 mm |
+| 5 | Cashbook has its own category list |
+| 6 | Business data phone only until the FastAPI phase |
+| 7 | Stock link in Cashbook postponed until after 4B6 |
+| 8 | Backup key `businessKhata` inside format version 1 |
+| 9 | Offline unlock (pre-4B1, closes the decision part of TECH-DEBT 12): the first sign in on a phone needs the internet; after it, App Lock checks the PIN or fingerprint on the phone, with no network. An expired server session (401) never signs the user out: phone data stays usable and only syncing waits for a fresh sign in. A reinstall or a new phone needs the internet, and phone-only data comes back only from a backup |
+| 10 | Sign out (pre-4B1): signing out keeps the account's data on the phone, keyed by its business ids, so another account never sees it. A second action, "Sign out and erase this phone's data", shows the counts, offers "Back up first" and then removes everything through `purgeBusinessData`. Encrypting the stores at rest is TECH-DEBT 18, before release |
+| 11 | Delete Business (pre-4B1): the row stays visible but dimmed and opens an info popup until the backend has `DELETE /businesses/{id}` (TECH-DEBT 17). A phone-only delete would come back on the next refresh |
+| 12 | Release identity (pre-4B1 C): Android `package` and iOS `bundleIdentifier` are `com.filernow.khata` (the filernow.com domain reversed, the store convention). They can never change after the first store upload. Slug `filernow-khata`. Splash: white background with the red app icon (a primary red background would swallow the red logo). `userInterfaceStyle: "light"` until the dark theme ships (TECH-DEBT 19) |
+| 13 | Cashbook money rule (pre-4B1): every method counts in cash in hand; the method is a label and a filter, not a separate balance (section 4, Cashbook) |
 
 ## 9. Definition of done for the phase
 
@@ -376,16 +420,18 @@ Types rule: domain types only in `features/khata/types/` (`types.ts` for Khata, 
 `khata/lib/__tests__/`: `debt.test.ts`, `khata-backup.test.ts`, `settlement.test.ts` (add, edit, cap at what is owed, 50,000 vs 11,000 case, expense with nothing owed, toggle off, delete cascade, backup of `source`), `settlement-sync.test.ts`, `restore-party.test.ts`. `party/lib/__tests__/`: `party.test.ts`, `phone-contacts.test.ts`. Tests that touch the store mock `@/lib/id` (variable named `mock…`) and `@/lib/toast`.
 
 ### 11.13 Stored data checklist (AGENTS.md 1 to 6) for 4B0
-1. Type and default: role, address, source are optional; no EMPTY change.
-2. Version: 7 → 8 with migrate (parties cleaned). The settled amount lives on the existing Udhaar entry, so no further bump.
-3. Backup: role, address, source parsed; restore adds missing parties and fills missing role/address.
-4. Delete: Daily delete removes its settlement; deleteParty removes Udhaar entries (settlements included) and unlinks the rest (P8).
-5. Exports and demo: exports include role/address and own part totals; demo parties have roles; demo data never in backups.
-6. UI = store: settlement toggle hidden without a party and disabled when nothing is owed; store saves nothing in both cases.
+
+| # | Check | What 4B0 did |
+|:-:|---|---|
+| 1 | Type and default | `role`, `address`, `source` are optional; no EMPTY change |
+| 2 | Version | 7 → 8 with migrate (parties cleaned). The settled amount lives on the existing Udhaar entry, so no further bump |
+| 3 | Backup | `role`, `address`, `source` parsed; restore adds missing parties and fills a missing role or address |
+| 4 | Delete | Daily delete removes its settlement; `deleteParty` removes Udhaar entries (settlements included) and unlinks the rest (P8) |
+| 5 | Exports and demo | Exports include role, address and own part totals; demo parties have roles; demo data never in backups |
+| 6 | UI = store | Settlement toggle hidden without a party, disabled when nothing is owed; the store saves nothing in both cases |
 
 ### 11.14 Device checklist (passed by the owner)
 Live and Demo, LTR and RTL (ur): party form role chips and address; picker search, recents, pages; Daily party filter and export; Activity totals and pages; settlement add, edit, partial, off, delete; contacts import; one toast in stacked sheets.
-
 
 ### 11.15 Pre-4B1 commit A: offline unlock
 1. `app-lock/hooks/use-lock-on-background.ts`: the suspension check now runs before the lock (it used to run after `lock()`, so a picker or share sheet open over 30 s still locked the app).
@@ -430,16 +476,18 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 
 ---
 
-## 13. Open after 4B0 (planned, not built)
+## 13. Open items (planned, not built)
 
-1. TECH-DEBT 15: move `export-transactions-data.ts` and `party-export.ts` PDF CSS (raw hex) onto `pdfTableHtml` in 4B4.
-2. TECH-DEBT 3: cards-manager delete still uses `Alert.alert` (and has a hardcoded Roman Urdu string, TECH-DEBT 1).
-3. TECH-DEBT 14 and 5: when the API can edit or delete server entries, cascade settlements there too.
-4. TECH-DEBT 13: Daily and Business "how it works" guides (Business in 4B6). The Party guide is done.
-5. TECH-DEBT 7 and 8: `entryPartyLinks` is phone only; the dashboard backup parser must keep it and `pendingEntries`.
-6. TECH-DEBT 16: contacts ran in the owner's Expo Go test on Android; the `app.json` permission text and the WRITE_CONTACTS block only apply in a development or store build, so check there before release.
-7. Older `useMemo` calls in `party-detail-screen.tsx` (ledger, totals, entry counts) and the entry sheet's category options were left as they were.
-8. No hook tests yet (React Native Testing Library is not installed); `useDeviceContacts` would be the first.
-9. Web follow ups in section 7, plus: the web party screen and Daily need the settled part rule when the web adopts settlements.
-10. TECH-DEBT 20: sync retry safety waits on the backend's idempotency answer (question in the backend handoff).
-11. TECH-DEBT 12 remainder: account list on the login screen to switch accounts offline. TECH-DEBT 17 to 19: delete business API, encryption at rest, dark theme.
+| # | Item |
+|:-:|---|
+| 1 | TECH-DEBT 15: move `export-transactions-data.ts` and `party-export.ts` PDF CSS (raw hex) onto `pdfTableHtml` in 4B4. |
+| 2 | TECH-DEBT 3: cards-manager delete still uses `Alert.alert` (and has a hardcoded Roman Urdu string, TECH-DEBT 1). |
+| 3 | TECH-DEBT 14 and 5: when the API can edit or delete server entries, cascade settlements there too. |
+| 4 | TECH-DEBT 13: Daily and Business "how it works" guides (Business in 4B6). The Party guide is done. |
+| 5 | TECH-DEBT 7 and 8: `entryPartyLinks` is phone only; the dashboard backup parser must keep it and `pendingEntries`. |
+| 6 | TECH-DEBT 16: contacts ran in the owner's Expo Go test on Android; the `app.json` permission text and the WRITE_CONTACTS block only apply in a development or store build, so check there before release. |
+| 7 | Older `useMemo` calls in `party-detail-screen.tsx` (ledger, totals, entry counts) and the entry sheet's category options were left as they were. |
+| 8 | No hook tests yet (React Native Testing Library is not installed); `useDeviceContacts` would be the first. |
+| 9 | Web follow ups in section 7, plus: the web party screen and Daily need the settled part rule when the web adopts settlements. |
+| 10 | TECH-DEBT 20: sync retry safety waits on the backend's idempotency answer (question in the backend handoff). |
+| 11 | TECH-DEBT 12 remainder: account list on the login screen to switch accounts offline. TECH-DEBT 17 to 19: delete business API, encryption at rest, dark theme. |

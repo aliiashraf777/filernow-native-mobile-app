@@ -1,3 +1,5 @@
+// nativeApp\src\features\khata\lib\__tests__\settlement.test.ts
+
 import { describe, expect, it, jest } from "@jest/globals";
 
 import { useBusinessStore } from "@/features/business/store/business-store";

@@ -1,3 +1,5 @@
+// nativeApp\src\features\khata\components\category-manager-sheet.tsx
+
 import { Check, LockKeyhole, Palette, Plus, Tag, Trash2 } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

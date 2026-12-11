@@ -1,3 +1,5 @@
+// nativeApp\src\features\khata\components\add-entry-sheet.tsx
+
 import { ArrowDownLeft, ArrowUpRight, ChevronRight, HandCoins } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";

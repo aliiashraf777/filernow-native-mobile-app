@@ -1,3 +1,5 @@
+// nativeApp\src\features\khata\data\dummy-cards.ts
+
 import type { ICard } from "../types/types";
 
 export const dummyCards: ICard[] = [

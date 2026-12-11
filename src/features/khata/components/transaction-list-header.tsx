@@ -1,3 +1,5 @@
+// nativeApp\src\features\khata\components\transaction-list-header.tsx
+
 import { type ReactNode } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 

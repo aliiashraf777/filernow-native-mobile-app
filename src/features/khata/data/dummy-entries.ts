@@ -1,3 +1,5 @@
+// nativeApp\src\features\khata\data\dummy-entries.ts
+
 import type { IExpenseEntry, IParty } from "../types/types";
 
 export const dummyExpenseEntries: IExpenseEntry[] = [

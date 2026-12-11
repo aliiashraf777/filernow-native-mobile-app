@@ -1,3 +1,5 @@
+// nativeApp\src\components\ui\confirm-modal.tsx
+
 import { AlertTriangle, Info, X } from "lucide-react-native";
 import { Modal, Pressable, Text, View } from "react-native";
 
