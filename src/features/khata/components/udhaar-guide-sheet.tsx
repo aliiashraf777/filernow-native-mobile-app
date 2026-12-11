@@ -67,7 +67,13 @@ export function UdhaarGuideSheet({ visible, onClose }: Props) {
     // const notebookClass = (v: number) => (v > 0 ? "text-success" : v < 0 ? "text-danger" : "text-text-secondary-muted");
 
     return (
-        <BottomSheet visible={visible} onClose={onClose} title={t("title")} subtitle={t("subtitle")}>
+        <BottomSheet
+            visible={visible}
+            onClose={onClose}
+            heightRatio={0.85}
+            title={t("title")}
+            subtitle={t("subtitle")}
+        >
             <View className="mb-4 rounded-brand-12 border border-border-clr bg-page-bg p-3">
                 <Text className="mb-3 font-jakarta text-sm leading-5 text-text-secondary">{t("intro")}</Text>
                 <View className="flex-row items-center gap-2">

@@ -19,7 +19,13 @@ export function BackupGuideSheet({ visible, onClose }: { visible: boolean; onClo
     const { t } = useTranslation("khata", { keyPrefix: "backup.guide" });
 
     return (
-        <BottomSheet visible={visible} onClose={onClose} title={t("title")} subtitle={t("subtitle")}>
+        <BottomSheet
+            visible={visible}
+            onClose={onClose}
+            heightRatio={0.85}
+            title={t("title")}
+            subtitle={t("subtitle")}
+        >
             <View className="mb-4 rounded-brand-12 border border-border-clr bg-page-bg p-3">
                 <View className="flex-row items-center justify-between">
                     <View className="w-[72px] items-center rounded-brand-12 bg-white py-2">

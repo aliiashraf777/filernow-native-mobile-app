@@ -1,3 +1,5 @@
+// nativeApp\src\features\khata\components\export-flow-sheet.tsx
+
 import { ChevronRight, Download, FileSpreadsheet, FileText, FolderOpen, Share2, Table2 } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -62,7 +64,13 @@ export function ExportFlow({ visible, onClose, title, baseName, count, emptyMess
     ] as const;
 
     return (
-        <BottomSheet visible={visible} onClose={onClose} title={title} subtitle={t("subtitle")}>
+        <BottomSheet
+            visible={visible}
+            onClose={onClose}
+            heightRatio={0.65}
+            title={title}
+            subtitle={t("subtitle")}
+        >
             <Text className="mb-2 font-jakarta-bold text-xs text-text-dark">{t("formatLabel")}</Text>
             <View className="mb-4 flex-row gap-2">
                 {FORMATS.map(({ value, label, hintKey, icon: Glyph }) => {

@@ -8,7 +8,7 @@ import { FlatList, Pressable, Text, View } from "react-native";
 
 import { useActiveBusiness } from "@/features/business/store/business-store";
 import { DataModeBar } from "@/features/khata/components/data-mode-bar";
-import { ExportFlow } from "@/features/khata/components/export-flow";
+import { ExportFlow } from "@/features/khata/components/export-flow-sheet";
 import { KhataBackupPanel } from "@/features/khata/components/khata-backup-panel";
 import { PaginationBar } from "@/features/khata/components/pagination-bar";
 import { SortButton } from "@/features/khata/components/sort-button";
