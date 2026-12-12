@@ -1,0 +1,77 @@
+{
+  "title": "Karobari Khata",
+  "tabs": {
+    "stock": "Stock",
+    "bills": "Bill",
+    "cash": "Naqd"
+  },
+  "list": {
+    "title": {
+      "stock": "Stock items",
+      "bills": "Bill",
+      "cash": "Naqd entries"
+    },
+    "search": {
+      "stock": "Item, SKU ya supplier talash karein",
+      "bills": "Bill number ya party talash karein",
+      "cash": "Category, tareeqa ya party talash karein"
+    },
+    "empty": {
+      "stock": "Abhi koi stock item nahi. Item shamil karna jald aa raha hai.",
+      "bills": "Abhi koi bill nahi. Bill banana jald aa raha hai.",
+      "cash": "Abhi koi naqd entry nahi. Naqd aamad o kharch shamil karna jald aa raha hai."
+    },
+    "noMatch": "Aap ki talash se kuch nahi mila."
+  },
+  "phoneOnly": "Sirf is phone par mehfooz hai. Copy rakhne ke liye Backup istemal karein.",
+  "walkIn": "Aam gahak",
+  "uncategorized": "Baghair category",
+  "kind": {
+    "sale": "Farokht",
+    "purchase": "Khareedari"
+  },
+  "method": {
+    "cash": "Naqd",
+    "bank": "Bank",
+    "jazzcash": "JazzCash",
+    "easypaisa": "Easypaisa"
+  },
+  "a11y": {
+    "guide": "Karobari Khata kaise kaam karta hai",
+    "export": "Yeh khata export karein"
+  },
+  "export": {
+    "title": {
+      "stock": "Stock export karein",
+      "bills": "Bill export karein",
+      "cash": "Naqd entries export karein"
+    },
+    "docTitle": "{{book}} · {{name}}",
+    "empty": "Is khate mein abhi export ke liye kuch nahi.",
+    "count": "{{count}} records",
+    "brand": "Filernow Khata",
+    "footer": "Filernow Khata se tayyar kardah",
+    "sheet": "Records",
+    "head": {
+      "name": "Naam",
+      "details": "Tafseel",
+      "amount": "Raqam"
+    }
+  },
+  "guide": {
+    "title": "Karobari Khata kaise kaam karta hai",
+    "subtitle": "Aap ki dukaan ka stock, bill aur naqd",
+    "intro": "Karobari Khata aap ki dukaan ka hisaab rozana ke kharch se alag rakhta hai. Is mein teen khate hain.",
+    "step1Title": "Stock",
+    "step1": "Aap ke items, khareed o farokht ke rate, unit aur supplier ke saath. Stock ki aamad o rawangi se ginti durust rehti hai.",
+    "step2Title": "Bill",
+    "step2": "Aap ke items se bane farokht aur khareedari ke bill. Ghair ada shuda bill party ke udhaar mein nazar aate hain.",
+    "step3Title": "Naqd",
+    "step3": "Aane aur jaane wali raqam. Naqd, bank, JazzCash aur Easypaisa sab aap ki haath ki raqam mein shumar hote hain.",
+    "step4Title": "Is phone par mehfooz",
+    "step4": "Yeh khate abhi server par nahi hain. Upar wale panel se aksar backup lein taake phone gum hone par yeh zaya na hon.",
+    "step5Title": "Demo mode",
+    "step5": "Namoona data ke saath aazmane ke liye upar se Demo on karein. Demo data kabhi backup mein nahi jata.",
+    "note": "Items, bill aur naqd entries shamil karna agli updates mein aa raha hai."
+  }
+}

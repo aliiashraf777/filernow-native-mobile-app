@@ -71,7 +71,7 @@ Docs: https://docs.expo.dev/eas/index.md
 ## Reuse rules
 - Before writing UI or logic, search for an existing version: `src/components/ui`, `features/*/components`, `features/*/hooks`, `src/lib`.
 - If a block over 10 lines appears a second time, extract it into a shared component or hook in the same change. Don't copy it.
-- Shared pieces to use: BottomSheet, ConfirmModal, ChoiceRow, PagedList (lists), useListControls, usePagedList, monthOverMonth/trendBetween (stat trends), useSheetSwap/afterSheetClose, localDate/lastMonthEnd, pkr, cn. Never re-implement them.
+- Shared pieces to use: BottomSheet, ConfirmModal, ChoiceRow, SegmentedTabs, PagedList (lists), useListControls, usePagedList, monthOverMonth/trendBetween (stat trends), useSheetSwap/afterSheetClose, localDate/lastMonthEnd, pkr, cn. Never re-implement them.
 - Constants (delays, page sizes, colors) live in one place and are imported.
 - The UI must follow the same capability rules as the store: don't show an action the store will reject.
 - Every change ends with a note listing what was reused, what was extracted, and any duplicates found but left alone.

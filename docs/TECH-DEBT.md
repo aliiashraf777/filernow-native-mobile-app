@@ -20,7 +20,7 @@
 | N10 | Dependency alerts, `xlsx` | Open | Before release |
 | 11 | Backup and restore test (Test 6) | How-to | Reference |
 | 12 | Login and offline unlock | Mostly done | Account switcher left |
-| 13 | "How it works" guides | Partly done | Business in 4B6 |
+| 13 | "How it works" guides | Partly done | Daily left |
 | 14 | Settlement links on server entries | Open | With item 5 |
 | 15 | PDF styles onto `pdfTableHtml` | Planned | 4B4 |
 | 16 | Contacts import needs a development build | Note | Check before release |
@@ -90,9 +90,8 @@ Original concern: without the network or API the user couldn't reach the Khata, 
 
 ### 13. "How it works" guides (partly done)
 Guides like the Udhaar one that make the flow, architecture and features clear, with interactive UI per module.
-1. Done: Party (`PartyGuideSheet`, 4B0); offline unlock (`OfflineUnlockSheet`, pre-4B1 A). Both use `GuideSteps`.
+1. Done: Party (`PartyGuideSheet`, 4B0); offline unlock (`OfflineUnlockSheet`, pre-4B1 A); Business Khata first version (`BusinessKhataGuideSheet`, 4B1-3, extend it with each book). All use `GuideSteps`.
 2. Open: Daily Khata.
-3. Planned: Business Khata in 4B6.
 
 ### 14. Settlement links on server entries
 A Daily entry's settlement links by entry id (`source.id`), and `sync()` moves the link from the local id to the `srv-` id after upload. When the API can edit or delete server entries (item 5), cascade the settlement there too.

@@ -11,10 +11,10 @@
 | **Branch** | `feat/business`; run `git log --oneline -1` for the exact HEAD |
 | **4B0** | Complete and owner verified (device tested, every commit hand checked). Last 4B0 commit `6c23e2f` |
 | **Pre-4B1 fixes** | Commits A to C: offline unlock, safe delete and sign out, release config (sections 11.15 to 11.17) |
-| **`npm run check`** | Green: tsc, expo lint, i18n parity, icon check, jest 12 suites / 41 tests |
+| **`npm run check`** | Green: tsc, expo lint, i18n parity, icon check, jest 13 suites / 45 tests |
 | **Khata store** | `filernow-khata` at persist version 8 |
-| **4B1** | In progress. Built, waiting for owner review: 4B1-1 types, store, hook, demo, backup (11.18); 4B1-2 list scaffold (11.19) |
-| **Next** | 4B1-3 Business screen |
+| **4B1** | In progress. Built, waiting for owner review: 4B1-1 types, store, hook, demo, backup (11.18); 4B1-2 list scaffold (11.19); 4B1-3 Business screen (11.20) |
+| **Next** | Owner review of 4B1, then 4B2 Stockbook |
 
 ## How this file is organised
 
@@ -224,7 +224,7 @@ A bill's paid amount is derived from cash entries that carry its `billId`. There
 |---|---|---|
 | 4B0 | Prerequisites | Done |
 | Pre-4B1 | Offline unlock, safe delete and sign out, release config | Done (A to C) |
-| 4B1 | Business foundation | In progress (4B1-1 and 4B1-2 built, not yet reviewed) |
+| 4B1 | Business foundation | In progress (4B1-1 to 4B1-3 built, not yet reviewed) |
 | 4B2 | Stockbook | Planned |
 | 4B3 | Cashbook, basic | Planned |
 | 4B4 | Billbook | Planned |
@@ -245,7 +245,7 @@ A bill's paid amount is derived from cash entries that carry its `billId`. There
 ### 4B1 Business foundation (in progress)
 1. Built in 4B1-1 (section 11.18): types, store, `useBusinessKhataData`, demo seeds, backup `businessKhata` key, migration, tests.
 2. Built in 4B1-2 (section 11.19). Extract the list scaffold from Daily (header with filters, search, sort, pagination, empty states) and a generic month over month stat helper. Daily must look and behave exactly as before. Since 4B0 the Daily screen also has: the party filter button and clear chip (`activePartyFilter`, derived), the compact backup panel, `ExportFlow` with `transactionExporters`, `DeleteEntryModal`, the settled hint on rows (`settledByDaily`), and the shared `PAGE_SIZE`. The scaffold must keep all of them.
-3. Business screen with three tabs and empty states, each with the compact `KhataBackupPanel` and an export button wired through the `Exporters` contract (`khata/lib/export-file.ts`).
+3. Built in 4B1-3 (section 11.20). Business screen with three tabs and empty states, each with the compact `KhataBackupPanel` and an export button wired through the `Exporters` contract (`khata/lib/export-file.ts`).
 
 ### 4B2 Stockbook
 Items are needed by bills.
@@ -474,6 +474,17 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 3. `lib/month-trend.ts`: `Trend`, `FLAT_TREND`, `localMonthKey`, `shiftMonth`, `trendBetween(current, previous)` and `monthOverMonth(rows, dateOf, amountOf, now?)`. `use-daily-stats.ts` and `use-udhaar-stats.ts` use them instead of their own copies; the numbers are the same as before. Test `lib/__tests__/month-trend.test.ts` (12 suites, 41 tests).
 4. Unchanged on purpose: `TransactionListHeader` (already the shared header with filters and search), the Daily party filter button and chip, export, delete and the settled hint.
 
+### 11.20 4B1-3: Business screen
+1. Route `app/(tabs)/khata/business.tsx` is now a thin export of `business-khata/screens/business-khata-screen.tsx` (the placeholder is gone).
+2. The screen: header with a guide button and export; list header with `DataModeBar`, compact `KhataBackupPanel`, `PhoneOnlyNote` (S4), `SegmentedTabs` (Stock, Bills, Cash) and `TransactionListHeader` (title, count, search; no filter chips yet). Rows through `PagedList`, 10 per page; the search resets when the tab changes.
+3. `business-khata/lib/book-rows.ts`: `BOOK_TABS`, `bookRows(tab, data, labels)` (stock by last update, bills and cash newest first; walk in for a bill with no party; cash shows sign, method with cash as the default, category or "Uncategorized"), `searchRows`. Pure: names and words come in through `BookLabels`. Test `book-rows.test.ts`.
+4. `business-khata/lib/book-export.ts`: `bookExporters(build)` for PDF (`pdfTableHtml`), XLSX and CSV with three columns (name, details, amount). Each book gets its own columns in 4B2 to 4B4.
+5. `BookRowItem` (shared first row), `PhoneOnlyNote`, `BusinessKhataGuideSheet` (5 steps on `GuideSteps`).
+6. `components/ui/segmented-tabs.tsx`: `SegmentedTabs`, extracted from `PartyViewTabs`, which now uses it.
+7. `TransactionListHeader`: `filters`, `activeFilter` and `onFilterChange` are optional; without them no chip row is drawn. Daily and Udhaar are unchanged.
+8. New locale namespace `businessKhata` (`business-khata.json` in en, ur, ur-Latn), registered in `i18n/resources.ts`.
+9. Tests: 13 suites, 45 tests.
+
 ---
 
 ## 12. Rules added during 4B0 (also in AGENTS.md)
@@ -499,7 +510,7 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 | 1 | TECH-DEBT 15: move `export-transactions-data.ts` and `party-export.ts` PDF CSS (raw hex) onto `pdfTableHtml` in 4B4. |
 | 2 | TECH-DEBT 3: cards-manager delete still uses `Alert.alert` (and has a hardcoded Roman Urdu string, TECH-DEBT 1). |
 | 3 | TECH-DEBT 14 and 5: when the API can edit or delete server entries, cascade settlements there too. |
-| 4 | TECH-DEBT 13: Daily and Business "how it works" guides (Business in 4B6). The Party guide is done. |
+| 4 | TECH-DEBT 13: the Daily "how it works" guide. Party and Business (first version, 4B1-3) are done; Business grows with each book. |
 | 5 | TECH-DEBT 7 and 8: `entryPartyLinks` is phone only; the dashboard backup parser must keep it and `pendingEntries`. |
 | 6 | TECH-DEBT 16: contacts ran in the owner's Expo Go test on Android; the `app.json` permission text and the WRITE_CONTACTS block only apply in a development or store build, so check there before release. |
 | 7 | Older `useMemo` calls in `party-detail-screen.tsx` (ledger, totals, entry counts) and the entry sheet's category options were left as they were. |

@@ -9,6 +9,7 @@ import enHome from "./locales/en/home.json";
 import enKhata from "./locales/en/khata.json";
 import enParty from "./locales/en/party.json";
 import enBusiness from "./locales/en/business.json";
+import enBusinessKhata from "./locales/en/business-khata.json";
 import enNotifications from "./locales/en/notifications.json";
 import urCommon from "./locales/ur/common.json";
 import urOnboarding from "./locales/ur/onboarding.json";
@@ -19,6 +20,7 @@ import urHome from "./locales/ur/home.json";
 import urKhata from "./locales/ur/khata.json";
 import urParty from "./locales/ur/party.json";
 import urBusiness from "./locales/ur/business.json";
+import urBusinessKhata from "./locales/ur/business-khata.json";
 import urNotifications from "./locales/ur/notifications.json";
 import urLatnCommon from "./locales/ur-Latn/common.json";
 import urLatnOnboarding from "./locales/ur-Latn/onboarding.json";
@@ -29,6 +31,7 @@ import urLatnHome from "./locales/ur-Latn/home.json";
 import urLatnKhata from "./locales/ur-Latn/khata.json";
 import urLatnParty from "./locales/ur-Latn/party.json";
 import urLatnBusiness from "./locales/ur-Latn/business.json";
+import urLatnBusinessKhata from "./locales/ur-Latn/business-khata.json";
 import urLatnNotifications from "./locales/ur-Latn/notifications.json";
 
 import type { AppLanguage } from "./languages";
@@ -44,6 +47,7 @@ const en = {
     khata: enKhata,
     party: enParty,
     business: enBusiness,
+    businessKhata: enBusinessKhata,
     notifications: enNotifications,
 };
 
@@ -63,6 +67,7 @@ export const resources: Record<AppLanguage, Resources> = {
         khata: urKhata,
         party: urParty,
         business: urBusiness,
+        businessKhata: urBusinessKhata,
         notifications: urNotifications,
     },
     "ur-Latn": {
@@ -75,6 +80,7 @@ export const resources: Record<AppLanguage, Resources> = {
         khata: urLatnKhata,
         party: urLatnParty,
         business: urLatnBusiness,
+        businessKhata: urLatnBusinessKhata,
         notifications: urLatnNotifications,
     },
 };

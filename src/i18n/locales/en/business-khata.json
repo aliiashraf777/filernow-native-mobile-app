@@ -1,0 +1,77 @@
+{
+  "title": "Business Khata",
+  "tabs": {
+    "stock": "Stock",
+    "bills": "Bills",
+    "cash": "Cash"
+  },
+  "list": {
+    "title": {
+      "stock": "Stock items",
+      "bills": "Bills",
+      "cash": "Cash entries"
+    },
+    "search": {
+      "stock": "Search item, SKU or supplier",
+      "bills": "Search bill number or party",
+      "cash": "Search category, method or party"
+    },
+    "empty": {
+      "stock": "No stock items yet. Adding items is coming soon.",
+      "bills": "No bills yet. Making bills is coming soon.",
+      "cash": "No cash entries yet. Adding cash in and out is coming soon."
+    },
+    "noMatch": "Nothing matches your search."
+  },
+  "phoneOnly": "Saved on this phone only. Use Back up to keep a copy.",
+  "walkIn": "Walk in customer",
+  "uncategorized": "Uncategorized",
+  "kind": {
+    "sale": "Sale",
+    "purchase": "Purchase"
+  },
+  "method": {
+    "cash": "Cash",
+    "bank": "Bank",
+    "jazzcash": "JazzCash",
+    "easypaisa": "Easypaisa"
+  },
+  "a11y": {
+    "guide": "How Business Khata works",
+    "export": "Export this book"
+  },
+  "export": {
+    "title": {
+      "stock": "Export stock",
+      "bills": "Export bills",
+      "cash": "Export cash entries"
+    },
+    "docTitle": "{{book}} · {{name}}",
+    "empty": "Nothing to export in this book yet.",
+    "count": "{{count}} records",
+    "brand": "Filernow Khata",
+    "footer": "Made with Filernow Khata",
+    "sheet": "Records",
+    "head": {
+      "name": "Name",
+      "details": "Details",
+      "amount": "Amount"
+    }
+  },
+  "guide": {
+    "title": "How Business Khata works",
+    "subtitle": "Stock, bills and cash for your shop",
+    "intro": "Business Khata keeps your shop's records apart from your daily spending. It has three books.",
+    "step1Title": "Stock",
+    "step1": "Your items with buy and sell rates, units and supplier. Stock in and out keeps the count right.",
+    "step2Title": "Bills",
+    "step2": "Sale and purchase bills made from your items. Unpaid bills show up in the party's Udhaar.",
+    "step3Title": "Cash",
+    "step3": "Money in and out. Cash, bank, JazzCash and Easypaisa all count in your cash in hand.",
+    "step4Title": "Saved on this phone",
+    "step4": "These books are not on the server yet. Back up often from the panel at the top so a lost phone doesn't lose them.",
+    "step5Title": "Demo mode",
+    "step5": "Turn on Demo at the top to try the books with sample data. Demo data never goes into a backup.",
+    "note": "Adding items, bills and cash entries is coming in the next updates."
+  }
+}
