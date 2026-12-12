@@ -29,6 +29,7 @@
 | 19 | Dark theme | Open | Before release |
 | 20 | Sync retry safety | Waiting on backend | After the backend answer |
 | 21 | Business Khata is phone only | Open | FastAPI phase |
+| 22 | Party list does not paginate | Open | Own change |
 
 ---
 
@@ -127,3 +128,6 @@ Work on it once the backend side is decided.
 
 ### 21. Business Khata is phone only (open)
 Since 4B1-1 the Business Khata store (`filernow-business-khata`) has no server sync. A lost phone loses it unless the user made a backup; the `businessKhata` backup key is the only copy off the phone. Add sync when the backend has the Business tables (FastAPI phase), using the same queue and `client_request_id` rules as Khata (and item 20).
+
+### 22. Party list does not paginate (open)
+Found in 4B1-2. `party-list-screen.tsx` renders every party in one `FlatList`, against the AGENTS rule (10 per page). Move it onto `PagedList` (`khata/components/paged-list.tsx`); its header card and `PartyRow isLast` need a small change, so it is its own commit.

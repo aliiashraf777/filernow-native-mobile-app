@@ -8,6 +8,7 @@ import { useBusinessData } from "@/features/khata/hooks/use-business-data";
 import { debtBalances, debtTotals, pkr } from "@/features/khata/lib/debt";
 import type { IExpenseEntry, IExpenseStatItem } from "@/features/khata/types/types";
 import { lastMonthEnd } from "@/lib/date-format";
+import { trendBetween } from "@/lib/month-trend";
 
 const ICONS = {
     net: { ios: "arrow.left.arrow.right", android: "swap_horiz", web: "swap_horiz" },
@@ -34,15 +35,6 @@ function snapshot(entries: IExpenseEntry[], cutoff?: string): Snapshot {
     };
 }
 
-/** Change as % + direction. Previous 0 = nothing to compare against, so 0% (shown as a neutral chip). */
-function change(current: number, previous: number): { percent: number; direction: "up" | "down" } {
-    if (previous === 0) return { percent: 0, direction: "up" };
-    return {
-        percent: Math.round((Math.abs(current - previous) / Math.abs(previous)) * 100),
-        direction: current >= previous ? "up" : "down",
-    };
-}
-
 /** Four Udhaar stat cards (same shape as Daily's, so StatCard is reused as-is). */
 export function useUdhaarStats(): IExpenseStatItem[] {
     const { t } = useTranslation("khata");
@@ -53,10 +45,10 @@ export function useUdhaarStats(): IExpenseStatItem[] {
         const cur = snapshot(entries);
         const prev = snapshot(entries, cutoff);
 
-        const net = change(cur.net, prev.net);
-        const get = change(cur.get, prev.get);
-        const give = change(cur.give, prev.give);
-        const settled = change(cur.settled, prev.settled);
+        const net = trendBetween(cur.net, prev.net);
+        const get = trendBetween(cur.get, prev.get);
+        const give = trendBetween(cur.give, prev.give);
+        const settled = trendBetween(cur.settled, prev.settled);
         const label = t("trend.vsLastMonth");
 
         return [

@@ -11,10 +11,10 @@
 | **Branch** | `feat/business`; run `git log --oneline -1` for the exact HEAD |
 | **4B0** | Complete and owner verified (device tested, every commit hand checked). Last 4B0 commit `6c23e2f` |
 | **Pre-4B1 fixes** | Commits A to C: offline unlock, safe delete and sign out, release config (sections 11.15 to 11.17) |
-| **`npm run check`** | Green: tsc, expo lint, i18n parity, icon check, jest 11 suites / 37 tests |
+| **`npm run check`** | Green: tsc, expo lint, i18n parity, icon check, jest 12 suites / 41 tests |
 | **Khata store** | `filernow-khata` at persist version 8 |
-| **4B1** | 4B1-1 done: types, store, hook, demo, backup (section 11.18) |
-| **Next** | 4B1-2 list scaffold, then 4B1-3 Business screen |
+| **4B1** | In progress. Built, waiting for owner review: 4B1-1 types, store, hook, demo, backup (11.18); 4B1-2 list scaffold (11.19) |
+| **Next** | 4B1-3 Business screen |
 
 ## How this file is organised
 
@@ -224,7 +224,7 @@ A bill's paid amount is derived from cash entries that carry its `billId`. There
 |---|---|---|
 | 4B0 | Prerequisites | Done |
 | Pre-4B1 | Offline unlock, safe delete and sign out, release config | Done (A to C) |
-| 4B1 | Business foundation | In progress (4B1-1 done) |
+| 4B1 | Business foundation | In progress (4B1-1 and 4B1-2 built, not yet reviewed) |
 | 4B2 | Stockbook | Planned |
 | 4B3 | Cashbook, basic | Planned |
 | 4B4 | Billbook | Planned |
@@ -243,8 +243,8 @@ A bill's paid amount is derived from cash entries that carry its `billId`. There
 8. Contacts import as specified in P10.
 
 ### 4B1 Business foundation (in progress)
-1. Done in 4B1-1 (section 11.18): types, store, `useBusinessKhataData`, demo seeds, backup `businessKhata` key, migration, tests.
-2. Extract the list scaffold from Daily (header with filters, search, sort, pagination, empty states) and a generic month over month stat helper. Daily must look and behave exactly as before. Since 4B0 the Daily screen also has: the party filter button and clear chip (`activePartyFilter`, derived), the compact backup panel, `ExportFlow` with `transactionExporters`, `DeleteEntryModal`, the settled hint on rows (`settledByDaily`), and the shared `PAGE_SIZE`. The scaffold must keep all of them.
+1. Built in 4B1-1 (section 11.18): types, store, `useBusinessKhataData`, demo seeds, backup `businessKhata` key, migration, tests.
+2. Built in 4B1-2 (section 11.19). Extract the list scaffold from Daily (header with filters, search, sort, pagination, empty states) and a generic month over month stat helper. Daily must look and behave exactly as before. Since 4B0 the Daily screen also has: the party filter button and clear chip (`activePartyFilter`, derived), the compact backup panel, `ExportFlow` with `transactionExporters`, `DeleteEntryModal`, the settled hint on rows (`settledByDaily`), and the shared `PAGE_SIZE`. The scaffold must keep all of them.
 3. Business screen with three tabs and empty states, each with the compact `KhataBackupPanel` and an export button wired through the `Exporters` contract (`khata/lib/export-file.ts`).
 
 ### 4B2 Stockbook
@@ -467,6 +467,12 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 5. Backup: `khata/lib/backup-guards.ts` holds the shared checks (moved out of `khata-backup.ts`); `business-khata/lib/business-khata-backup.ts` has `parseBusinessKhata` and `isEmptyBusinessKhata`. `KhataBackupData.businessKhata?` is built only when not empty, parsed when present. The backup panel backs up and restores it (live data only).
 6. `use-stores-hydrated.ts` waits for the new store.
 7. Tests: `business-khata-backup.test.ts`, `business-khata-store.test.ts` (11 suites, 37 tests).
+
+### 11.19 4B1-2: shared list scaffold and month over month helper
+1. `khata/components/paged-list.tsx`: `PagedList<T>` with `rows` (all filtered rows), `resetKey`, `keyOf`, `renderRow`, `header`, `emptyText`, `bottomPadding` (default 16). It owns `usePagedList` and `PAGE_SIZE`, the empty card and the card bottom with `PaginationBar`. Daily and Udhaar use it; the Business books will too.
+2. `khata/hooks/use-list-controls.ts`: `useListControls<F, S>(defaultFilter, defaultSort)` returns `filter`, `q`, `sortKey`, `sortOpen` with setters, plus `search` (trimmed, lower case), `sorted` (for `SortButton active`) and `resetKey`. Daily adds the party filter to its reset key.
+3. `lib/month-trend.ts`: `Trend`, `FLAT_TREND`, `localMonthKey`, `shiftMonth`, `trendBetween(current, previous)` and `monthOverMonth(rows, dateOf, amountOf, now?)`. `use-daily-stats.ts` and `use-udhaar-stats.ts` use them instead of their own copies; the numbers are the same as before. Test `lib/__tests__/month-trend.test.ts` (12 suites, 41 tests).
+4. Unchanged on purpose: `TransactionListHeader` (already the shared header with filters and search), the Daily party filter button and chip, export, delete and the settled hint.
 
 ---
 

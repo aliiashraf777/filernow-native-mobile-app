@@ -4,7 +4,7 @@ import { Stack, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
-import { FlatList, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { UsersRound, X } from "lucide-react-native";
 
 import { Icon } from "@/components/ui/icon";
@@ -17,7 +17,7 @@ import { DataModeBar } from "@/features/khata/components/data-mode-bar";
 import { DetailedEntrySheet } from "@/features/khata/components/detailed-entry-sheet";
 import { ExportFlow } from "@/features/khata/components/export-flow-sheet";
 import { KhataBackupPanel } from "@/features/khata/components/khata-backup-panel";
-import { PaginationBar } from "@/features/khata/components/pagination-bar";
+import { PagedList } from "@/features/khata/components/paged-list";
 import { SortButton } from "@/features/khata/components/sort-button";
 import { StatCard, type StatCtaVariant } from "@/features/khata/components/stat-card";
 import { StatsToggleBar } from "@/features/khata/components/stats-toggle-bar";
@@ -25,7 +25,7 @@ import { TransactionListHeader } from "@/features/khata/components/transaction-l
 import { TransactionRow } from "@/features/khata/components/transaction-row";
 import { TransactionSortSheet } from "@/features/khata/components/transaction-sort-sheet";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
-import { PAGE_SIZE, usePagedList } from "@/features/khata/hooks/use-paged-list";
+import { useListControls } from "@/features/khata/hooks/use-list-controls";
 import { TRANSACTION_COMPARATORS, type TransactionSortKey } from "@/features/khata/lib/transaction-sort";
 import { useDailyStats } from "@/features/khata/hooks/use-daily-stats";
 import { settledByDaily } from "@/features/khata/lib/debt";
@@ -55,10 +55,10 @@ export default function DailyKhataScreen() {
     const deleteEntry = useKhataStore((s) => s.deleteEntry);
     const stats = useDailyStats();
 
-    const [filter, setFilter] = useState<FilterTab>("all");
-    const [q, setQ] = useState("");
-    const [sortKey, setSortKey] = useState<TransactionSortKey>("date_desc");
-    const [sortOpen, setSortOpen] = useState(false);
+    const { filter, setFilter, q, setQ, sortKey, setSortKey, sortOpen, setSortOpen, search, sorted, resetKey } = useListControls<
+        FilterTab,
+        TransactionSortKey
+    >("all", "date_desc");
     const [exportOpen, setExportOpen] = useState(false);
     const [addOpen, setAddOpen] = useState(false);
     const [entryKind, setEntryKind] = useState<"income" | "expense" | null>(null);
@@ -83,19 +83,16 @@ export default function DailyKhataScreen() {
         debt: partyEntries.filter((e) => e.kind === "debt").length,
     };
 
-    const k = q.trim().toLowerCase();
     const shown = partyEntries
         .filter(
             (e) =>
                 (filter === "all" || e.kind === filter) &&
-                (!k ||
+                (!search ||
                     `${e.subject} ${categoryLabel.get(e.categoryId) ?? ""} ${e.description ?? ""} ${(e.partyId && partyName.get(e.partyId)) || ""}`
                         .toLowerCase()
-                        .includes(k)),
+                        .includes(search)),
         )
         .sort(TRANSACTION_COMPARATORS[sortKey]);
-
-    const { page: safePage, setPage, pageRows } = usePagedList(shown, PAGE_SIZE, `${filter}|${q}|${sortKey}|${activePartyFilter ?? ""}`);
 
     const [deleting, setDeleting] = useState<IExpenseEntry | null>(null);
     const confirmDelete = (entry: IExpenseEntry) => setDeleting(entry);
@@ -153,12 +150,11 @@ export default function DailyKhataScreen() {
                 }}
             />
 
-            <FlatList
-                data={pageRows}
-                keyExtractor={(e) => e.id}
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={{ paddingBottom: 16 }}
-                ListHeaderComponent={
+            <PagedList
+                rows={shown}
+                resetKey={`${resetKey}|${activePartyFilter ?? ""}`}
+                keyOf={(e) => e.id}
+                header={
                     <View>
                         <DataModeBar />
                         <KhataBackupPanel compact />
@@ -207,7 +203,7 @@ export default function DailyKhataScreen() {
                                         )}>
                                         <Icon icon={UsersRound} size={17} color={activePartyFilter ? "primary" : "text-secondary"} />
                                     </Pressable>
-                                    <SortButton active={sortKey !== "date_desc"} onPress={() => setSortOpen(true)} label={t("daily.a11y.sort")} />
+                                    <SortButton active={sorted} onPress={() => setSortOpen(true)} label={t("daily.a11y.sort")} />
                                 </View>
                             }
                             footer={
@@ -228,14 +224,8 @@ export default function DailyKhataScreen() {
                         />
                     </View>
                 }
-                ListEmptyComponent={
-                    <View className="mx-4 rounded-b-brand-16 border-x border-b border-t border-border-clr bg-white px-4 py-8">
-                        <Text className="text-center font-jakarta text-sm leading-5 text-text-secondary-muted">
-                            {entries.length === 0 ? t("daily.list.empty") : t("daily.list.noMatch")}
-                        </Text>
-                    </View>
-                }
-                renderItem={({ item }) => (
+                emptyText={entries.length === 0 ? t("daily.list.empty") : t("daily.list.noMatch")}
+                renderRow={(item) => (
                     <TransactionRow
                         entry={item}
                         categoryLabel={labelOf(item.categoryId)}
@@ -246,13 +236,6 @@ export default function DailyKhataScreen() {
                         settled={settled.get(item.id)}
                     />
                 )}
-                ListFooterComponent={
-                    <View className="mx-4 min-h-3 rounded-b-brand-16 border-x border-b border-border-clr bg-white">
-                        {shown.length > 0 ? (
-                            <PaginationBar page={safePage} pageSize={PAGE_SIZE} total={shown.length} onChange={setPage} />
-                        ) : null}
-                    </View>
-                }
             />
 
             <PartyPickerSheet

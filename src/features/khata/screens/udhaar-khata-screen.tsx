@@ -4,13 +4,13 @@ import { Stack, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FlatList, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { useActiveBusiness } from "@/features/business/store/business-store";
 import { DataModeBar } from "@/features/khata/components/data-mode-bar";
 import { ExportFlow } from "@/features/khata/components/export-flow-sheet";
 import { KhataBackupPanel } from "@/features/khata/components/khata-backup-panel";
-import { PaginationBar } from "@/features/khata/components/pagination-bar";
+import { PagedList } from "@/features/khata/components/paged-list";
 import { SortButton } from "@/features/khata/components/sort-button";
 import { StatCard } from "@/features/khata/components/stat-card";
 import { StatsToggleBar } from "@/features/khata/components/stats-toggle-bar";
@@ -20,7 +20,7 @@ import { TransactionSortSheet } from "@/features/khata/components/transaction-so
 import { UdhaarActivityChart } from "@/features/khata/components/udhaar-activity-chart";
 import { UdhaarBalanceRow } from "@/features/khata/components/udhaar-balance-row";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
-import { PAGE_SIZE, usePagedList } from "@/features/khata/hooks/use-paged-list";
+import { useListControls } from "@/features/khata/hooks/use-list-controls";
 import { TRANSACTION_COMPARATORS, type TransactionSortKey } from "@/features/khata/lib/transaction-sort";
 import { useUdhaarStats } from "@/features/khata/hooks/use-udhaar-stats";
 import { debtBalances, debtKey, debtLabel, debtSign } from "@/features/khata/lib/debt";
@@ -59,10 +59,10 @@ export default function UdhaarKhataScreen() {
     const addParty = useKhataStore((s) => s.addParty);
     const stats = useUdhaarStats();
 
-    const [filter, setFilter] = useState<Filter>("all");
-    const [q, setQ] = useState("");
-    const [sortKey, setSortKey] = useState<TransactionSortKey>("date_desc");
-    const [sortOpen, setSortOpen] = useState(false);
+    const { filter, setFilter, q, setQ, sortKey, setSortKey, sortOpen, setSortOpen, search, sorted, resetKey } = useListControls<
+        Filter,
+        TransactionSortKey
+    >("all", "date_desc");
     const [exportOpen, setExportOpen] = useState(false);
     const [showStats, setShowStats] = useState(false); // chart is hidden until the user asks
     const [guideOpen, setGuideOpen] = useState(false)
@@ -100,19 +100,16 @@ export default function UdhaarKhataScreen() {
     );
 
     const shown = useMemo(() => {
-        const k = q.trim().toLowerCase();
         return debtEntries
             .filter((e) => {
                 const s = debtSign(e);
                 return (
                     (filter === "all" || (filter === "gave" ? s > 0 : s < 0)) &&
-                    (!k || `${e.subject} ${debtLabel(e.categoryId)} ${e.description ?? ""}`.toLowerCase().includes(k))
+                    (!search || `${e.subject} ${debtLabel(e.categoryId)} ${e.description ?? ""}`.toLowerCase().includes(search))
                 );
             })
             .sort(TRANSACTION_COMPARATORS[sortKey]);
-    }, [debtEntries, filter, q, sortKey]);
-
-    const { page: safePage, setPage, pageRows } = usePagedList(shown, PAGE_SIZE, `${filter}|${q}|${sortKey}`);
+    }, [debtEntries, filter, search, sortKey]);
 
     const startEntry = (s: 1 | -1) => {
         setSign(s);
@@ -161,13 +158,12 @@ export default function UdhaarKhataScreen() {
                 }}
             />
 
-            <FlatList
-                data={pageRows}
-                keyExtractor={(e) => e.id}
-                keyboardShouldPersistTaps="handled"
-                // contentContainerStyle={{ paddingBottom: 104 }} // room for the sticky action bar
-                contentContainerStyle={{ paddingBottom: 110 }} // room for the sticky action bar
-                ListHeaderComponent={
+            <PagedList
+                rows={shown}
+                resetKey={resetKey}
+                keyOf={(e) => e.id}
+                bottomPadding={110} // room for the sticky action bar
+                header={
                     <View>
                         <DataModeBar />
                         <KhataBackupPanel compact />
@@ -229,19 +225,13 @@ export default function UdhaarKhataScreen() {
                             onQueryChange={setQ}
                             searchPlaceholder={t("udhaar.list.search")}
                             action={
-                                <SortButton active={sortKey !== "date_desc"} onPress={() => setSortOpen(true)} label={t("udhaar.a11y.sort")} />
+                                <SortButton active={sorted} onPress={() => setSortOpen(true)} label={t("udhaar.a11y.sort")} />
                             }
                         />
                     </View>
                 }
-                ListEmptyComponent={
-                    <View className="mx-4 rounded-b-brand-16 border-x border-b border-t border-border-clr bg-white px-4 py-8">
-                        <Text className="text-center font-jakarta text-sm leading-5 text-text-secondary-muted">
-                            {debtEntries.length === 0 ? t("udhaar.list.empty") : t("udhaar.list.noMatch")}
-                        </Text>
-                    </View>
-                }
-                renderItem={({ item }) => (
+                emptyText={debtEntries.length === 0 ? t("udhaar.list.empty") : t("udhaar.list.noMatch")}
+                renderRow={(item) => (
                     <TransactionRow
                         entry={item}
                         categoryLabel={debtLabel(item.categoryId)}
@@ -251,13 +241,6 @@ export default function UdhaarKhataScreen() {
                         inSection
                     />
                 )}
-                ListFooterComponent={
-                    <View className="mx-4 min-h-3 rounded-b-brand-16 border-x border-b border-border-clr bg-white">
-                        {shown.length > 0 ? (
-                            <PaginationBar page={safePage} pageSize={PAGE_SIZE} total={shown.length} onChange={setPage} />
-                        ) : null}
-                    </View>
-                }
             />
 
             {/* sticky primary actions (the tab bar below already owns the bottom inset) */}
