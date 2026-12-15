@@ -28,12 +28,13 @@ export function SignOutSheet({ visible, onClose }: { visible: boolean; onClose: 
     const { t: tc } = useTranslation("common");
     const logout = useLogout();
     const phone = useAuthStore((s) => s.phone);
-    const businessIds = useBusinessStore((s) => s.businesses.map((b) => b.id));
+    const businesses = useBusinessStore((s) => s.businesses);
     const data = useKhataStore((s) => s.data);
     const enrolledPhone = useBiometricStore((s) => s.enrolledPhone);
     const disableBiometric = useBiometricStore((s) => s.disable);
     const [confirmErase, setConfirmErase] = useState(false);
 
+    const businessIds = businesses.map((b) => b.id);
     const local = businessIds.map((id) => data[id] ?? EMPTY_LOCAL);
     const counts = {
         entries: local.reduce((n, d) => n + d.entries.length, 0),

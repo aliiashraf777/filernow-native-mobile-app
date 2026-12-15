@@ -64,6 +64,7 @@ Docs: https://docs.expo.dev/eas/index.md
 - Never read or write `ref.current` in render. Lazy-init with `const [x] = useState(() => new X())`.
 - Never define components inside components.
 - No impure calls in render (Date.now, Math.random).
+- A store selector returns stored values only. Never `.map`, `.filter`, `{}` or `[]` inside `useXStore((s) => ...)`: select the slice, derive in render (`npm run check:selectors`).
 - Don't add useMemo/useCallback by habit (React Compiler is on).
 - Never copy a snippet between files: re-derive variable names from the target file.
 - Done = `npm run check` exits 0. Paste its last lines. Per-file lint or partial checks do not count as done.

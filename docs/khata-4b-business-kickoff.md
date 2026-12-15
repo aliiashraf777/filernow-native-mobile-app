@@ -448,7 +448,7 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 
 ### 11.16 Pre-4B1 commit B: safe delete and sign out
 1. `lib/business-data.ts`: `registerBusinessPurger(fn)` and `purgeBusinessData(ids)`. `khata-store.ts` registers a cleaner that removes `data`, `remote`, `demoData` and `dataMode` for the business. Every new store that keys data by business (Business Khata from 4B1) must register one. Test `lib/__tests__/business-data.test.ts`.
-2. `auth/components/sign-out-sheet.tsx`: `SignOutSheet` with "Sign out, keep my data", "Back up first (Khata)" (opens the Khata tab) and "Sign out and erase this phone's data" (red, then a `ConfirmModal` with record, party and queue counts). Erase runs `purgeBusinessData` for the account's businesses, clears the PIN verifier and the fingerprint login for that phone, then logs out. Used by More and Settings; no `Alert.alert` left there.
+2. `auth/components/sign-out-sheet.tsx`: `SignOutSheet` with "Sign out, keep my data", "Back up first (Khata)" (opens the Khata tab) and "Sign out and erase this phone's data" (red, then a `ConfirmModal` with record, party and queue counts). Erase runs `purgeBusinessData` for the account's businesses, clears the PIN verifier and the fingerprint login for that phone, then logs out. Used by More and Settings; no `Alert.alert` left there. Fix 1: the sheet selects `businesses` and derives the ids in render (a selector that mapped looped forever and crashed More).
 3. More: Delete Business is `dimmed` (new `MoreRow` prop) and opens an info `ConfirmModal` (new `info` prop: info icon, one button). `business-store.deleteBusiness` is kept but not wired (comment points to TECH-DEBT 17). The old `deleteBusinessTitle`/`deleteBusinessMessage`/`businessDeleted`/`needOneBusiness` keys stay for stage 2.
 4. Locale keys: `auth.logout.*` (subtitle, message, keep, backupFirst, erase, eraseTitle, eraseMessage, eraseConfirm), `more.deleteBusinessUnavailable*`, `common.actions.ok`.
 
@@ -500,6 +500,7 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 9. Docs stay in sync: every phase or fix updates this file (sections 11 to 13), `TECH-DEBT.md` and any other doc in `docs/` it affects, in the same change. Every doc starts with its path comment.
 10. Phone data never depends on the network. Only syncing may: a 401 pauses sync and never signs out (pre-4B1 A).
 11. Every store that keys data by business id registers a cleaner with `registerBusinessPurger` (pre-4B1 B).
+12. Store selectors return stored values only; derive in render. Guarded by `scripts/check-selectors.mjs` in `npm run check` (Fix 1).
 
 ---
 
