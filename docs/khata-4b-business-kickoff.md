@@ -533,3 +533,4 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 | 9 | Web follow ups in section 7, plus: the web party screen and Daily need the settled part rule when the web adopts settlements. |
 | 10 | TECH-DEBT 20: sync retry safety waits on the backend's idempotency answer (question in the backend handoff). |
 | 11 | TECH-DEBT 12 remainder: account list on the login screen to switch accounts offline. TECH-DEBT 17 to 19: delete business API, encryption at rest, dark theme. |
+| 12 | Owner review of 15 Dec: phases P0 to P10 (project files `plan/4b-roadmap.md`), TECH-DEBT 23 to 33 (29 already closed by P2). |

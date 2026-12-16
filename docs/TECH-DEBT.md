@@ -3,6 +3,7 @@
 # Tech debt
 
 > Fix each item in its own small change. Numbers are stable: other docs refer to them ("TECH-DEBT 15"), so never renumber.
+> A closed item is struck through in the table and in its heading, and keeps its number.
 
 ## At a glance
 
@@ -16,7 +17,7 @@
 | 6 | Live card delete | Open | When the API ships it |
 | 7 | `entryPartyLinks` is phone only | Open | FastAPI phase |
 | 8 | Dashboard backup parser keeps mobile-only keys | Open | Web follow up |
-| N9 | Party form reset effect | Closed | 4B0 step 3 |
+| ~~N9~~ | ~~Party form reset effect~~ | Closed | 4B0 step 3 |
 | N10 | Dependency alerts, `xlsx` | Open | Before release |
 | 11 | Backup and restore test (Test 6) | How-to | Reference |
 | 12 | Login and offline unlock | Mostly done | Account switcher left |
@@ -29,7 +30,18 @@
 | 19 | Dark theme | Open | Before release |
 | 20 | Sync retry safety | Waiting on backend | After the backend answer |
 | 21 | Business Khata is phone only | Open | FastAPI phase |
-| 22 | Party list does not paginate | Open | Own change |
+| 22 | Party list does not paginate | Open | P5 |
+| 23 | Expo SDK patch updates and `expo-asset` peer | Open | Pre-4B2 (P6) |
+| 24 | Folder structure: Khata as one root, business switcher renamed | Open | Pre-4B2 (P8) |
+| 25 | Settlement edits from Udhaar | Open | Before 4B3 (P10) |
+| 26 | Architecture deep dive | Planned | After 4B6 |
+| 27 | Guide sheets are text heavy | Open | P4 |
+| 28 | Backend status in user-facing text | Open | P3 |
+| ~~29~~ | ~~Backup has no Save to device~~ | Closed | P2 (`de07c74`) |
+| 30 | No render smoke tests | Open | Pre-4B2 (P7) |
+| 31 | Business book ids | Open | P3 |
+| 32 | Party bulk import uses the old document picker | Open | P5 |
+| 33 | Restore lives only in the backup panel | Open | When a second screen restores |
 
 ---
 
@@ -66,7 +78,7 @@ When the API stores a party on income and expense entries, migrate the links and
 ### 8. Dashboard backup parser
 Extend it to keep the mobile-only `entryPartyLinks`, `pendingEntries` and `businessKhata` (since 4B1-1), then restore the cross-platform backup guide copy.
 
-### N9. Party form reset effect (closed)
+### ~~N9. Party form reset effect~~ (closed in 4B0 step 3)
 Closed in 4B0 step 3: the form body is keyed by party id and open count, with no reset effect.
 
 ### N10. Dependency alerts
@@ -129,4 +141,37 @@ Work on it once the backend side is decided.
 Since 4B1-1 the Business Khata store (`filernow-business-khata`) has no server sync. A lost phone loses it unless the user made a backup; the `businessKhata` backup key is the only copy off the phone. Add sync when the backend has the Business tables (FastAPI phase), using the same queue and `client_request_id` rules as Khata (and item 20).
 
 ### 22. Party list does not paginate (open)
-Found in 4B1-2. `party-list-screen.tsx` renders every party in one `FlatList`, against the AGENTS rule (10 per page). Move it onto `PagedList` (`khata/components/paged-list.tsx`); its header card and `PartyRow isLast` need a small change, so it is its own commit.
+Found in 4B1-2. `party-list-screen.tsx` renders every party in one `FlatList`, against the AGENTS rule (10 per page). Move it onto `PagedList` (`khata/components/paged-list.tsx`); its header card and `PartyRow isLast` need a small change, so it is its own commit (roadmap P5).
+
+### 23. Expo SDK patch updates and `expo-asset` peer (open)
+`npx expo-doctor` (15 Dec): `expo-audio` needs `expo-asset` installed directly, and 7 packages are a patch behind (expo 57.0.31 → ~57.0.34, expo-constants, expo-glass-effect, expo-linking, expo-router, expo-sharing, expo-splash-screen). Fix in its own commit: `npx expo install expo-asset`, then `npx expo install --fix`, then `npx expo-doctor` and a device run.
+
+### 24. Folder structure: Khata as one root, business switcher renamed (open)
+`features/business` (the business switcher) and `features/business-khata` read alike, and Daily and Udhaar files sit loose in `features/khata`. Make `features/khata` the root, with `daily/`, `udhaar/`, `business-khata/` and `party/` inside it and only shared Khata pieces at its top. Rename the switcher to `features/choose-business` with matching store and hook names. Own session, first in the pre-4B2 block (roadmap P8).
+
+### 25. Settlement edits from Udhaar (open)
+Found in the owner's 4B1 test: a Daily income of 500 settled 50 of Ali's 18,000. Editing the settlement in Udhaar to 700 saved it, and the Daily row then showed "+Rs 500, Rs 700 to udhaar", which is impossible. Rules to build: a settlement can never exceed its Daily payment (and `settlementCap`); in Udhaar a settlement row shows which Daily entry paid it, and editing it opens that Daily entry; delete stays as it is. Tests for every case first.
+
+### 26. Architecture deep dive (planned, after Business Khata)
+A plain-language walkthrough with diagrams of: the Khata stores and their roles; safe Delete Business and sign out (keep or erase); offline unlock; lock pause; expired session.
+
+### 27. Guide sheets are text heavy (open)
+`GuideSteps` shows every step at once, and that reads as "too much". Redesign it as one short step at a time with next and back, progress dots and, where it helps, a small live example like the Udhaar guide. Keep one shared component so Party, offline unlock, Business and backup guides all improve together.
+
+### 28. Backend status in user-facing text (open)
+The app never tells users about the server or the backend ("not on the server yet"). It speaks about their benefit instead ("Back up to use your records on another phone"). "Coming soon" stays on features that aren't built yet: it tells the user it isn't broken. Applies to every screen and guide.
+
+### ~~29. Backup has no Save to device~~ (closed in P2, `de07c74`)
+Back up now offers Save to device (remembered folder), Share and Change folder, like export, and Restore opens in the saved folder when there is one (kickoff 11.21). P2b added the same choices to the Sign out sheet (11.22).
+
+### 30. No render smoke tests (open)
+`npm run check` never renders a screen, so a render loop (the More screen crash, fixed in `f0233ff`) passed every check. Add React Native Testing Library and one test that opens each main screen.
+
+### 31. Business book ids (open)
+`BOOK_TABS` uses `stock`, `bills`, `cash`. Rename to `stockbook`, `billbook`, `cashbook` (ids, locale keys, export file names) before the books are built.
+
+### 32. Party bulk import uses the old document picker (open)
+Backup restore now uses `File.pickFileAsync` from `expo-file-system`, but the party CSV bulk import still uses `expo-document-picker`. Move it to the same picker, then remove `expo-document-picker` from package.json if nothing else uses it. Settled in P5, which already works on the party screens.
+
+### 33. Restore lives only in the backup panel (open)
+Back up is a shared hook (`useKhataBackup`), Restore is not: its pick, parse and confirm steps sit inside `KhataBackupPanel`. Fine while the panel is the only place that restores. Extract a `useKhataRestore` hook the day a second screen needs it.
