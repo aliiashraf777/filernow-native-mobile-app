@@ -10,7 +10,7 @@ import { DateTimeFields } from "@/components/ui/date-time-fields";
 import { Field, FormButton, Input } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import { OptionSheet } from "@/components/ui/option-sheet";
-import { debtLabel, debtSign } from "@/features/khata/lib/debt";
+import { CURRENCY, debtLabel, debtSign } from "@/features/khata/lib/debt";
 import {
     DEBT_TYPE_META,
     type IExpenseEntry,
@@ -155,7 +155,7 @@ export function DebtEntrySheet({ visible, party, sign, editing, defaultCategoryI
                     <View className="flex-1">
                         <Field label={t("entry.amount")} required error={errors.amount} className="mb-0">
                             <Input
-                                prefix="Rs"
+                                prefix={CURRENCY}
                                 placeholder={t("entry.amountPlaceholder")}
                                 keyboardType="decimal-pad"
                                 value={amount}

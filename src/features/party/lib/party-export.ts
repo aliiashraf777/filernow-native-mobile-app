@@ -21,7 +21,7 @@ const isRtl = () => isAppLanguage(i18n.language) && getAppLanguage(i18n.language
 const head = (balanceKey: "balance" | "balanceSigned") => [x("date"), x("details"), x("gave"), x("got"), x(balanceKey)];
 
 const details = (r: LedgerRow) => [debtLabel(r.entry.categoryId), r.entry.description].filter(Boolean).join(" — ");
-const balLabel = (b: number) => (b === 0 ? "Rs 0" : `${pkr(Math.abs(b))} ${b > 0 ? x("get") : x("give")}`);
+const balLabel = (b: number) => (b === 0 ? pkr(0) : `${pkr(Math.abs(b))} ${b > 0 ? x("get") : x("give")}`);
 const rangeText = ({ from, to }: Range) =>
     from || to ? x("range", { from: from || x("start"), to: to || x("today") }) : x("allDates");
 const totals = (rows: LedgerRow[]) => ({

@@ -504,6 +504,10 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 2. Book ids (TECH-DEBT 31): `BOOK_TABS` is `stockbook`, `billbook`, `cashbook`; `business-khata.json` keys (`tabs`, `list.title`, `list.search`, `list.empty`, `export.title`) follow, export files are `business-<book>-<date>`, and the tab and guide labels read Stockbook, Billbook, Cashbook.
 3. Cards text (TECH-DEBT 1 part, 3 part): `cards-manager`, `card-form-sheet`, `transfer-sheet` and `atm-card` read `khata.daily.cards` (`form`, `move` blocks) in en, ur, ur-Latn. The demo card delete uses `ConfirmModal`. The subtitle's misspelt class `text-text-secondary-muter` is now `text-text-secondary-muted`.
 
+### 11.25 Roadmap P3b: currency symbol and the last Alert delete
+1. `khata/lib/debt.ts`: `CURRENCY` ("Rs") and `PKR_HIDDEN` ("Rs ••••"). `pkr`, the amount inputs (card form, transfer, detailed entry, debt entry, settlement toggle), the hidden balances (`balance-text`, `balance-overview`) and the party export's zero balance use them. A symbol, so not a locale key: it must match the amounts `pkr` prints.
+2. `notifications-sheet.tsx`: delete confirms in a `ConfirmModal` rendered next to the sheet (the sign out sheet pattern). TECH-DEBT 3 is closed: no delete uses `Alert.alert` now.
+
 ---
 
 ## 12. Rules added during 4B0 (also in AGENTS.md)
@@ -528,7 +532,7 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 | # | Item |
 |:-:|---|
 | 1 | TECH-DEBT 15: move `export-transactions-data.ts` and `party-export.ts` PDF CSS (raw hex) onto `pdfTableHtml` in 4B4. |
-| 2 | TECH-DEBT 3: the notifications delete still uses `Alert.alert` (cards-manager moved to `ConfirmModal` and i18n in P3). |
+| 2 | ~~TECH-DEBT 3~~: closed in P3b; every delete confirms in a `ConfirmModal`. |
 | 3 | TECH-DEBT 14 and 5: when the API can edit or delete server entries, cascade settlements there too. |
 | 4 | TECH-DEBT 13: the Daily "how it works" guide. Party and Business (first version, 4B1-3) are done; Business grows with each book. |
 | 5 | TECH-DEBT 7 and 8: `entryPartyLinks` is phone only; the dashboard backup parser must keep it and `pendingEntries`. |

@@ -4,8 +4,12 @@ import { DEBT_CATEGORY_TYPE, DEBT_TYPE_META, type DebtType, IExpenseEntry, type 
 import i18n from "@/i18n";
 import { entrySortKey } from "@/lib/date-format";
 
+/** The currency symbol. One place: amounts (`pkr`), amount inputs (`prefix`) and hidden balances all use it. */
+export const CURRENCY = "Rs";
+/** A balance hidden by the eye toggle. */
+export const PKR_HIDDEN = `${CURRENCY} ••••`;
 // Formats a raw numerical value into a standard Pakistani Rupee currency string layout with comma groups.
-export const pkr = (n: number) => `Rs ${n.toLocaleString("en-PK")}`;
+export const pkr = (n: number) => `${CURRENCY} ${n.toLocaleString("en-PK")}`;
 
 // Extracts the immutable financial direction modifier (+1, -1, or 0) based on the transaction category ID matrix.
 export function debtSign(e: Pick<IExpenseEntry, "kind" | "categoryId">): 1 | -1 | 0 {

@@ -8,6 +8,7 @@ import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Field, FormButton, Input } from "@/components/ui/form";
 import { GradientFill } from "@/components/ui/gradient-fill";
 import { AtmCard, GRADIENTS } from "@/features/khata/components/atm-card";
+import { CURRENCY } from "@/features/khata/lib/debt";
 import type { ICard } from "@/features/khata/types/types";
 import { cn } from "@/lib/cn";
 
@@ -98,7 +99,7 @@ export function CardFormSheet({ visible, card, onClose, onSubmit }: Props) {
             <View className="flex-row gap-3">
                 <View className="flex-1">
                     <Field label={t("balance")} hint={t("balanceHint")}>
-                        <Input prefix="Rs" placeholder="0" keyboardType="decimal-pad" value={balance} onChangeText={(text) => setBalance(text.replace(/[^0-9.]/g, ""))} />
+                        <Input prefix={CURRENCY} placeholder="0" keyboardType="decimal-pad" value={balance} onChangeText={(text) => setBalance(text.replace(/[^0-9.]/g, ""))} />
                     </Field>
                 </View>
                 <View className="flex-1">

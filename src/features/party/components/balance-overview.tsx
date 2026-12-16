@@ -4,7 +4,7 @@ import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
-import { pkr } from "@/features/khata/lib/debt";
+import { PKR_HIDDEN, pkr } from "@/features/khata/lib/debt";
 import { cn } from "@/lib/cn";
 import { colors } from "@/theme/tokens";
 
@@ -42,7 +42,7 @@ const EYE_OFF: SymbolViewProps["name"] = { ios: "eye.slash", android: "visibilit
 export function BalanceOverview({ get, give, getCount, giveCount, hidden, onToggleHidden }: Props) {
     const { t } = useTranslation("party", { keyPrefix: "balance" });
     const net = get - give;
-    const mask = (n: number) => (hidden ? "Rs ••••" : pkr(n));
+    const mask = (n: number) => (hidden ? PKR_HIDDEN : pkr(n));
 
     return (
         <View className="mx-4 mt-3 rounded-brand-16 border border-border-clr bg-white p-3">

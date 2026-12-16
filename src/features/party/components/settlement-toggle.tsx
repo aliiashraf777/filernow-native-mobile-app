@@ -8,7 +8,7 @@ import { Field, Input } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import { ToggleSwitch } from "@/components/ui/toggle-switch";
 import { DEBT_TYPE_META } from "@/features/khata/types/types";
-import { debtLabel, pkr, settlementCap, settlementDebtType } from "@/features/khata/lib/debt";
+import { CURRENCY, debtLabel, pkr, settlementCap, settlementDebtType } from "@/features/khata/lib/debt";
 import { cn } from "@/lib/cn";
 
 type Props = {
@@ -66,7 +66,7 @@ export function SettlementToggle({ kind, partyName, balance, amount, value, onCh
                 <>
                     <Field label={t("amountLabel")} hint={t("amountHint", { max: pkr(owed) })} className="mb-0 mt-3">
                         <Input
-                            prefix="Rs"
+                            prefix={CURRENCY}
                             placeholder={String(cap)}
                             keyboardType="decimal-pad"
                             value={settleAmount}

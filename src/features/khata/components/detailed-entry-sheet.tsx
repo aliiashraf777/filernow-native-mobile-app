@@ -11,7 +11,7 @@ import { Field, FormButton, Input } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
-import { balanceBefore, isSettlementOf, pkr } from "@/features/khata/lib/debt";
+import { CURRENCY, balanceBefore, isSettlementOf, pkr } from "@/features/khata/lib/debt";
 import { useKhataStore } from "@/features/khata/store/khata-store";
 import { type IExpenseEntry } from "@/features/khata/types/types";
 import { PartyFormSheet } from "@/features/party/components/party-form-sheet";
@@ -233,7 +233,7 @@ export function DetailedEntrySheet({ visible, kind, editing, onClose }: Props) {
                     <View className="flex-1">
                         <Field label={t("daily.entry.amount")} required error={errors.amount} className="mb-0">
                             <Input
-                                prefix="Rs"
+                                prefix={CURRENCY}
                                 placeholder={t("daily.entry.amountPlaceholder")}
                                 keyboardType="decimal-pad"
                                 value={amount}

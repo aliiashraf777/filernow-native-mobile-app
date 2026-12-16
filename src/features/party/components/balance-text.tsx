@@ -3,7 +3,7 @@
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
-import { pkr } from "@/features/khata/lib/debt";
+import { PKR_HIDDEN, pkr } from "@/features/khata/lib/debt";
 import { cn } from "@/lib/cn";
 
 export function BalanceText({ value, hidden }: { value: number; hidden?: boolean }) {
@@ -18,7 +18,7 @@ export function BalanceText({ value, hidden }: { value: number; hidden?: boolean
     return (
         <View className="items-end gap-0.5">
             <Text className={cn("font-jakarta-bold text-sm", t.amt)}>
-                {hidden ? "Rs ••••" : pkr(Math.abs(value))}
+                {hidden ? PKR_HIDDEN : pkr(Math.abs(value))}
             </Text>
             <View className={cn("rounded-full px-2 py-0.5", t.chipBg)}>
                 <Text className={cn("font-jakarta-medium text-[11px]", t.chipText)}>{t.label}</Text>

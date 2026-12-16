@@ -7,7 +7,7 @@ import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { ChipGroup } from "@/components/ui/chip-group";
 import { Field, FormButton, Input } from "@/components/ui/form";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
-import { pkr } from "@/features/khata/lib/debt";
+import { CURRENCY, pkr } from "@/features/khata/lib/debt";
 import { useKhataStore } from "@/features/khata/store/khata-store";
 
 type Props = { visible: boolean; onClose: () => void };
@@ -72,7 +72,7 @@ export function TransferSheet({ visible, onClose }: Props) {
                 required
                 hint={from ? t("available", { name: from.label, amount: pkr(from.balance) }) : undefined}
                 error={amount && tooMuch ? t("tooMuch", { amount: pkr(from?.balance ?? 0) }) : undefined}>
-                <Input prefix="Rs" placeholder={t("placeholder")} keyboardType="decimal-pad" value={amount} onChangeText={(text) => setAmount(text.replace(/[^0-9.]/g, ""))} />
+                <Input prefix={CURRENCY} placeholder={t("placeholder")} keyboardType="decimal-pad" value={amount} onChangeText={(text) => setAmount(text.replace(/[^0-9.]/g, ""))} />
             </Field>
         </BottomSheet>
     );

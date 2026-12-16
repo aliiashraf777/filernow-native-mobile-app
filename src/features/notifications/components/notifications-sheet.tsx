@@ -3,9 +3,10 @@
 import { BellOff } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { GradientFill, PRIMARY_GRADIENT } from "@/components/ui/gradient-fill";
 import { SheetSectionLabel } from "@/components/ui/sheet-section-label";
 import type { INotification } from "@/features/notifications/data/notifications";
@@ -87,17 +88,14 @@ export function NotificationsSheet({ visible, onClose }: Props) {
     const remove = useNotificationsStore((s) => s.remove);
     const unread = useUnreadCount();
     const [filter, setFilter] = useState<Filter>("all");
+    const [deleteId, setDeleteId] = useState<string | null>(null);
 
     // fresh list every time the sheet opens
     useEffect(() => {
         if (visible) refresh();
     }, [visible, refresh]);
 
-    const confirmDelete = (id: string) =>
-        Alert.alert(t("deleteTitle"), t("deleteMessage"), [
-            { text: t("common:actions.cancel"), style: "cancel" },
-            { text: t("common:actions.delete"), style: "destructive", onPress: () => remove(id) },
-        ]);
+    const confirmDelete = (id: string) => setDeleteId(id);
 
     const shown = items
         .filter((n) => matches(n, filter))
@@ -108,80 +106,94 @@ export function NotificationsSheet({ visible, onClose }: Props) {
     ].filter((g) => g.data.length > 0);
 
     return (
-        <BottomSheet
-            visible={visible}
-            onClose={onClose}
-            title={t("title")}
-            subtitle={t("subtitle")}
-            headerAction={
-                <Pressable
-                    onPress={markAllRead}
-                    disabled={unread === 0}
-                    accessibilityRole="button"
-                    hitSlop={8}
-                    className={cn("mt-1 active:opacity-70", unread === 0 && "opacity-40")}>
-                    <Text className="font-jakarta-semibold text-para-18 text-primary">{t("markAllRead")}</Text>
-                </Pressable>
-            }>
-            <View className="mb-3 flex-row gap-2" accessibilityRole="tablist">
-                {FILTERS.map((f) => (
-                    <FilterChip
-                        key={f}
-                        label={t(`filters.${f}`)}
-                        active={filter === f}
-                        count={f === "all" ? unread : undefined}
-                        onPress={() => setFilter(f)}
-                    />
-                ))}
-            </View>
-
-            {groups.length === 0 ? (
-                loading ? (
-                    <View className="items-center py-12">
-                        <ActivityIndicator color={colors.primary} />
-                    </View>
-                ) : error ? (
-                    <View className="items-center py-12">
-                        <Text className="text-center font-jakarta-medium text-para-base text-[#8A8285]">{error}</Text>
-                        <Pressable onPress={refresh} accessibilityRole="button" hitSlop={8} className="mt-3 active:opacity-70">
-                            <Text className="font-jakarta-semibold text-para-18 text-primary">{t("common:errors.retry")}</Text>
-                        </Pressable>
-                    </View>
-                ) : (
-                    <View className="items-center py-12">
-                        <BellOff size={32} color="#B5ADB0" strokeWidth={1.8} />
-                        <Text className="mt-3 font-jakarta-medium text-para-base text-[#8A8285]">
-                            {filter === "unread" ? t("caughtUp") : t("empty")}
-                        </Text>
-                    </View>
-                )
-            ) : (
-                <>
-                    {groups.map((g, i) => (
-                        <View key={g.title} className={cn(i > 0 && "mt-5")}>
-                            <SheetSectionLabel>{g.title}</SheetSectionLabel>
-                            <View className="gap-2">
-                                {g.data.map((n) => (
-                                    <NotificationCard key={n.id} item={n} onPress={markRead} onLongPress={confirmDelete} />
-                                ))}
-                            </View>
-                        </View>
+        <>
+            <BottomSheet
+                visible={visible}
+                onClose={onClose}
+                title={t("title")}
+                subtitle={t("subtitle")}
+                headerAction={
+                    <Pressable
+                        onPress={markAllRead}
+                        disabled={unread === 0}
+                        accessibilityRole="button"
+                        hitSlop={8}
+                        className={cn("mt-1 active:opacity-70", unread === 0 && "opacity-40")}>
+                        <Text className="font-jakarta-semibold text-para-18 text-primary">{t("markAllRead")}</Text>
+                    </Pressable>
+                }>
+                <View className="mb-3 flex-row gap-2" accessibilityRole="tablist">
+                    {FILTERS.map((f) => (
+                        <FilterChip
+                            key={f}
+                            label={t(`filters.${f}`)}
+                            active={filter === f}
+                            count={f === "all" ? unread : undefined}
+                            onPress={() => setFilter(f)}
+                        />
                     ))}
-                    {hasMore ? (
-                        <Pressable
-                            onPress={loadMore}
-                            disabled={loading}
-                            accessibilityRole="button"
-                            className="mt-4 h-11 items-center justify-center active:opacity-70">
-                            {loading ? (
-                                <ActivityIndicator color={colors.primary} />
-                            ) : (
-                                <Text className="font-jakarta-semibold text-para-18 text-primary">{t("loadMore")}</Text>
-                            )}
-                        </Pressable>
-                    ) : null}
-                </>
-            )}
-        </BottomSheet>
+                </View>
+
+                {groups.length === 0 ? (
+                    loading ? (
+                        <View className="items-center py-12">
+                            <ActivityIndicator color={colors.primary} />
+                        </View>
+                    ) : error ? (
+                        <View className="items-center py-12">
+                            <Text className="text-center font-jakarta-medium text-para-base text-[#8A8285]">{error}</Text>
+                            <Pressable onPress={refresh} accessibilityRole="button" hitSlop={8} className="mt-3 active:opacity-70">
+                                <Text className="font-jakarta-semibold text-para-18 text-primary">{t("common:errors.retry")}</Text>
+                            </Pressable>
+                        </View>
+                    ) : (
+                        <View className="items-center py-12">
+                            <BellOff size={32} color="#B5ADB0" strokeWidth={1.8} />
+                            <Text className="mt-3 font-jakarta-medium text-para-base text-[#8A8285]">
+                                {filter === "unread" ? t("caughtUp") : t("empty")}
+                            </Text>
+                        </View>
+                    )
+                ) : (
+                    <>
+                        {groups.map((g, i) => (
+                            <View key={g.title} className={cn(i > 0 && "mt-5")}>
+                                <SheetSectionLabel>{g.title}</SheetSectionLabel>
+                                <View className="gap-2">
+                                    {g.data.map((n) => (
+                                        <NotificationCard key={n.id} item={n} onPress={markRead} onLongPress={confirmDelete} />
+                                    ))}
+                                </View>
+                            </View>
+                        ))}
+                        {hasMore ? (
+                            <Pressable
+                                onPress={loadMore}
+                                disabled={loading}
+                                accessibilityRole="button"
+                                className="mt-4 h-11 items-center justify-center active:opacity-70">
+                                {loading ? (
+                                    <ActivityIndicator color={colors.primary} />
+                                ) : (
+                                    <Text className="font-jakarta-semibold text-para-18 text-primary">{t("loadMore")}</Text>
+                                )}
+                            </Pressable>
+                        ) : null}
+                    </>
+                )}
+            </BottomSheet>
+            <ConfirmModal
+                visible={deleteId !== null}
+                title={t("deleteTitle")}
+                message={t("deleteMessage")}
+                cancelLabel={t("common:actions.cancel")}
+                confirmLabel={t("common:actions.delete")}
+                destructive
+                onClose={() => setDeleteId(null)}
+                onConfirm={() => {
+                    if (deleteId) remove(deleteId);
+                }}
+            />
+        </>
     );
 }

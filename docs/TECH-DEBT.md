@@ -11,7 +11,7 @@
 |:-:|---|---|---|
 | 1 | Hardcoded text → i18n | Open | Own change |
 | 2 | Raw hex colours → tokens | Open | Own change, before 19 |
-| 3 | `Alert.alert` deletes → `ConfirmModal` | Partly done | notifications-sheet left (P3b) |
+| ~~3~~ | ~~`Alert.alert` deletes → `ConfirmModal`~~ | Closed | P3b |
 | 4 | Stale comments in `khata-store.ts` | Open | Own change |
 | 5 | Live entry edit and delete | Open | When the API ships it |
 | 6 | Live card delete | Open | When the API ships it |
@@ -43,6 +43,7 @@
 | 32 | Party bulk import uses the old document picker | Open | P5 |
 | 33 | Restore lives only in the backup panel | Open | When a second screen restores |
 | 34 | Home Khata tiles use old book ids | Open | Home sessions, after Khata |
+| 35 | One currency for the whole app | Open | When a business can use a currency other than PKR |
 
 ---
 
@@ -50,15 +51,15 @@
 
 ### 1. Hardcoded text → i18n
 `chart-card`, `trend-chart`, `category-breakdown`, `cards-balance-chart`, `KHATA_LABELS` (khata/types), `export-transactions-data` headers, `date-time-field` placeholder, `stack-header` label.
-Done in P3: `cards-manager`, `card-form-sheet`, `transfer-sheet`, `atm-card` (keys under `khata.daily.cards`). The `Rs` input prefix (5 places) is still hardcoded (P3b).
+Done in P3: `cards-manager`, `card-form-sheet`, `transfer-sheet`, `atm-card` (keys under `khata.daily.cards`). P3b: `Rs` is a currency symbol, not a word, so it is one constant, `CURRENCY` in `khata/lib/debt.ts`, used by `pkr`, the 5 amount inputs and `PKR_HIDDEN` (hidden balances); not a locale key.
 
 ### 2. Raw hex colours → tokens
 `more-screen`, `notification-card`, assistant panel, `app-tab-bar`.
 
-### 3. `Alert.alert` deletes → `ConfirmModal` (partly done)
+### ~~3. `Alert.alert` deletes → `ConfirmModal`~~ (closed in P3b)
 1. Done: Daily and Udhaar entry deletes (4B0, `DeleteEntryModal`); logout in More and Settings (pre-4B1 B, `SignOutSheet`).
 2. Done in P3: the demo card delete in `cards-manager` (`ConfirmModal`).
-3. Open: `notifications-sheet` delete still uses `Alert.alert`. (The app lock "change number" prompt is not a delete and stays.)
+3. Done in P3b: the notifications delete (`notifications-sheet`, a `ConfirmModal` next to the sheet). (The app lock "change number" prompt is not a delete and stays.)
 
 ### 4. Stale comments in `khata-store.ts`
 Some comments are out of date: demo data is persisted now.
@@ -183,3 +184,6 @@ Back up is a shared hook (`useKhataBackup`), Restore is not: its pick, parse and
 
 ### 34. Home Khata tiles use old book ids (open)
 `home/data/services.ts` (`KHATA_SERVICES`) still names the tiles `cash`, `stock`, `bills`, and they don't open the Business books yet. P3 renamed the books to `stockbook`, `billbook`, `cashbook`. Line the tiles up with those ids and link them in the dedicated Home sessions after Khata is complete.
+
+### 35. One currency for the whole app (open)
+P3b put the symbol in one constant, `CURRENCY` ("Rs") in `khata/lib/debt.ts`, used by `pkr`, the amount inputs and hidden balances. The currency picker has its own list in `business/data/business-options.ts` (`{ code: "PKR", symbol: "Rs" }`), and a business stores its `currency` code, but amounts ignore it. For real multi currency: read the symbol from the active business's currency through that list, pass it to `pkr` (or a `useMoney()` hook) and the inputs, and decide how exports and totals behave when businesses differ.
