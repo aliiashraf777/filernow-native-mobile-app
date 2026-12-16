@@ -2,6 +2,7 @@
 
 import { SymbolView } from "expo-symbols";
 import { Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 
 import { GradientFill } from "@/components/ui/gradient-fill";
 import { pkr } from "@/features/khata/lib/debt";
@@ -26,6 +27,7 @@ export type AtmCardData = Partial<Pick<ICard, "label" | "balance" | "last4" | "e
 };
 
 export function AtmCard({ card, className }: { card: AtmCardData; className?: string }) {
+    const { t } = useTranslation("khata", { keyPrefix: "daily.cards" });
     return (
         <View className={cn("w-full max-w-[355px] self-center overflow-hidden rounded-[14px]", className)} style={{ aspectRatio: 100 / 55 }}>
             <GradientFill colors={GRADIENTS[card.gradient]} />
@@ -50,7 +52,7 @@ export function AtmCard({ card, className }: { card: AtmCardData; className?: st
                         <GradientFill colors={GOLD} />
                     </View>
                     <View className="items-end">
-                        <Text className="font-jakarta text-[9px] uppercase tracking-widest text-white/60">Balance</Text>
+                        <Text className="font-jakarta text-[9px] uppercase tracking-widest text-white/60">{t("balance")}</Text>
                         <Text className="font-jakarta-semibold text-[15px] text-white">{pkr(card.balance ?? 0)}</Text>
                     </View>
                 </View>
@@ -61,7 +63,7 @@ export function AtmCard({ card, className }: { card: AtmCardData; className?: st
 
                 <View className="flex-row items-end justify-between">
                     <View>
-                        <Text className="font-jakarta text-[8px] uppercase tracking-widest text-white/60">Valid thru</Text>
+                        <Text className="font-jakarta text-[8px] uppercase tracking-widest text-white/60">{t("validThru")}</Text>
                         <Text className="font-jakarta-medium text-xs text-white">{expiry(card)}</Text>
                     </View>
                     <View className="flex-row items-center">

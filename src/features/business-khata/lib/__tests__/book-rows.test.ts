@@ -33,26 +33,26 @@ const data: BusinessKhataData = {
 
 describe("bookRows", () => {
     it("lists stock newest update first with supplier and sell rate", () => {
-        const rows = bookRows("stock", data, labels);
+        const rows = bookRows("stockbook", data, labels);
         expect(rows.map((r) => r.title)).toEqual(["Rice", "Sugar"]);
         expect(rows[1]).toMatchObject({ subtitle: "Ali Traders", value: "Rs 160", tone: "neutral" });
     });
 
     it("lists bills newest first with walk in for no party", () => {
-        const rows = bookRows("bills", data, labels);
+        const rows = bookRows("billbook", data, labels);
         expect(rows.map((r) => r.title)).toEqual(["PUR 0001", "INV 0001"]);
         expect(rows[0]).toMatchObject({ subtitle: "Ali Traders · 2026-02-05", value: "Purchase", tone: "out" });
         expect(rows[1].subtitle).toBe("Walk in · 2026-02-03");
     });
 
     it("lists cash with sign, method (cash when missing) and category fallback", () => {
-        const rows = bookRows("cash", data, labels);
+        const rows = bookRows("cashbook", data, labels);
         expect(rows[0]).toMatchObject({ title: "Other", subtitle: "2026-02-02 10:30 · JazzCash", value: "-Rs 700", tone: "out" });
         expect(rows[1]).toMatchObject({ title: "Sale", subtitle: "2026-02-01 · Cash", value: "+Rs 1,500", tone: "in" });
     });
 
     it("searches title and subtitle", () => {
-        const rows = bookRows("bills", data, labels);
+        const rows = bookRows("billbook", data, labels);
         expect(searchRows(rows, "ali").map((r) => r.id)).toEqual(["b2"]);
         expect(searchRows(rows, "")).toHaveLength(2);
     });

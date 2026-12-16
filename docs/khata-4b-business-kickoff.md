@@ -477,7 +477,7 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 ### 11.20 4B1-3: Business screen
 1. Route `app/(tabs)/khata/business.tsx` is now a thin export of `business-khata/screens/business-khata-screen.tsx` (the placeholder is gone).
 2. The screen: header with a guide button and export; list header with `DataModeBar`, compact `KhataBackupPanel`, `PhoneOnlyNote` (S4), `SegmentedTabs` (Stock, Bills, Cash) and `TransactionListHeader` (title, count, search; no filter chips yet). Rows through `PagedList`, 10 per page; the search resets when the tab changes.
-3. `business-khata/lib/book-rows.ts`: `BOOK_TABS`, `bookRows(tab, data, labels)` (stock by last update, bills and cash newest first; walk in for a bill with no party; cash shows sign, method with cash as the default, category or "Uncategorized"), `searchRows`. Pure: names and words come in through `BookLabels`. Test `book-rows.test.ts`.
+3. `business-khata/lib/book-rows.ts`: `BOOK_TABS` (`stockbook`, `billbook`, `cashbook` since P3), `bookRows(tab, data, labels)` (stock by last update, bills and cash newest first; walk in for a bill with no party; cash shows sign, method with cash as the default, category or "Uncategorized"), `searchRows`. Pure: names and words come in through `BookLabels`. Test `book-rows.test.ts`.
 4. `business-khata/lib/book-export.ts`: `bookExporters(build)` for PDF (`pdfTableHtml`), XLSX and CSV with three columns (name, details, amount). Each book gets its own columns in 4B2 to 4B4.
 5. `BookRowItem` (shared first row), `PhoneOnlyNote`, `BusinessKhataGuideSheet` (5 steps on `GuideSteps`).
 6. `components/ui/segmented-tabs.tsx`: `SegmentedTabs`, extracted from `PartyViewTabs`, which now uses it.
@@ -498,6 +498,11 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 
 ### 11.23 Roadmap P2c: blank business backup
 1. `useKhataBackup` no longer counts server categories when it decides "nothing to back up". Every account gets the server's default categories, so a new Live business looked non-empty and Back up opened the sheet. Now: entries, parties, cards, phone-made categories and Business Khata decide. Categories still go into a backup that has entries.
+
+### 11.24 Roadmap P3: wording and names
+1. No backend status in the app (TECH-DEBT 28): the Business guide's step 4, `toast.categoryUnavailable`, `backup.phoneOnlyCard`, `backup.guide.note`, `sync.button` ("Sync Khata"), `sync.completed`, `sync.cardUnavailable`, and Delete Business (`more.deleteBusinessUnavailableTitle` "Coming soon" and its message) speak about the user's records, not the server. "Coming soon" notes stay.
+2. Book ids (TECH-DEBT 31): `BOOK_TABS` is `stockbook`, `billbook`, `cashbook`; `business-khata.json` keys (`tabs`, `list.title`, `list.search`, `list.empty`, `export.title`) follow, export files are `business-<book>-<date>`, and the tab and guide labels read Stockbook, Billbook, Cashbook.
+3. Cards text (TECH-DEBT 1 part, 3 part): `cards-manager`, `card-form-sheet`, `transfer-sheet` and `atm-card` read `khata.daily.cards` (`form`, `move` blocks) in en, ur, ur-Latn. The demo card delete uses `ConfirmModal`. The subtitle's misspelt class `text-text-secondary-muter` is now `text-text-secondary-muted`.
 
 ---
 
@@ -523,7 +528,7 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 | # | Item |
 |:-:|---|
 | 1 | TECH-DEBT 15: move `export-transactions-data.ts` and `party-export.ts` PDF CSS (raw hex) onto `pdfTableHtml` in 4B4. |
-| 2 | TECH-DEBT 3: cards-manager delete still uses `Alert.alert` (and has a hardcoded Roman Urdu string, TECH-DEBT 1). |
+| 2 | TECH-DEBT 3: the notifications delete still uses `Alert.alert` (cards-manager moved to `ConfirmModal` and i18n in P3). |
 | 3 | TECH-DEBT 14 and 5: when the API can edit or delete server entries, cascade settlements there too. |
 | 4 | TECH-DEBT 13: the Daily "how it works" guide. Party and Business (first version, 4B1-3) are done; Business grows with each book. |
 | 5 | TECH-DEBT 7 and 8: `entryPartyLinks` is phone only; the dashboard backup parser must keep it and `pendingEntries`. |

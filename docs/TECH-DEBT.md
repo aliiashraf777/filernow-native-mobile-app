@@ -11,7 +11,7 @@
 |:-:|---|---|---|
 | 1 | Hardcoded text → i18n | Open | Own change |
 | 2 | Raw hex colours → tokens | Open | Own change, before 19 |
-| 3 | `Alert.alert` deletes → `ConfirmModal` | Partly done | cards-manager left |
+| 3 | `Alert.alert` deletes → `ConfirmModal` | Partly done | notifications-sheet left (P3b) |
 | 4 | Stale comments in `khata-store.ts` | Open | Own change |
 | 5 | Live entry edit and delete | Open | When the API ships it |
 | 6 | Live card delete | Open | When the API ships it |
@@ -36,26 +36,29 @@
 | 25 | Settlement edits from Udhaar | Open | Before 4B3 (P10) |
 | 26 | Architecture deep dive | Planned | After 4B6 |
 | 27 | Guide sheets are text heavy | Open | P4 |
-| 28 | Backend status in user-facing text | Open | P3 |
+| ~~28~~ | ~~Backend status in user-facing text~~ | Closed | P3 |
 | ~~29~~ | ~~Backup has no Save to device~~ | Closed | P2 (`de07c74`) |
 | 30 | No render smoke tests | Open | Pre-4B2 (P7) |
-| 31 | Business book ids | Open | P3 |
+| ~~31~~ | ~~Business book ids~~ | Closed | P3 |
 | 32 | Party bulk import uses the old document picker | Open | P5 |
 | 33 | Restore lives only in the backup panel | Open | When a second screen restores |
+| 34 | Home Khata tiles use old book ids | Open | Home sessions, after Khata |
 
 ---
 
 ## Details
 
 ### 1. Hardcoded text → i18n
-`chart-card`, `trend-chart`, `category-breakdown`, `cards-balance-chart`, `cards-manager`, `card-form-sheet`, `transfer-sheet`, `KHATA_LABELS` (khata/types), `export-transactions-data` headers, `date-time-field` placeholder, `stack-header` label.
+`chart-card`, `trend-chart`, `category-breakdown`, `cards-balance-chart`, `KHATA_LABELS` (khata/types), `export-transactions-data` headers, `date-time-field` placeholder, `stack-header` label.
+Done in P3: `cards-manager`, `card-form-sheet`, `transfer-sheet`, `atm-card` (keys under `khata.daily.cards`). The `Rs` input prefix (5 places) is still hardcoded (P3b).
 
 ### 2. Raw hex colours → tokens
 `more-screen`, `notification-card`, assistant panel, `app-tab-bar`.
 
 ### 3. `Alert.alert` deletes → `ConfirmModal` (partly done)
 1. Done: Daily and Udhaar entry deletes (4B0, `DeleteEntryModal`); logout in More and Settings (pre-4B1 B, `SignOutSheet`).
-2. Open: `cards-manager` still uses `Alert.alert`.
+2. Done in P3: the demo card delete in `cards-manager` (`ConfirmModal`).
+3. Open: `notifications-sheet` delete still uses `Alert.alert`. (The app lock "change number" prompt is not a delete and stays.)
 
 ### 4. Stale comments in `khata-store.ts`
 Some comments are out of date: demo data is persisted now.
@@ -158,8 +161,9 @@ A plain-language walkthrough with diagrams of: the Khata stores and their roles;
 ### 27. Guide sheets are text heavy (open)
 `GuideSteps` shows every step at once, and that reads as "too much". Redesign it as one short step at a time with next and back, progress dots and, where it helps, a small live example like the Udhaar guide. Keep one shared component so Party, offline unlock, Business and backup guides all improve together.
 
-### 28. Backend status in user-facing text (open)
+### ~~28. Backend status in user-facing text~~ (closed in P3)
 The app never tells users about the server or the backend ("not on the server yet"). It speaks about their benefit instead ("Back up to use your records on another phone"). "Coming soon" stays on features that aren't built yet: it tells the user it isn't broken. Applies to every screen and guide.
+P3 rewrote: the Business guide's "Saved on this phone" step, the category toast, the restored card note, the sync button and its done toast, the "card on this phone only" message, the backup guide note, and Delete Business (now "Coming soon"). Kept on purpose: network errors ("Can't reach the server") and the offline unlock guide, which explain sign in and need the word.
 
 ### ~~29. Backup has no Save to device~~ (closed in P2, `de07c74`)
 Back up now offers Save to device (remembered folder), Share and Change folder, like export, and Restore opens in the saved folder when there is one (kickoff 11.21). P2b added the same choices to the Sign out sheet (11.22).
@@ -167,11 +171,15 @@ Back up now offers Save to device (remembered folder), Share and Change folder, 
 ### 30. No render smoke tests (open)
 `npm run check` never renders a screen, so a render loop (the More screen crash, fixed in `f0233ff`) passed every check. Add React Native Testing Library and one test that opens each main screen.
 
-### 31. Business book ids (open)
+### ~~31. Business book ids~~ (closed in P3)
 `BOOK_TABS` uses `stock`, `bills`, `cash`. Rename to `stockbook`, `billbook`, `cashbook` (ids, locale keys, export file names) before the books are built.
+P3: ids, locale keys and export file names (`business-stockbook-<date>`) renamed; the tab labels now read Stockbook, Billbook and Cashbook, as in the kickoff.
 
 ### 32. Party bulk import uses the old document picker (open)
 Backup restore now uses `File.pickFileAsync` from `expo-file-system`, but the party CSV bulk import still uses `expo-document-picker`. Move it to the same picker, then remove `expo-document-picker` from package.json if nothing else uses it. Settled in P5, which already works on the party screens.
 
 ### 33. Restore lives only in the backup panel (open)
 Back up is a shared hook (`useKhataBackup`), Restore is not: its pick, parse and confirm steps sit inside `KhataBackupPanel`. Fine while the panel is the only place that restores. Extract a `useKhataRestore` hook the day a second screen needs it.
+
+### 34. Home Khata tiles use old book ids (open)
+`home/data/services.ts` (`KHATA_SERVICES`) still names the tiles `cash`, `stock`, `bills`, and they don't open the Business books yet. P3 renamed the books to `stockbook`, `billbook`, `cashbook`. Line the tiles up with those ids and link them in the dedicated Home sessions after Khata is complete.

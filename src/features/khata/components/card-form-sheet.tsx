@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Field, FormButton, Input } from "@/components/ui/form";
@@ -10,11 +11,7 @@ import { AtmCard, GRADIENTS } from "@/features/khata/components/atm-card";
 import type { ICard } from "@/features/khata/types/types";
 import { cn } from "@/lib/cn";
 
-const GRADIENT_OPTIONS: { key: ICard["gradient"]; label: string }[] = [
-    { key: "primary", label: "Red" },
-    { key: "secondary", label: "Green" },
-    { key: "dark", label: "Dark" },
-];
+const GRADIENT_OPTIONS: ICard["gradient"][] = ["primary", "secondary", "dark"];
 
 type Props = {
     visible: boolean;
@@ -25,6 +22,7 @@ type Props = {
 };
 
 export function CardFormSheet({ visible, card, onClose, onSubmit }: Props) {
+    const { t } = useTranslation("khata", { keyPrefix: "daily.cards.form" });
     const [label, setLabel] = useState("");
     const [balance, setBalance] = useState("");
     const [last4, setLast4] = useState("");
@@ -77,9 +75,9 @@ export function CardFormSheet({ visible, card, onClose, onSubmit }: Props) {
             visible={visible}
             onClose={onClose}
             heightRatio={0.85}
-            title={card ? "Card Edit Karein" : "Naya Card Add Karein"}
-            subtitle="Bank ya wallet ka card, balance yahan track hoga"
-            footer={<FormButton label={card ? "Update Karein" : "Card Save Karein"} disabled={!valid || saving} onPress={submit} />}>
+            title={card ? t("editTitle") : t("addTitle")}
+            subtitle={t("subtitle")}
+            footer={<FormButton label={card ? t("update") : t("save")} disabled={!valid || saving} onPress={submit} />}>
             <View className="mb-4 rounded-brand-12 bg-page-bg p-3">
                 <AtmCard
                     card={{
@@ -93,50 +91,50 @@ export function CardFormSheet({ visible, card, onClose, onSubmit }: Props) {
                 />
             </View>
 
-            <Field label="Bank / Card ka naam" required hint={locked ? "Naam abhi badla nahi ja sakta" : "jaise: Meezan Bank, JazzCash"}>
+            <Field label={t("name")} required hint={locked ? t("nameLocked") : t("nameHint")}>
                 <Input placeholder="Meezan Bank" value={label} onChangeText={setLabel} maxLength={24} autoCorrect={false} editable={!locked} />
             </Field>
 
             <View className="flex-row gap-3">
                 <View className="flex-1">
-                    <Field label="Maujooda balance" hint="Abhi card mein kitne paise hain">
-                        <Input prefix="Rs" placeholder="0" keyboardType="decimal-pad" value={balance} onChangeText={(t) => setBalance(t.replace(/[^0-9.]/g, ""))} />
+                    <Field label={t("balance")} hint={t("balanceHint")}>
+                        <Input prefix="Rs" placeholder="0" keyboardType="decimal-pad" value={balance} onChangeText={(text) => setBalance(text.replace(/[^0-9.]/g, ""))} />
                     </Field>
                 </View>
                 <View className="flex-1">
-                    <Field label="Aakhri 4 digits" required hint="Poora number na likhein">
-                        <Input placeholder="1289" keyboardType="number-pad" maxLength={4} value={last4} onChangeText={(t) => setLast4(t.replace(/\D/g, ""))} editable={!locked} />
+                    <Field label={t("last4")} required hint={t("last4Hint")}>
+                        <Input placeholder="1289" keyboardType="number-pad" maxLength={4} value={last4} onChangeText={(text) => setLast4(text.replace(/\D/g, ""))} editable={!locked} />
                     </Field>
                 </View>
             </View>
 
             <View className="flex-row gap-3">
                 <View className="flex-1">
-                    <Field label="Expiry mahina (MM)">
-                        <Input placeholder="08" keyboardType="number-pad" maxLength={2} value={month} onChangeText={(t) => setMonth(t.replace(/\D/g, ""))} />
+                    <Field label={t("month")}>
+                        <Input placeholder="08" keyboardType="number-pad" maxLength={2} value={month} onChangeText={(text) => setMonth(text.replace(/\D/g, ""))} />
                     </Field>
                 </View>
                 <View className="flex-1">
-                    <Field label="Expiry saal (YY)">
-                        <Input placeholder="28" keyboardType="number-pad" maxLength={2} value={year} onChangeText={(t) => setYear(t.replace(/\D/g, ""))} />
+                    <Field label={t("year")}>
+                        <Input placeholder="28" keyboardType="number-pad" maxLength={2} value={year} onChangeText={(text) => setYear(text.replace(/\D/g, ""))} />
                     </Field>
                 </View>
             </View>
 
-            <Field label="Card ka color">
+            <Field label={t("color")}>
                 <View className="flex-row gap-2">
-                    {GRADIENT_OPTIONS.map((g) => (
+                    {GRADIENT_OPTIONS.map((key) => (
                         <Pressable
-                            key={g.key}
+                            key={key}
                             accessibilityRole="radio"
-                            accessibilityState={{ checked: gradient === g.key }}
-                            onPress={() => setGradient(g.key)}
+                            accessibilityState={{ checked: gradient === key }}
+                            onPress={() => setGradient(key)}
                             className={cn(
                                 "h-11 flex-1 items-center justify-center overflow-hidden rounded-brand-8 border-2",
-                                gradient === g.key ? "border-text-dark" : "border-transparent",
+                                gradient === key ? "border-text-dark" : "border-transparent",
                             )}>
-                            <GradientFill colors={GRADIENTS[g.key]} />
-                            <Text className="font-jakarta-semibold text-xs text-white">{g.label}</Text>
+                            <GradientFill colors={GRADIENTS[key]} />
+                            <Text className="font-jakarta-semibold text-xs text-white">{t(`gradient.${key}`)}</Text>
                         </Pressable>
                     ))}
                 </View>

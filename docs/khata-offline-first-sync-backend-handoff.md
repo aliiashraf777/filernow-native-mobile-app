@@ -18,7 +18,7 @@ The backend must make repeating an envelope safe. A timeout does not tell the ph
 
 The app persists business data and the upload queue in its local store backed by AsyncStorage. The queue is nested under the active business ID, so switching businesses does not mix their pending entries.
 
-Opening or returning to the Digital Khata screen refreshes the server snapshot. That refresh is a download only. Uploading queued entries happens only when the user presses the single **Sync Khata with server** button. Automatic background upload is not enabled.
+Opening or returning to the Digital Khata screen refreshes the server snapshot. That refresh is a download only. Uploading queued entries happens only when the user presses the single **Sync Khata** button. Automatic background upload is not enabled.
 
 The queue contains new Live income and expense entries. Udhaar is stored on the phone and is not part of this server upload route. The app keeps category name and colour in each queued envelope, so a missing server category can be created before its entry is sent.
 

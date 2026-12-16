@@ -24,7 +24,7 @@ import { formatDateTime, localDate } from "@/lib/date-format";
 import { colors } from "@/theme/tokens";
 
 /**
- * Business Khata (4B1-3): Stock, Bills and Cash tabs over the same business. Each tab is a paged, searchable
+ * Business Khata (4B1-3): Stockbook, Billbook and Cashbook tabs over the same business. Each tab is a paged, searchable
  * list with the backup panel, the phone only note and export. Adding and editing arrive with each book (4B2 to 4B4).
  */
 export default function BusinessKhataScreen() {
@@ -33,7 +33,7 @@ export default function BusinessKhataScreen() {
     const data = useBusinessKhataData();
     const { parties } = useBusinessData();
 
-    const [tab, setTab] = useState<BookTab>("stock");
+    const [tab, setTab] = useState<BookTab>("stockbook");
     const [q, setQ] = useState("");
     const [exportOpen, setExportOpen] = useState(false);
     const [guideOpen, setGuideOpen] = useState(false);

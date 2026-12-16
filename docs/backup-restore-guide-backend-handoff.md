@@ -12,7 +12,7 @@ No backend backup endpoint is required for the current mobile feature. The backe
 
 Think of the backup file as a box of copied pages. Export puts the current Live Khata pages into the box. Restore checks the page IDs and adds only pages the phone does not already have. It does not erase, replace, or upload records.
 
-The device remains responsible for saving and restoring the file. The server remains responsible for records that have already been synced. The **Sync Khata with server** button is the separate action that uploads app queue entries.
+The device remains responsible for saving and restoring the file. The server remains responsible for records that have already been synced. The **Sync Khata** button is the separate action that uploads app queue entries.
 
 ## Shared file format
 
@@ -75,7 +75,7 @@ Restore runs locally on the active business:
 
 Restore does not call income, expense, card, or category create endpoints. It never uses an imported card ID as if it were a server account ID. A restored card that has no matching server card is shown as a phone only snapshot and cannot be selected for a new server synced entry.
 
-This is intentionally different from **Sync Khata with server**. The sync action uploads only entries already in the app's durable pending queue. It does not upload ordinary rows imported from the dashboard.
+This is intentionally different from **Sync Khata**. The sync action uploads only entries already in the app's durable pending queue. It does not upload ordinary rows imported from the dashboard.
 
 ## Compatibility details
 

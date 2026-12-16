@@ -2,9 +2,10 @@
 
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { useRef, useState } from "react";
-import { Alert, Pressable, ScrollView, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { Pressable, ScrollView, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { AtmCard } from "@/features/khata/components/atm-card";
 import { CardFormSheet } from "@/features/khata/components/card-form-sheet";
 import { TransferSheet } from "@/features/khata/components/transfer-sheet";
@@ -30,7 +31,7 @@ function ActionButton({ icon, label, disabled, onPress }: { icon: SymbolViewProp
 }
 
 export function CardsManager() {
-    const { t } = useTranslation("khata");
+    const { t } = useTranslation(["khata", "common"]);
     const { width: windowWidth } = useWindowDimensions();
     const { cards, dataMode } = useBusinessData();
     const addCard = useKhataStore((s) => s.addCard);
@@ -41,6 +42,7 @@ export function CardsManager() {
     const [formOpen, setFormOpen] = useState(false);
     const [editing, setEditing] = useState<ICard | null>(null);
     const [transferOpen, setTransferOpen] = useState(false);
+    const [deleteTarget, setDeleteTarget] = useState<ICard | null>(null);
     const carouselRef = useRef<ScrollView>(null);
 
     const active = cards.find((c) => c.id === selectedId) ?? cards[cards.length - 1];
@@ -78,26 +80,22 @@ export function CardsManager() {
             void deleteCard(card.id);
             return;
         }
-        Alert.alert("Card delete karein?", "Is demo card se judi entries bhi unlink ho jayengi.", [
-            { text: "Nahi", style: "cancel" },
-            {
-                text: "Haan, delete",
-                style: "destructive",
-                onPress: async () => {
-                    if (await deleteCard(card.id)) {
-                        setSelectedId(cards.find((c) => c.id !== card.id)?.id ?? "");
-                    }
-                },
-            },
-        ]);
+        setDeleteTarget(card);
+    };
+
+    const deleteDemoCard = async (card: ICard) => {
+        setDeleteTarget(null);
+        if (await deleteCard(card.id)) {
+            setSelectedId(cards.find((c) => c.id !== card.id)?.id ?? "");
+        }
     };
 
     return (
         <View className="mx-4 mt-4 rounded-brand-12 border border-border-clr bg-white p-3">
             <View className="mb-3 flex-row items-center justify-between">
                 <View>
-                    <Text className="font-jakarta-bold text-sm text-text-dark">My Cards</Text>
-                    <Text className="font-jakarta text-xs text-text-secondary-muter">Apne cards add karein aur balance dekhein</Text>
+                    <Text className="font-jakarta-bold text-sm text-text-dark">{t("daily.cards.title")}</Text>
+                    <Text className="font-jakarta text-xs text-text-secondary-muted">{t("daily.cards.subtitle")}</Text>
                 </View>
                 <Pressable
                     accessibilityRole="button"
@@ -106,7 +104,7 @@ export function CardsManager() {
                     className="min-h-10 flex-row items-center gap-1 rounded-brand-8 border border-border-clr px-3 active:bg-page-bg"
                     style={{ opacity: atMax ? 0.4 : 1 }}>
                     <SymbolView name={{ ios: "plus", android: "add", web: "add" }} size={13} tintColor={colors["text-secondary"]} />
-                    <Text className="font-jakarta-semibold text-xs text-text-secondary">Add Card</Text>
+                    <Text className="font-jakarta-semibold text-xs text-text-secondary">{t("daily.cards.add")}</Text>
                 </Pressable>
             </View>
 
@@ -156,19 +154,19 @@ export function CardsManager() {
                     <View className="mt-3 flex-row gap-2">
                         <ActionButton
                             icon={{ ios: "pencil", android: "edit", web: "edit" }}
-                            label="Edit"
+                            label={t("daily.cards.edit")}
                             disabled={activeIsLocalOnly}
                             onPress={() => openForm(active)}
                         />
                         <ActionButton
                             icon={{ ios: "trash", android: "delete", web: "delete" }}
-                            label="Delete"
+                            label={t("daily.cards.delete")}
                             disabled={dataMode !== "demo"}
                             onPress={() => confirmDelete(active)}
                         />
                         <ActionButton
                             icon={{ ios: "arrow.left.arrow.right", android: "swap_horiz", web: "swap_horiz" }}
-                            label="Transfer"
+                            label={t("daily.cards.transfer")}
                             disabled={activeIsLocalOnly || serverCards.length < 2}
                             onPress={() => setTransferOpen(true)}
                         />
@@ -182,7 +180,7 @@ export function CardsManager() {
             ) : (
                 <View className="items-center gap-1.5 py-6">
                     <SymbolView name={{ ios: "creditcard", android: "credit_card", web: "credit_card" }} size={26} tintColor={colors["text-secondary-muted"]} />
-                    <Text className="font-jakarta text-xs text-text-secondary-muted">Abhi koi card nahi hai. Upar &quot;Add Card&quot; dabayein.</Text>
+                    <Text className="font-jakarta text-xs text-text-secondary-muted">{t("daily.cards.empty")}</Text>
                 </View>
             )}
 
@@ -197,6 +195,16 @@ export function CardsManager() {
                 onSubmit={(data) => (editing ? updateCard(editing.id, data) : addCard(data))}
             />
             <TransferSheet visible={transferOpen} onClose={() => setTransferOpen(false)} />
+            <ConfirmModal
+                visible={!!deleteTarget}
+                title={t("daily.cards.deleteTitle")}
+                message={deleteTarget ? `${deleteTarget.label}\n${t("daily.cards.deleteMessage")}` : ""}
+                cancelLabel={t("common:actions.no")}
+                confirmLabel={t("daily.cards.deleteConfirm")}
+                destructive
+                onClose={() => setDeleteTarget(null)}
+                onConfirm={() => deleteTarget && void deleteDemoCard(deleteTarget)}
+            />
         </View>
     );
 }

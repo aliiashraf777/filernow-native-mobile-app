@@ -136,7 +136,52 @@
       "debt": "Total udhaar"
     },
     "cards": {
-      "swipeHint": "Swipe to switch cards"
+      "swipeHint": "Swipe to switch cards",
+      "title": "My Cards",
+      "subtitle": "Add your cards and see their balance",
+      "add": "Add Card",
+      "empty": "No cards yet. Tap \"Add Card\" above.",
+      "edit": "Edit",
+      "delete": "Delete",
+      "transfer": "Transfer",
+      "deleteTitle": "Delete this card?",
+      "deleteMessage": "Entries linked to this demo card will be unlinked too.",
+      "deleteConfirm": "Yes, delete",
+      "balance": "Balance",
+      "validThru": "Valid thru",
+      "form": {
+        "addTitle": "Add a new card",
+        "editTitle": "Edit card",
+        "subtitle": "A bank or wallet card; its balance is tracked here",
+        "save": "Save card",
+        "update": "Update",
+        "name": "Bank or card name",
+        "nameHint": "e.g. Meezan Bank, JazzCash",
+        "nameLocked": "The name can't be changed yet",
+        "balance": "Current balance",
+        "balanceHint": "How much money is on the card now",
+        "last4": "Last 4 digits",
+        "last4Hint": "Don't enter the full number",
+        "month": "Expiry month (MM)",
+        "year": "Expiry year (YY)",
+        "color": "Card colour",
+        "gradient": {
+          "primary": "Red",
+          "secondary": "Green",
+          "dark": "Dark"
+        }
+      },
+      "move": {
+        "title": "Transfer money",
+        "subtitle": "From one card to another",
+        "submit": "Transfer",
+        "from": "From card",
+        "to": "To card",
+        "amount": "Amount",
+        "placeholder": "e.g. 5000",
+        "available": "Available in {{name}}: {{amount}}",
+        "tooMuch": "Not enough balance (available {{amount}})"
+      }
     },
     "add": {
       "income": "Add Income",
@@ -261,7 +306,7 @@
     "failed": "Couldn't create the backup. Please try again.",
     "invalid": "This isn't a valid Khata backup file",
     "restored": "Restored {{entries}} entries, {{categories}} categories, {{cards}} cards and {{parties}} parties",
-    "phoneOnlyCard": "This restored card is a phone-only copy and is not linked to a server card.",
+    "phoneOnlyCard": "This card came from a backup and is saved on this phone only, so it can't be edited or used for transfers.",
     "upToDate": "Nothing new in this backup",
     "saved": "Backup saved to the folder you chose",
     "sheetTitle": "Back up your records",
@@ -282,7 +327,7 @@
       "step3": "Restore only adds what is missing. It never deletes or replaces what you already have, so restoring twice is safe.",
       "step4Title": "4. Keep it safe",
       "step4": "The backup file is for this app. Keep it somewhere safe.",
-      "note": "The file includes Live server entries, phone entries, categories, cards and parties. Restore adds missing records to this phone; it does not upload them. Demo data is excluded. A card with unknown expiry uses 00/00."
+      "note": "The file includes synced entries, phone entries, categories, cards and parties. Restore adds missing records to this phone; it does not upload them. Demo data is excluded. A card with unknown expiry uses 00/00."
     }
   },
   "addEntry": {
@@ -350,7 +395,7 @@
     "partyDeleted": "Party deleted",
     "categoryExists": "\"{{name}}\" already exists",
     "categoryMissing": "This category is unavailable. Choose another category.",
-    "categoryUnavailable": "This category is not available on the server yet.",
+    "categoryUnavailable": "This category can't be used yet. Choose another category.",
     "categoryAdded": "{{name}} category added",
     "debtCategoryLocked": "Udhaar categories can't be deleted",
     "otherCategoryLocked": "The \"Other\" category can't be deleted",
@@ -371,20 +416,20 @@
   "sync": {
     "loading": "Loading your khata…",
     "offline": "Couldn’t refresh. Showing your last saved data.",
-    "button": "Sync Khata with server",
+    "button": "Sync Khata",
     "syncing": "Syncing…",
     "pending": "{{count}} entries are saved on this phone and waiting to sync.",
     "localOnly": "{{count}} restored records are phone-only. Sync uploads queued entries, not these records.",
     "upToDate": "All saved entries are synced.",
     "noPending": "Your Khata is up to date.",
-    "completed": "Synced {{count}} entries with the server.",
+    "completed": "Synced {{count}} entries.",
     "partial": "{{synced}} synced. {{remaining}} remain saved on this phone.",
     "failed": "Couldn’t sync yet. Your {{count}} entries are safe on this phone.",
     "signIn": "Sign in to sync. Your entries are safe on this phone.",
     "sessionExpired": "Your session expired. Entries are safe on this phone; sign in to sync.",
     "signInButton": "Sign in to sync",
     "demoMode": "Demo records stay separate. This button syncs saved Live entries only.",
-    "cardUnavailable": "This card is not linked to a server account. Choose Cash or a server card before saving.",
+    "cardUnavailable": "This card is saved on this phone only. Choose Cash or another card before saving.",
     "wait": "Wait for syncing to finish before changing a queued entry."
   }
 }

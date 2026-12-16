@@ -1,6 +1,7 @@
 // nativeApp\src\features\khata\components\transfer-sheet.tsx
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { ChipGroup } from "@/components/ui/chip-group";
@@ -12,6 +13,7 @@ import { useKhataStore } from "@/features/khata/store/khata-store";
 type Props = { visible: boolean; onClose: () => void };
 
 export function TransferSheet({ visible, onClose }: Props) {
+    const { t } = useTranslation("khata", { keyPrefix: "daily.cards.move" });
     const { cards, dataMode } = useBusinessData();
     const transferBetweenCards = useKhataStore((s) => s.transferBetweenCards);
     const [fromId, setFromId] = useState("");
@@ -44,11 +46,11 @@ export function TransferSheet({ visible, onClose }: Props) {
             visible={visible}
             onClose={onClose}
             heightRatio={0.85}
-            title="Paisay Transfer Karein"
-            subtitle="Ek card se doosre card mein"
+            title={t("title")}
+            subtitle={t("subtitle")}
             footer={
                 <FormButton
-                    label="Transfer Karein"
+                    label={t("submit")}
                     disabled={!canTransfer || saving}
                     onPress={async () => {
                         if (!from || !to || saving) return;
@@ -59,18 +61,18 @@ export function TransferSheet({ visible, onClose }: Props) {
                     }}
                 />
             }>
-            <Field label="Kis card se (From)">
+            <Field label={t("from")}>
                 <ChipGroup options={availableCards.map(option)} value={from?.id ?? ""} onChange={setFromId} />
             </Field>
-            <Field label="Kis card mein (To)">
+            <Field label={t("to")}>
                 <ChipGroup options={destinations.map(option)} value={to?.id ?? ""} onChange={setToId} />
             </Field>
             <Field
-                label="Raqam"
+                label={t("amount")}
                 required
-                hint={from ? `${from.label} mein available: ${pkr(from.balance)}` : undefined}
-                error={amount && tooMuch ? `Itna balance nahi hai (available ${pkr(from?.balance ?? 0)})` : undefined}>
-                <Input prefix="Rs" placeholder="jaise: 5000" keyboardType="decimal-pad" value={amount} onChangeText={(t) => setAmount(t.replace(/[^0-9.]/g, ""))} />
+                hint={from ? t("available", { name: from.label, amount: pkr(from.balance) }) : undefined}
+                error={amount && tooMuch ? t("tooMuch", { amount: pkr(from?.balance ?? 0) }) : undefined}>
+                <Input prefix="Rs" placeholder={t("placeholder")} keyboardType="decimal-pad" value={amount} onChangeText={(text) => setAmount(text.replace(/[^0-9.]/g, ""))} />
             </Field>
         </BottomSheet>
     );

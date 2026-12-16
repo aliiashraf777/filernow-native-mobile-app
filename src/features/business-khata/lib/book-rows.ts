@@ -4,7 +4,7 @@ import { pkr } from "@/features/khata/lib/debt";
 import type { BillKind, BusinessKhataData, PaymentMethod } from "@/features/khata/types/business";
 
 /** The three Business books, in tab order. */
-export const BOOK_TABS = ["stock", "bills", "cash"] as const;
+export const BOOK_TABS = ["stockbook", "billbook", "cashbook"] as const;
 export type BookTab = (typeof BOOK_TABS)[number];
 
 /** in = money or goods coming in (green), out = going out (red), neutral = no direction. */
@@ -28,7 +28,7 @@ const row = (r: Omit<BookRow, "search">): BookRow => ({ ...r, search: `${r.title
 
 /** Rows of one book, newest first (stock by last update). */
 export function bookRows(tab: BookTab, data: BusinessKhataData, labels: BookLabels): BookRow[] {
-    if (tab === "stock") {
+    if (tab === "stockbook") {
         return [...data.stockItems]
             .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
             .map((item) =>
@@ -41,7 +41,7 @@ export function bookRows(tab: BookTab, data: BusinessKhataData, labels: BookLabe
                 }),
             );
     }
-    if (tab === "bills") {
+    if (tab === "billbook") {
         return [...data.bills]
             .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
             .map((bill) =>

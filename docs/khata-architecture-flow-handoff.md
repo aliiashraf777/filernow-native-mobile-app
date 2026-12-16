@@ -25,7 +25,7 @@ User -> Khata UI -> Local business store -> Server API
           +-> Backup JSON file <----+----> Restore into phone store
 ```
 
-Reading the server snapshot and uploading a queued entry are different operations. Opening the Digital Khata screen can refresh server data. Only the user pressing **Sync Khata with server** starts queue uploads.
+Reading the server snapshot and uploading a queued entry are different operations. Opening the Digital Khata screen can refresh server data. Only the user pressing **Sync Khata** starts queue uploads.
 
 ## Main pieces and what each one owns
 
@@ -75,7 +75,7 @@ Demo data is a separate practice book. It is not sent to the server and is not i
 ## Manual sync flow
 
 ```text
-User taps Sync Khata with server
+User taps Sync Khata
         |
         v
 Check that the user is signed in

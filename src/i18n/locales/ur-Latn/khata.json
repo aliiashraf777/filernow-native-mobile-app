@@ -136,7 +136,52 @@
       "debt": "Kul udhaar"
     },
     "cards": {
-      "swipeHint": "Card badalne ke liye daayein ya baayein swipe karein"
+      "swipeHint": "Card badalne ke liye daayein ya baayein swipe karein",
+      "title": "Mere Cards",
+      "subtitle": "Apne cards add karein aur balance dekhein",
+      "add": "Card add karein",
+      "empty": "Abhi koi card nahi. Upar \"Card add karein\" dabayein.",
+      "edit": "Edit",
+      "delete": "Delete",
+      "transfer": "Transfer",
+      "deleteTitle": "Ye card delete karein?",
+      "deleteMessage": "Is demo card se judi entries bhi unlink ho jayengi.",
+      "deleteConfirm": "Haan, delete karein",
+      "balance": "Balance",
+      "validThru": "Valid thru",
+      "form": {
+        "addTitle": "Naya card add karein",
+        "editTitle": "Card edit karein",
+        "subtitle": "Bank ya wallet ka card, balance yahan track hoga",
+        "save": "Card save karein",
+        "update": "Update karein",
+        "name": "Bank ya card ka naam",
+        "nameHint": "jaise: Meezan Bank, JazzCash",
+        "nameLocked": "Naam abhi badla nahi ja sakta",
+        "balance": "Maujooda balance",
+        "balanceHint": "Abhi card mein kitne paise hain",
+        "last4": "Aakhri 4 digits",
+        "last4Hint": "Poora number na likhein",
+        "month": "Expiry mahina (MM)",
+        "year": "Expiry saal (YY)",
+        "color": "Card ka rang",
+        "gradient": {
+          "primary": "Laal",
+          "secondary": "Hara",
+          "dark": "Gehra"
+        }
+      },
+      "move": {
+        "title": "Paise transfer karein",
+        "subtitle": "Ek card se doosre card mein",
+        "submit": "Transfer karein",
+        "from": "Kis card se",
+        "to": "Kis card mein",
+        "amount": "Raqam",
+        "placeholder": "jaise: 5000",
+        "available": "{{name}} mein available: {{amount}}",
+        "tooMuch": "Itna balance nahi hai (available {{amount}})"
+      }
     },
     "add": {
       "income": "Aamdani add karein",
@@ -261,7 +306,7 @@
     "failed": "Backup nahi ban saka. Dobara koshish karein.",
     "invalid": "Ye Khata backup file sahi nahi hai",
     "restored": "Restore ho gaya: {{entries}} entries, {{categories}} categories, {{cards}} cards aur {{parties}} parties",
-    "phoneOnlyCard": "Ye restored card sirf phone ki copy hai aur server card se linked nahi.",
+    "phoneOnlyCard": "Ye card backup se aaya hai aur sirf is phone par save hai, is liye ise edit ya transfer ke liye use nahi kiya ja sakta.",
     "upToDate": "Is backup mein kuch naya nahi",
     "saved": "Backup aap ke chune hue folder mein save ho gaya",
     "sheetTitle": "Apne records ka backup lein",
@@ -282,7 +327,7 @@
       "step3": "Restore sirf wo cheezein add karta hai jo maujood nahi. Ye maujooda cheezein kabhi delete ya replace nahi karta, is liye do baar restore karna bhi mehfooz hai.",
       "step4Title": "4. Ise mehfooz rakhein",
       "step4": "Ye file isi app ke liye hai. Ise kisi mehfooz jagah rakhein.",
-      "note": "File mein Live server entries, phone entries, categories, cards aur parties shamil hain. Restore missing records sirf is phone mein add karta hai, server par upload nahi. Demo data shamil nahi. Unknown expiry wale card ko 00/00 likha jata hai."
+      "note": "File mein synced entries, phone entries, categories, cards aur parties shamil hain. Restore missing records sirf is phone mein add karta hai, upload nahi karta. Demo data shamil nahi. Unknown expiry wale card ko 00/00 likha jata hai."
     }
   },
   "addEntry": {
@@ -350,7 +395,7 @@
     "partyDeleted": "Party delete ho gayi",
     "categoryExists": "\"{{name}}\" pehle se maujood hai",
     "categoryMissing": "Ye category available nahi. Koi aur category chunein.",
-    "categoryUnavailable": "Ye category abhi server par available nahi.",
+    "categoryUnavailable": "Ye category abhi istemal nahi ho sakti. Koi aur category chunein.",
     "categoryAdded": "{{name}} category add ho gayi",
     "debtCategoryLocked": "Udhaar categories delete nahi ho sakti",
     "otherCategoryLocked": "\"Other\" category delete nahi ho sakti",
@@ -371,20 +416,20 @@
   "sync": {
     "loading": "Aap ka khata load ho raha hai…",
     "offline": "Refresh nahi ho saka. Aakhri saved data dikhaya ja raha hai.",
-    "button": "Server se Khata sync karein",
+    "button": "Khata sync karein",
     "syncing": "Sync ho raha hai…",
     "pending": "{{count}} entries is phone mein save hain aur sync hone ki muntazir hain.",
     "localOnly": "{{count}} restored records sirf phone mein hain. Sync queue wali entries hi upload karta hai.",
     "upToDate": "Tamam saved entries sync hain.",
     "noPending": "Aap ka Khata up to date hai.",
-    "completed": "{{count}} entries server ke saath sync ho gayin.",
+    "completed": "{{count}} entries sync ho gayin.",
     "partial": "{{synced}} sync ho gayin. {{remaining}} is phone mein saved hain.",
     "failed": "Abhi sync nahi ho saka. Aap ki {{count}} entries is phone mein mehfooz hain.",
     "signIn": "Sync karne ke liye sign in karein. Aap ki entries is phone mein mehfooz hain.",
     "sessionExpired": "Aap ka session khatam ho gaya. Entries phone mein mehfooz hain; sync ke liye sign in karein.",
     "signInButton": "Sync ke liye sign in",
     "demoMode": "Demo entries alag rehti hain. Ye button sirf saved Live entries sync karta hai.",
-    "cardUnavailable": "Ye card server account se linked nahi. Save karne se pehle Cash ya server card chunein.",
+    "cardUnavailable": "Ye card sirf is phone par save hai. Save karne se pehle Cash ya koi aur card chunein.",
     "wait": "Queue mein maujood entry badalne se pehle sync mukammal hone ka intezar karein."
   }
 }
