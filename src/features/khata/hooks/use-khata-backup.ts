@@ -30,8 +30,9 @@ export function useKhataBackup(businessId: string, fileTag?: string) {
         : 0;
     /** What the user would call "records": entries, parties and Business Khata items. */
     const recordCount = liveData.entries.length + liveData.parties.length + businessRecords;
+    /** Server categories don't count: every account gets the default ones, so alone they are nothing to save. */
     const isEmpty =
-        liveData.entries.length + liveData.parties.length + liveData.cards.length + local.categories.length + remote.categories.length === 0 &&
+        recordCount + liveData.cards.length + local.categories.length === 0 &&
         (!businessKhata || isEmptyBusinessKhata(businessKhata));
 
     const writeBackup = async (mode: DeliverMode) => {

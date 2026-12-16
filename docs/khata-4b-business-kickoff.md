@@ -496,6 +496,9 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 2. `auth/components/sign-out-sheet.tsx` redesigned: "Back up first" lists every business of the account (`BusinessBackupRow`: icon, name, record count, Back up that opens the Save or Share choices inline and then shows "Backed up"); "When you sign out" is a choice of Keep or Erase (`ChoiceRow`, starts on Keep each time the sheet opens); one button: Sign out, or the red Erase and sign out, which still asks in a `ConfirmModal` with counts.
 3. The old "Back up first (Khata)" button, which only opened the Khata tab, is gone (`auth.logout.backupFirst` removed). Backups made from Sign out carry the business name in the file name (`khata-backup-<name>-<date>.json`) so several businesses don't overwrite each other.
 
+### 11.23 Roadmap P2c: blank business backup
+1. `useKhataBackup` no longer counts server categories when it decides "nothing to back up". Every account gets the server's default categories, so a new Live business looked non-empty and Back up opened the sheet. Now: entries, parties, cards, phone-made categories and Business Khata decide. Categories still go into a backup that has entries.
+
 ---
 
 ## 12. Rules added during 4B0 (also in AGENTS.md)
