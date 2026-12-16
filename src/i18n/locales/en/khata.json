@@ -263,6 +263,9 @@
     "restored": "Restored {{entries}} entries, {{categories}} categories, {{cards}} cards and {{parties}} parties",
     "phoneOnlyCard": "This restored card is a phone-only copy and is not linked to a server card.",
     "upToDate": "Nothing new in this backup",
+    "saved": "Backup saved to the folder you chose",
+    "sheetTitle": "Back up your records",
+    "sheetSubtitle": "Save the backup file on this phone or share it",
     "howTo": "How does backup work?",
     "guide": {
       "title": "Backup & Restore",
@@ -272,7 +275,7 @@
       "restore": "Restore",
       "intro": "A backup is a small copy of your khata in one file, like a photo of your notebook.",
       "step1Title": "1. Back up",
-      "step1": "Tap Back up and send the file somewhere safe: Google Drive, Files, or WhatsApp to yourself.",
+      "step1": "Tap Back up, then Save to device or Share it to Google Drive, Files or WhatsApp.",
       "step2Title": "2. New phone or reinstall",
       "step2": "Open this screen on the new phone and tap Restore. Pick the file you saved.",
       "step3Title": "3. Nothing is lost or doubled",

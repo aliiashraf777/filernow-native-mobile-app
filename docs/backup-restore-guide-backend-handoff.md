@@ -87,7 +87,7 @@ Receipt images are copied as the stored `receiptImage` string. A device specific
 
 ## Data safety and privacy
 
-The JSON backup is not encrypted by the app. It can contain transaction details, party contact information, and receipt image data. It contains only the last four digits for cards, not a full card number, and it does not contain an authentication token. Users should save and share the file as sensitive business data.
+The JSON backup is not encrypted by the app. It can contain transaction details, party contact information, and receipt image data. It contains only the last four digits for cards, not a full card number, and it does not contain an authentication token. Users should save and share the file as sensitive business data. The app offers Save to device (a folder the user picks once) or Share for the backup file, the same choices as export, and Restore opens its picker in that saved folder.
 
 ## Backend scope
 

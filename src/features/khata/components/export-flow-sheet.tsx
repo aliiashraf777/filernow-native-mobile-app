@@ -1,17 +1,17 @@
 // nativeApp\src\features\khata\components\export-flow-sheet.tsx
 
-import { ChevronRight, Download, FileSpreadsheet, FileText, FolderOpen, Share2, Table2 } from "lucide-react-native";
+import { FileSpreadsheet, FileText, Table2 } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Icon } from "@/components/ui/icon";
+import { DeliverOptions } from "@/features/khata/components/deliver-options";
 import type { DeliverMode, ExportKind, Exporters } from "@/features/khata/lib/export-file";
 import { cn } from "@/lib/cn";
 import { afterSheetClose } from "@/lib/sheet-swap";
 import { toast } from "@/lib/toast";
-
 
 const FORMATS = [
     { value: "pdf", label: "PDF", hintKey: "pdfHint", icon: FileText },
@@ -56,12 +56,6 @@ export function ExportFlow({ visible, onClose, title, baseName, count, emptyMess
         onClose();
         afterSheetClose(() => void run(mode));
     };
-
-    const actions = [
-        { mode: "save", label: t("save"), hint: t("saveHint"), icon: Download },
-        { mode: "share", label: t("share"), hint: t("shareHint"), icon: Share2 },
-        { mode: "save-new", label: t("changeFolder"), hint: t("changeFolderHint"), icon: FolderOpen },
-    ] as const;
 
     return (
         <BottomSheet
@@ -118,28 +112,7 @@ export function ExportFlow({ visible, onClose, title, baseName, count, emptyMess
             )}
 
             <Text className="mb-2 font-jakarta-bold text-xs text-text-dark">{t("deliveryLabel")}</Text>
-            <View className="gap-2">
-                {actions.map(({ mode, label, hint, icon: Glyph }) => (
-                    <Pressable
-                        key={mode}
-                        accessibilityRole="button"
-                        disabled={count === 0 || exporting}
-                        onPress={() => deliver(mode)}
-                        className={cn(
-                            "min-h-[60px] flex-row items-center gap-3 rounded-brand-12 border border-border-clr bg-white px-3 py-2 active:bg-page-bg",
-                            (count === 0 || exporting) && "opacity-45",
-                        )}>
-                        <View className="h-9 w-9 items-center justify-center rounded-brand-12 bg-primary-tint">
-                            <Icon icon={Glyph} size={17} color="primary" />
-                        </View>
-                        <View className="flex-1">
-                            <Text className="font-jakarta-semibold text-xs text-text-dark">{label}</Text>
-                            <Text className="mt-0.5 font-jakarta text-[10px] leading-4 text-text-secondary-muted">{hint}</Text>
-                        </View>
-                        <Icon icon={ChevronRight} size={16} color="text-secondary-muter" />
-                    </Pressable>
-                ))}
-            </View>
+            <DeliverOptions disabled={count === 0 || exporting} onPick={deliver} />
         </BottomSheet>
     );
 }

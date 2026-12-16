@@ -35,6 +35,8 @@ type FileData = { name: string; mime: string } & (
 );
 
 const DIR_KEY = "khata-export-dir";
+/** The folder the user picked for Save to device, if any (restore opens its file picker there). */
+export const savedFolderUri = () => AsyncStorage.getItem(DIR_KEY);
 const isCancel = (e: unknown) => /cancel/i.test(e instanceof Error ? e.message : String(e));
 
 /* ------------------------------ SAVE ------------------------------ */

@@ -485,6 +485,12 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 8. New locale namespace `businessKhata` (`business-khata.json` in en, ur, ur-Latn), registered in `i18n/resources.ts`.
 9. Tests: 13 suites, 45 tests.
 
+### 11.21 Roadmap P2: backup Save to device or Share
+1. `khata/components/deliver-options.tsx`: `DeliverOptions` (Save to device, Share, Save to a different folder), extracted from `ExportFlow`, which now uses it.
+2. `khata/components/backup-deliver-sheet.tsx`: Back up first checks there is something to save, then this sheet asks where the file goes. Saved shows `backup.saved`.
+3. Restore uses `File.pickFileAsync` from `expo-file-system` with `initialUri` = the Save to device folder (`savedFolderUri()` in `export-file.ts`), so the picker opens there instead of Recent. `expo-document-picker` stays for the party bulk import.
+4. Locale keys `backup.saved`, `backup.sheetTitle`, `backup.sheetSubtitle`; `backup.guide.step1` mentions Save to device.
+
 ---
 
 ## 12. Rules added during 4B0 (also in AGENTS.md)

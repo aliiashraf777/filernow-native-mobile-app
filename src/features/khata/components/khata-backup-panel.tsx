@@ -1,6 +1,5 @@
 // nativeApp\src\features\khata\components\khata-backup-panel.tsx
 
-import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
 import { ChevronRight, CircleHelp, ShieldCheck } from "lucide-react-native";
 import { useState } from "react";
@@ -12,13 +11,15 @@ import { suspendLockWhile } from "@/features/app-lock/lib/lock-suspension";
 import { useBusinessStore } from "@/features/business/store/business-store";
 import { isEmptyBusinessKhata } from "@/features/business-khata/lib/business-khata-backup";
 import { useBusinessKhataStore } from "@/features/business-khata/store/business-khata-store";
+import { BackupDeliverSheet } from "@/features/khata/components/backup-deliver-sheet";
 import { BackupGuideSheet } from "@/features/khata/components/backup-guide-sheet";
 import { composeBusinessData } from "@/features/khata/hooks/use-business-data";
 import { categoryKeyOf } from "@/features/khata/lib/category-key";
-import { MIME, deliverFile } from "@/features/khata/lib/export-file";
+import { type DeliverMode, MIME, deliverFile, savedFolderUri } from "@/features/khata/lib/export-file";
 import { buildBackup, parseBackup } from "@/features/khata/lib/khata-backup";
 import { EMPTY_DEMO_DATA, EMPTY_LOCAL, EMPTY_REMOTE, useKhataStore } from "@/features/khata/store/khata-store";
 import { localDate } from "@/lib/date-format";
+import { afterSheetClose } from "@/lib/sheet-swap";
 import { toast } from "@/lib/toast";
 
 /**
@@ -37,9 +38,31 @@ export function KhataBackupPanel({ compact = false }: { compact?: boolean }) {
     const businessKhata = useBusinessKhataStore((s) => s.data[businessId]);
     const restoreBusinessKhata = useBusinessKhataStore((s) => s.restoreBusinessKhata);
     const [guideOpen, setGuideOpen] = useState(false);
+    const [deliverOpen, setDeliverOpen] = useState(false);
     const liveData = composeBusinessData("blank", EMPTY_DEMO_DATA, local, remote, categories);
 
-    const backUp = async () => {
+    // step 1: anything to back up? then ask Save to device or Share (step 2)
+    const backUp = () => {
+        if (
+            liveData.entries.length +
+                liveData.parties.length +
+                liveData.cards.length +
+                local.categories.length +
+                remote.categories.length ===
+                0 &&
+            (!businessKhata || isEmptyBusinessKhata(businessKhata))
+        ) {
+            return toast(t("nothing"));
+        }
+        setDeliverOpen(true);
+    };
+
+    const pickDelivery = (mode: DeliverMode) => {
+        setDeliverOpen(false);
+        afterSheetClose(() => void writeBackup(mode));
+    };
+
+    const writeBackup = async (mode: DeliverMode) => {
         const backupCategories = [...liveData.categories];
         for (const pending of local.pendingEntries ?? []) {
             if (
@@ -58,19 +81,8 @@ export function KhataBackupPanel({ compact = false }: { compact?: boolean }) {
                 color: pending.categoryColor,
             });
         }
-        if (
-            liveData.entries.length +
-                liveData.parties.length +
-                liveData.cards.length +
-                local.categories.length +
-                remote.categories.length ===
-                0 &&
-            (!businessKhata || isEmptyBusinessKhata(businessKhata))
-        ) {
-            return toast(t("nothing"));
-        }
         try {
-            await deliverFile(
+            const result = await deliverFile(
                 {
                     name: `khata-backup-${localDate()}.json`,
                     mime: MIME.json,
@@ -92,8 +104,9 @@ export function KhataBackupPanel({ compact = false }: { compact?: boolean }) {
                         }),
                     ),
                 },
-                "share", // the share sheet lets the user send it to Drive, Files or WhatsApp
+                mode,
             );
+            if (result === "saved") toast.success(t("saved"));
         } catch (e) {
             console.warn("backup failed", e);
             toast.error(t("failed"));
@@ -102,10 +115,11 @@ export function KhataBackupPanel({ compact = false }: { compact?: boolean }) {
 
     const restore = async () => {
         try {
-            // the picker sends the app to the background: pause the PIN auto-lock meanwhile
-            const res = await suspendLockWhile(() => DocumentPicker.getDocumentAsync({ type: "*/*", copyToCacheDirectory: true }));
+            // opens in the Save to device folder when there is one; the picker backgrounds the app, so pause the PIN auto-lock
+            const initialUri = (await savedFolderUri()) ?? undefined;
+            const res = await suspendLockWhile(() => File.pickFileAsync({ initialUri, mimeTypes: "*/*" }));
             if (res.canceled) return;
-            const parsed = parseBackup(await new File(res.assets[0].uri).text());
+            const parsed = parseBackup(await res.result.text());
             if (!parsed) return toast.error(t("invalid"));
             const added = restoreLocalData(parsed);
             const business = parsed.businessKhata ? restoreBusinessKhata(businessId, parsed.businessKhata) : null;
@@ -117,6 +131,13 @@ export function KhataBackupPanel({ compact = false }: { compact?: boolean }) {
             toast.error(t("invalid"));
         }
     };
+
+    const sheets = (
+        <>
+            <BackupGuideSheet visible={guideOpen} onClose={() => setGuideOpen(false)} />
+            <BackupDeliverSheet visible={deliverOpen} onClose={() => setDeliverOpen(false)} onPick={pickDelivery} />
+        </>
+    );
 
     if (compact) {
         return (
@@ -147,7 +168,7 @@ export function KhataBackupPanel({ compact = false }: { compact?: boolean }) {
                         <Text className="font-jakarta-semibold text-[11px] text-text-secondary">{t("restore")}</Text>
                     </Pressable>
                 </View>
-                <BackupGuideSheet visible={guideOpen} onClose={() => setGuideOpen(false)} />
+                {sheets}
             </>
         );
     }
@@ -187,7 +208,7 @@ export function KhataBackupPanel({ compact = false }: { compact?: boolean }) {
                     </Pressable>
                 </View>
             </View>
-            <BackupGuideSheet visible={guideOpen} onClose={() => setGuideOpen(false)} />
+            {sheets}
         </>
     );
 }
