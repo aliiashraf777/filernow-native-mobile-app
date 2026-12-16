@@ -9,16 +9,13 @@ import { Pressable, Text, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { suspendLockWhile } from "@/features/app-lock/lib/lock-suspension";
 import { useBusinessStore } from "@/features/business/store/business-store";
-import { isEmptyBusinessKhata } from "@/features/business-khata/lib/business-khata-backup";
 import { useBusinessKhataStore } from "@/features/business-khata/store/business-khata-store";
 import { BackupDeliverSheet } from "@/features/khata/components/backup-deliver-sheet";
 import { BackupGuideSheet } from "@/features/khata/components/backup-guide-sheet";
-import { composeBusinessData } from "@/features/khata/hooks/use-business-data";
-import { categoryKeyOf } from "@/features/khata/lib/category-key";
-import { type DeliverMode, MIME, deliverFile, savedFolderUri } from "@/features/khata/lib/export-file";
-import { buildBackup, parseBackup } from "@/features/khata/lib/khata-backup";
-import { EMPTY_DEMO_DATA, EMPTY_LOCAL, EMPTY_REMOTE, useKhataStore } from "@/features/khata/store/khata-store";
-import { localDate } from "@/lib/date-format";
+import { useKhataBackup } from "@/features/khata/hooks/use-khata-backup";
+import { type DeliverMode, savedFolderUri } from "@/features/khata/lib/export-file";
+import { parseBackup } from "@/features/khata/lib/khata-backup";
+import { useKhataStore } from "@/features/khata/store/khata-store";
 import { afterSheetClose } from "@/lib/sheet-swap";
 import { toast } from "@/lib/toast";
 
@@ -30,87 +27,20 @@ export function KhataBackupPanel({ compact = false }: { compact?: boolean }) {
     const { t } = useTranslation("khata", { keyPrefix: "backup" });
     const businessId = useBusinessStore((s) => s.activeId);
     const dataMode = useKhataStore((s) => s.dataMode[businessId] ?? "blank");
-    const local = useKhataStore((s) => s.data[businessId] ?? EMPTY_LOCAL);
-    const remote = useKhataStore((s) => s.remote[businessId] ?? EMPTY_REMOTE);
-    const categories = useKhataStore((s) => s.categories);
     const restoreLocalData = useKhataStore((s) => s.restoreLocalData);
-    // live Business Khata only: demo data never goes into a backup (S5)
-    const businessKhata = useBusinessKhataStore((s) => s.data[businessId]);
     const restoreBusinessKhata = useBusinessKhataStore((s) => s.restoreBusinessKhata);
     const [guideOpen, setGuideOpen] = useState(false);
     const [deliverOpen, setDeliverOpen] = useState(false);
-    const liveData = composeBusinessData("blank", EMPTY_DEMO_DATA, local, remote, categories);
+    // live records only: demo data never goes into a backup (S5)
+    const backup = useKhataBackup(businessId);
 
     // step 1: anything to back up? then ask Save to device or Share (step 2)
-    const backUp = () => {
-        if (
-            liveData.entries.length +
-                liveData.parties.length +
-                liveData.cards.length +
-                local.categories.length +
-                remote.categories.length ===
-                0 &&
-            (!businessKhata || isEmptyBusinessKhata(businessKhata))
-        ) {
-            return toast(t("nothing"));
-        }
-        setDeliverOpen(true);
-    };
+    // step 1: anything to back up? then ask Save to device or Share (step 2)
+    const backUp = () => (backup.isEmpty ? toast(t("nothing")) : setDeliverOpen(true));
 
     const pickDelivery = (mode: DeliverMode) => {
         setDeliverOpen(false);
-        afterSheetClose(() => void writeBackup(mode));
-    };
-
-    const writeBackup = async (mode: DeliverMode) => {
-        const backupCategories = [...liveData.categories];
-        for (const pending of local.pendingEntries ?? []) {
-            if (
-                backupCategories.some(
-                    (category) =>
-                        categoryKeyOf(category.kind, category.label) ===
-                        categoryKeyOf(pending.entry.kind, pending.categoryName),
-                )
-            ) {
-                continue;
-            }
-            backupCategories.push({
-                id: pending.entry.categoryId,
-                label: pending.categoryName,
-                kind: pending.entry.kind,
-                color: pending.categoryColor,
-            });
-        }
-        try {
-            const result = await deliverFile(
-                {
-                    name: `khata-backup-${localDate()}.json`,
-                    mime: MIME.json,
-                    data: JSON.stringify(
-                        buildBackup({
-                            entries: liveData.entries,
-                            categories: backupCategories,
-                            cards: liveData.cards,
-                            parties: liveData.parties,
-                            entryPartyLinks: local.entryPartyLinks ?? {},
-                            pendingEntries: (local.pendingEntries ?? []).map((pending) => ({
-                                clientRequestId: pending.clientRequestId,
-                                entryId: pending.entry.id,
-                                categoryName: pending.categoryName,
-                                categoryColor: pending.categoryColor,
-                                serverId: pending.serverId,
-                            })),
-                            businessKhata,
-                        }),
-                    ),
-                },
-                mode,
-            );
-            if (result === "saved") toast.success(t("saved"));
-        } catch (e) {
-            console.warn("backup failed", e);
-            toast.error(t("failed"));
-        }
+        afterSheetClose(() => void backup.writeBackup(mode));
     };
 
     const restore = async () => {

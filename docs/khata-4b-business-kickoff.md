@@ -491,6 +491,11 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 3. Restore uses `File.pickFileAsync` from `expo-file-system` with `initialUri` = the Save to device folder (`savedFolderUri()` in `export-file.ts`), so the picker opens there instead of Recent. `expo-document-picker` stays for the party bulk import.
 4. Locale keys `backup.saved`, `backup.sheetTitle`, `backup.sheetSubtitle`; `backup.guide.step1` mentions Save to device.
 
+### 11.22 Roadmap P2b: sign out sheet with backup inside
+1. `khata/hooks/use-khata-backup.ts`: `useKhataBackup(businessId, fileTag?)` returns `isEmpty`, `recordCount` and `writeBackup(mode)` for one business's Live records. The backup logic moved here from `KhataBackupPanel`, which now uses it (no change in behaviour).
+2. `auth/components/sign-out-sheet.tsx` redesigned: "Back up first" lists every business of the account (`BusinessBackupRow`: icon, name, record count, Back up that opens the Save or Share choices inline and then shows "Backed up"); "When you sign out" is a choice of Keep or Erase (`ChoiceRow`, starts on Keep each time the sheet opens); one button: Sign out, or the red Erase and sign out, which still asks in a `ConfirmModal` with counts.
+3. The old "Back up first (Khata)" button, which only opened the Khata tab, is gone (`auth.logout.backupFirst` removed). Backups made from Sign out carry the business name in the file name (`khata-backup-<name>-<date>.json`) so several businesses don't overwrite each other.
+
 ---
 
 ## 12. Rules added during 4B0 (also in AGENTS.md)
