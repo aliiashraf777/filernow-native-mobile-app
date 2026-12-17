@@ -522,6 +522,7 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 ### 11.28 Roadmap P5: party list, bulk import picker, demo example party
 1. Party list pages (TECH-DEBT 22): `party-list-screen.tsx` renders `PagedList` (10 a page); `resetKey` is tab, search, balance filter and sort. The header card, the backup panel and the balance overview sit in the list header as before.
 2. Bulk import picker (TECH-DEBT 32): the CSV pick uses `File.pickFileAsync` (expo-file-system) with the PIN auto-lock paused, the same picker as restore. `expo-document-picker` is uninstalled.
+3. Partner party type: `PARTY_TYPES` is `customer`, `supplier`, `partner` (someone you both sell to and buy from, or a business partner). Udhaar rules never read the type (signs come from the entry), so nothing else changes. New: `partner` role preset (sets the type), toggle icon (handshake), amber chip in the party picker, `party.types`, `typesPlural`, `typeHints`, `roles` keys in 3 languages. The list tabs, picker filters, bulk CSV type column and backup parse follow `PARTY_TYPES` on their own.
 
 ---
 

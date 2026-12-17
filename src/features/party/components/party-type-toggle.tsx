@@ -11,6 +11,7 @@ import { colors } from "@/theme/tokens";
 const ICON: Record<PartyType, SymbolViewProps["name"]> = {
     customer: { ios: "person.fill", android: "person", web: "person" },
     supplier: { ios: "shippingbox.fill", android: "local_shipping", web: "local_shipping" },
+    partner: { ios: "person.2.fill", android: "handshake", web: "handshake" },
 };
 
 type Props = { value: PartyType; onChange: (t: PartyType) => void; showHints?: boolean };

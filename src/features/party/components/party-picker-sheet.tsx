@@ -20,6 +20,12 @@ import { cn } from "@/lib/cn";
 const RECENT_COUNT = 3;
 type TypeFilter = "all" | PartyType;
 const TYPE_FILTERS: TypeFilter[] = ["all", ...PARTY_TYPES];
+/** Type chip colours: customers green, suppliers blue, partners amber. */
+const TYPE_CHIP: Record<PartyType, { bg: string; text: string }> = {
+    customer: { bg: "bg-success-bg", text: "text-success" },
+    supplier: { bg: "bg-info-bg", text: "text-info" },
+    partner: { bg: "bg-warning-bg", text: "text-warning" },
+};
 
 type RowProps = { party: IParty; selected: boolean; onPress: () => void };
 
@@ -54,8 +60,8 @@ function PartyPickRow({ party, selected, onPress }: RowProps) {
                     {party.phone || t("noNumber")}
                 </Text>
             </View>
-            <View className={cn("rounded-full px-2 py-1", party.type === "customer" ? "bg-success-bg" : "bg-info-bg")}>
-                <Text className={cn("font-jakarta-semibold text-[10px]", party.type === "customer" ? "text-success" : "text-info")}>
+            <View className={cn("rounded-full px-2 py-1", TYPE_CHIP[party.type].bg)}>
+                <Text className={cn("font-jakarta-semibold text-[10px]", TYPE_CHIP[party.type].text)}>
                     {t(`types.${party.type}`)}
                 </Text>
             </View>

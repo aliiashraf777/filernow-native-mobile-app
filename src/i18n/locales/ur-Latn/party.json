@@ -4,20 +4,24 @@
   "noNumber": "Number nahi",
   "types": {
     "customer": "Customer",
-    "supplier": "Supplier"
+    "supplier": "Supplier",
+    "partner": "Partner"
   },
   "typesPlural": {
     "all": "Sab",
     "customer": "Customers",
-    "supplier": "Suppliers"
+    "supplier": "Suppliers",
+    "partner": "Partners"
   },
   "typeHints": {
     "customer": "Jis se aap ko paise lene hain",
-    "supplier": "Jis ko aap ne paise dene hain"
+    "supplier": "Jis ko aap ne paise dene hain",
+    "partner": "Jise aap bechte bhi hain aur jis se khareedte bhi hain"
   },
   "roles": {
     "customer": "Customer",
     "supplier": "Supplier",
+    "partner": "Partner",
     "wholesaler": "Wholesaler",
     "retailer": "Retailer",
     "distributor": "Distributor",
@@ -30,12 +34,30 @@
   },
   "debtTypes": {
     "fallback": "Udhaar",
-    "liya": { "label": "Udhaar liya", "hint": "Aap ne udhaar liya, paise aap ko mile. (You Got)" },
-    "diya": { "label": "Udhaar diya", "hint": "Aap ne udhaar diya, paise aap ne diye. (You Gave)" },
-    "liya_wapis_diya": { "label": "Liya udhaar wapis diya", "hint": "Aap ne liya hua udhaar wapis kiya. (You Gave)" },
-    "diya_wapis_liya": { "label": "Diya udhaar wapis liya", "hint": "Aap ka diya hua udhaar wapis mila. (You Got)" },
-    "liya_maaf": { "label": "Liya udhaar maaf hua", "hint": "Samne wale ne aap ka liya hua udhaar maaf kar diya. Cash nahi hilta." },
-    "diya_maaf": { "label": "Diya udhaar maaf kiya", "hint": "Aap ne diya hua udhaar maaf kar diya. Cash nahi hilta." }
+    "liya": {
+      "label": "Udhaar liya",
+      "hint": "Aap ne udhaar liya, paise aap ko mile. (You Got)"
+    },
+    "diya": {
+      "label": "Udhaar diya",
+      "hint": "Aap ne udhaar diya, paise aap ne diye. (You Gave)"
+    },
+    "liya_wapis_diya": {
+      "label": "Liya udhaar wapis diya",
+      "hint": "Aap ne liya hua udhaar wapis kiya. (You Gave)"
+    },
+    "diya_wapis_liya": {
+      "label": "Diya udhaar wapis liya",
+      "hint": "Aap ka diya hua udhaar wapis mila. (You Got)"
+    },
+    "liya_maaf": {
+      "label": "Liya udhaar maaf hua",
+      "hint": "Samne wale ne aap ka liya hua udhaar maaf kar diya. Cash nahi hilta."
+    },
+    "diya_maaf": {
+      "label": "Diya udhaar maaf kiya",
+      "hint": "Aap ne diya hua udhaar maaf kar diya. Cash nahi hilta."
+    }
   },
   "balance": {
     "youWillGet": "Aap ko milenge",

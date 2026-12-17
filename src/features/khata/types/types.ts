@@ -186,7 +186,8 @@ export const DEBT_CATEGORY_TYPE: Record<string, DebtType> = Object.fromEntries(
     ).map(([t, m]) => [m.categoryId, t])
 );
 
-export const PARTY_TYPES = ["customer", "supplier"] as const;
+/** partner: someone you both sell to and buy from (or a business partner); any Udhaar type fits. */
+export const PARTY_TYPES = ["customer", "supplier", "partner"] as const;
 
 export type PartyType = (typeof PARTY_TYPES)[number];
 
@@ -199,6 +200,7 @@ export type PartyType = (typeof PARTY_TYPES)[number];
 export const PARTY_ROLE_DEFAULT_TYPE = {
     customer: "customer",
     supplier: "supplier",
+    partner: "partner",
     wholesaler: "supplier",
     retailer: "customer",
     distributor: "supplier",

@@ -103,6 +103,13 @@ describe("party entry handling", () => {
         expect(long).toMatchObject({ status: "error", message: "errRole" });
     });
 
+    it("accepts partner as a type and as a role", () => {
+        const [typed] = parseBulkParties("Ali Ashraf, 03001234567, partner", []);
+        expect(typed).toMatchObject({ status: "ok", type: "partner" });
+        const [byRole] = parseBulkParties("Ali Ashraf, , , partner", []);
+        expect(byRole).toMatchObject({ status: "ok", role: "partner", type: "partner" });
+    });
+
     it("collects a party's activity with Daily totals, newest first", () => {
         const at = (id: string, kind: IExpenseEntry["kind"], date: string, amount: number) => ({ ...entry(id, kind, partyId), date, amount });
         const result = partyActivity(

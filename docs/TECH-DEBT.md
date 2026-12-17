@@ -81,7 +81,7 @@ The Delete button is disabled outside demo mode. Same steps as item 5: API metho
 When the API stores a party on income and expense entries, migrate the links and drop the local map.
 
 ### 8. Dashboard backup parser
-Extend it to keep the mobile-only `entryPartyLinks`, `pendingEntries` and `businessKhata` (since 4B1-1), then restore the cross-platform backup guide copy.
+Extend it to keep the mobile-only `entryPartyLinks`, `pendingEntries` and `businessKhata` (since 4B1-1), then restore the cross-platform backup guide copy. Since P5 the app also has a `partner` party type: the web `PARTY_TYPES` (`types/expenseManagerTy.ts`) has only customer and supplier, so its parser drops partner parties until it adds the type.
 
 ### ~~N9. Party form reset effect~~ (closed in 4B0 step 3)
 Closed in 4B0 step 3: the form body is keyed by party id and open count, with no reset effect.

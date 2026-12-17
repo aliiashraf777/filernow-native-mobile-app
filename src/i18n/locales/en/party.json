@@ -4,20 +4,24 @@
   "noNumber": "No number",
   "types": {
     "customer": "Customer",
-    "supplier": "Supplier"
+    "supplier": "Supplier",
+    "partner": "Partner"
   },
   "typesPlural": {
     "all": "All",
     "customer": "Customers",
-    "supplier": "Suppliers"
+    "supplier": "Suppliers",
+    "partner": "Partners"
   },
   "typeHints": {
     "customer": "Someone who owes you money",
-    "supplier": "Someone you owe money to"
+    "supplier": "Someone you owe money to",
+    "partner": "Someone you both sell to and buy from"
   },
   "roles": {
     "customer": "Customer",
     "supplier": "Supplier",
+    "partner": "Partner",
     "wholesaler": "Wholesaler",
     "retailer": "Retailer",
     "distributor": "Distributor",
@@ -30,12 +34,30 @@
   },
   "debtTypes": {
     "fallback": "Udhaar",
-    "liya": { "label": "Udhaar taken", "hint": "You took udhaar, so you received money. (You Got)" },
-    "diya": { "label": "Udhaar given", "hint": "You gave udhaar, so you paid money. (You Gave)" },
-    "liya_wapis_diya": { "label": "Taken udhaar paid back", "hint": "You paid back udhaar you had taken. (You Gave)" },
-    "diya_wapis_liya": { "label": "Given udhaar received back", "hint": "Udhaar you gave was paid back to you. (You Got)" },
-    "liya_maaf": { "label": "Taken udhaar forgiven", "hint": "The other person forgave udhaar you had taken. No cash moves." },
-    "diya_maaf": { "label": "Given udhaar forgiven", "hint": "You forgave udhaar you had given. No cash moves." }
+    "liya": {
+      "label": "Udhaar taken",
+      "hint": "You took udhaar, so you received money. (You Got)"
+    },
+    "diya": {
+      "label": "Udhaar given",
+      "hint": "You gave udhaar, so you paid money. (You Gave)"
+    },
+    "liya_wapis_diya": {
+      "label": "Taken udhaar paid back",
+      "hint": "You paid back udhaar you had taken. (You Gave)"
+    },
+    "diya_wapis_liya": {
+      "label": "Given udhaar received back",
+      "hint": "Udhaar you gave was paid back to you. (You Got)"
+    },
+    "liya_maaf": {
+      "label": "Taken udhaar forgiven",
+      "hint": "The other person forgave udhaar you had taken. No cash moves."
+    },
+    "diya_maaf": {
+      "label": "Given udhaar forgiven",
+      "hint": "You forgave udhaar you had given. No cash moves."
+    }
   },
   "balance": {
     "youWillGet": "You will get",
