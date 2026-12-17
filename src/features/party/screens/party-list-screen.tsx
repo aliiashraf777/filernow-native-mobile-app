@@ -4,7 +4,7 @@ import { Stack, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FlatList, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { Input } from "@/components/ui/form";
@@ -21,6 +21,7 @@ import { BalanceOverview } from "@/features/party/components/balance-overview";
 import { DataModeBar } from "@/features/khata/components/data-mode-bar";
 import { ExportFlow } from "@/features/khata/components/export-flow-sheet";
 import { KhataBackupPanel } from "@/features/khata/components/khata-backup-panel";
+import { PagedList } from "@/features/khata/components/paged-list";
 import { BulkPartySheet } from "@/features/party/components/bulk-party-sheet";
 import { ContactsImportFlow } from "@/features/party/components/contacts-import-flow";
 import { PartyGuideSheet } from "@/features/party/components/party-guide-sheet";
@@ -224,12 +225,12 @@ export default function PartyListScreen() {
                 </View>
             </View>
 
-            <FlatList
-                data={shown}
-                keyExtractor={(r) => r.party.id}
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={{ paddingBottom: 96 }}
-                ListHeaderComponent={
+            <PagedList
+                rows={shown}
+                resetKey={`${tab}|${q}|${balanceFilter}|${sortBy}`}
+                keyOf={(r) => r.party.id}
+                bottomPadding={96}
+                header={
                     <View>
                         <KhataBackupPanel compact />
                         <BalanceOverview
@@ -261,20 +262,13 @@ export default function PartyListScreen() {
                         </View>
                     </View>
                 }
-                ListEmptyComponent={
-                    <View className="mx-4 rounded-b-brand-16 border-x border-b border-border-clr bg-white px-4 py-6">
-                        <Text className="text-center font-jakarta text-sm leading-5 text-text-secondary-muted">
-                            {parties.length === 0 ? t("list.empty") : t("list.noMatch")}
-                        </Text>
-                    </View>
-                }
-                renderItem={({ item, index }) => (
+                emptyText={parties.length === 0 ? t("list.empty") : t("list.noMatch")}
+                renderRow={(item) => (
                     <PartyRow
                         party={item.party}
                         balance={item.balance}
                         lastLabel={item.last ? entryDateTime(item.last) : t("list.noEntries")}
                         hidden={hidden}
-                        isLast={index === shown.length - 1}
                         onPress={() => router.push(partyHref(item.party))}
                         onMenu={() => openMenu(item)}
                     />

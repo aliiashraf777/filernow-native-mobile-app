@@ -519,6 +519,9 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 3. `paged-list.tsx`: the empty message has no top border. Every list header (`TransactionListHeader`, the party header card) already ends with a bottom border, so empty lists drew a 2 px line.
 4. Option rows breathe: `ChoiceRow` gets `py-3` (`py-2` when compact) and `DeliverOptions` rows `py-3`, so two line rows (Sign out Keep or Erase, Save or Share) no longer touch their borders.
 
+### 11.28 Roadmap P5: party list, bulk import picker, demo example party
+1. Party list pages (TECH-DEBT 22): `party-list-screen.tsx` renders `PagedList` (10 a page); `resetKey` is tab, search, balance filter and sort. The header card, the backup panel and the balance overview sit in the list header as before.
+
 ---
 
 ## 12. Rules added during 4B0 (also in AGENTS.md)

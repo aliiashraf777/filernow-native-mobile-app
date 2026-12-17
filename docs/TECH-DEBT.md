@@ -30,7 +30,7 @@
 | 19 | Dark theme | Open | Before release |
 | 20 | Sync retry safety | Waiting on backend | After the backend answer |
 | 21 | Business Khata is phone only | Open | FastAPI phase |
-| 22 | Party list does not paginate | Open | P5 |
+| ~~22~~ | ~~Party list does not paginate~~ | Closed | P5 |
 | 23 | Expo SDK patch updates and `expo-asset` peer | Open | Pre-4B2 (P6) |
 | 24 | Folder structure: Khata as one root, business switcher renamed | Open | Pre-4B2 (P8) |
 | 25 | Settlement edits from Udhaar | Open | Before 4B3 (P10) |
@@ -145,8 +145,9 @@ Work on it once the backend side is decided.
 ### 21. Business Khata is phone only (open)
 Since 4B1-1 the Business Khata store (`filernow-business-khata`) has no server sync. A lost phone loses it unless the user made a backup; the `businessKhata` backup key is the only copy off the phone. Add sync when the backend has the Business tables (FastAPI phase), using the same queue and `client_request_id` rules as Khata (and item 20).
 
-### 22. Party list does not paginate (open)
+### ~~22. Party list does not paginate~~ (closed in P5)
 Found in 4B1-2. `party-list-screen.tsx` renders every party in one `FlatList`, against the AGENTS rule (10 per page). Move it onto `PagedList` (`khata/components/paged-list.tsx`); its header card and `PartyRow isLast` need a small change, so it is its own commit (roadmap P5).
+P5: the list is a `PagedList` (10 a page, back to page 1 when the tab, search, balance filter or sort changes, 96 px room for the Add button). The pagination bar closes the card, so the list no longer passes `isLast` to `PartyRow`; the party detail ledger still uses it.
 
 ### 23. Expo SDK patch updates and `expo-asset` peer (open)
 `npx expo-doctor` (15 Dec): `expo-audio` needs `expo-asset` installed directly, and 7 packages are a patch behind (expo 57.0.31 → ~57.0.34, expo-constants, expo-glass-effect, expo-linking, expo-router, expo-sharing, expo-splash-screen). Fix in its own commit: `npx expo install expo-asset`, then `npx expo install --fix`, then `npx expo-doctor` and a device run.
