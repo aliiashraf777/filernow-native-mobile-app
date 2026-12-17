@@ -24,8 +24,8 @@ export function ChoiceRow({ label, description, icon: Icon, selected, onPress, c
             onPress={onPress}
             className={cn(
                 compact
-                    ? "min-h-12 flex-row items-center justify-between rounded-brand-12 border px-3"
-                    : "min-h-14 flex-row items-center gap-3 rounded-brand-12 border px-3 active:opacity-80",
+                    ? "min-h-12 flex-row items-center justify-between rounded-brand-12 border px-3 py-2"
+                    : "min-h-14 flex-row items-center gap-3 rounded-brand-12 border px-3 py-3 active:opacity-80",
                 selected ? "border-primary/25 bg-primary-tint" : "border-border-clr bg-white",
             )}>
             {Icon ? (

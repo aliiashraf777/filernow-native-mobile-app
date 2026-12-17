@@ -517,6 +517,7 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 1. `components/ui/page-dots.tsx`: `PageDots({ count, index, onSelect, labelOf })`, 36 px tap targets. `GuideSteps` and the Cards carousel use it; the Cards dot label is `khata.daily.cards.show` in 3 languages.
 2. `app-lock-gate.tsx`: "Change number" on the lock screen confirms in a `ConfirmModal` (Cancel, Log out). The app has no `Alert.alert` left.
 3. `paged-list.tsx`: the empty message has no top border. Every list header (`TransactionListHeader`, the party header card) already ends with a bottom border, so empty lists drew a 2 px line.
+4. Option rows breathe: `ChoiceRow` gets `py-3` (`py-2` when compact) and `DeliverOptions` rows `py-3`, so two line rows (Sign out Keep or Erase, Save or Share) no longer touch their borders.
 
 ---
 

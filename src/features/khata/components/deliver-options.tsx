@@ -26,7 +26,7 @@ export function DeliverOptions({ disabled = false, onPick }: { disabled?: boolea
                     disabled={disabled}
                     onPress={() => onPick(mode)}
                     className={cn(
-                        "min-h-[60px] flex-row items-center gap-3 rounded-brand-12 border border-border-clr bg-white px-3 py-2 active:bg-page-bg",
+                        "min-h-[60px] flex-row items-center gap-3 rounded-brand-12 border border-border-clr bg-white px-3 py-3 active:bg-page-bg",
                         disabled && "opacity-45",
                     )}>
                     <View className="h-9 w-9 items-center justify-center rounded-brand-12 bg-primary-tint">
