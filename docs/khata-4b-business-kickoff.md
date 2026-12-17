@@ -527,6 +527,7 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 
 ### 11.29 Roadmap P4c: blocks on the Khata background
 1. `paged-list.tsx`: the footer (the card's rounded bottom, holding the pagination bar) renders only when there are rows. An empty list showed the closed empty card and then a second 12 px rounded strip under it; P4b's border fix alone didn't remove that. The footer also sits 1 px up (`-mt-px`) over the last row's bottom line, so a one page list ends in one edge instead of a line plus a strip. With the pagination bar, its top border replaces the row's line.
+2. `components/ui/section-block.tsx`: `SectionBlock({ title, description, icon, iconColor, action, tone, className })`, one feature as one block. `tone="sheet"` (default) is a grey block with a white icon tile, as on a white sheet; `tone="screen"` is a white block with a grey tile, as on the grey page background. The Manage categories "Create a category" block, where the style comes from, now uses it. Listed in AGENTS.md shared pieces. TECH-DEBT 37.
 
 ---
 

@@ -10,6 +10,7 @@ import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { ChipGroup } from "@/components/ui/chip-group";
 import { Field, FormButton, Input } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
+import { SectionBlock } from "@/components/ui/section-block";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
 import { useKhataStore } from "@/features/khata/store/khata-store";
 import { type EntryKind, type ICategory } from "@/features/khata/types/types";
@@ -96,18 +97,11 @@ export function CategoryManagerSheet({ visible, onClose }: Props) {
                         </View>
                     </View>
                 ) : (
-                    <View className="mb-4 rounded-brand-12 border border-border-clr bg-page-bg p-3">
-                        <View className="mb-3 flex-row items-center gap-2">
-                            <View className="h-8 w-8 items-center justify-center rounded-brand-8 bg-white">
-                                <Icon icon={Plus} size={16} color="primary" strokeWidth={2.5} />
-                            </View>
-                            <View className="flex-1">
-                                <Text className="font-jakarta-bold text-xs text-text-dark">{t("categoryManager.createTitle")}</Text>
-                                <Text className="mt-0.5 font-jakarta text-[11px] text-text-secondary-muted">
-                                    {t("categoryManager.createDescription")}
-                                </Text>
-                            </View>
-                        </View>
+                    <SectionBlock
+                        className="mb-4"
+                        icon={Plus}
+                        title={t("categoryManager.createTitle")}
+                        description={t("categoryManager.createDescription")}>
                         <Field label={t("categoryManager.nameLabel")}>
                             <Input
                                 placeholder={t("categoryManager.namePlaceholder")}
@@ -157,7 +151,7 @@ export function CategoryManagerSheet({ visible, onClose }: Props) {
                             disabled={!label.trim() || saving}
                             onPress={() => void saveCategory()}
                         />
-                    </View>
+                    </SectionBlock>
                 )}
 
                 <View className="mb-2 flex-row items-center justify-between">
