@@ -1,9 +1,10 @@
 // nativeApp\src\features\app-lock\components\app-lock-gate.tsx
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, BackHandler, StyleSheet, View } from "react-native";
+import { BackHandler, StyleSheet, View } from "react-native";
 
+import { ConfirmModal } from "@/components/ui/confirm-modal";
 import LoginPinScreen from "@/features/auth/components/login-pin-screen";
 import { useLogout } from "@/features/auth/hooks/use-logout";
 import { useAuthStore } from "@/features/auth/store/auth-store";
@@ -21,6 +22,7 @@ export function AppLockGate() {
     const locked = useAppLockStore((s) => s.locked);
     const unlock = useAppLockStore((s) => s.unlock);
     const showing = locked && appLock && phone !== null;
+    const [confirmOpen, setConfirmOpen] = useState(false);
 
     useLockOnBackground();
 
@@ -33,27 +35,28 @@ export function AppLockGate() {
 
     if (!showing) return null;
 
-    const confirmLogout = () =>
-        Alert.alert(t("auth:appLock.changeNumberTitle"), t("auth:appLock.changeNumberMessage"), [
-            { text: t("actions.cancel"), style: "cancel" },
-            {
-                text: t("actions.logOut"),
-                style: "destructive",
-                onPress: () => {
-                    logout();
-                    unlock();
-                },
-            },
-        ]);
 
     return (
         <View style={StyleSheet.absoluteFill}>
             <LoginPinScreen
                 phone={phone}
                 mode="unlock"
-                onChangeNumber={confirmLogout}
+                onChangeNumber={() => setConfirmOpen(true)}
                 // let the success line show for a moment
                 onSuccess={() => setTimeout(unlock, 300)}
+            />
+            <ConfirmModal
+                visible={confirmOpen}
+                title={t("auth:appLock.changeNumberTitle")}
+                message={t("auth:appLock.changeNumberMessage")}
+                cancelLabel={t("actions.cancel")}
+                confirmLabel={t("actions.logOut")}
+                destructive
+                onClose={() => setConfirmOpen(false)}
+                onConfirm={() => {
+                    logout();
+                    unlock();
+                }}
             />
         </View>
     );
