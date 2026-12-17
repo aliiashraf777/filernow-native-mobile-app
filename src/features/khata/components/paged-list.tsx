@@ -40,10 +40,14 @@ export function PagedList<T>({ rows, resetKey, keyOf, renderRow, header, emptyTe
                 </View>
             }
             renderItem={({ item }) => renderRow(item)}
+            // the empty message closes the card itself, so the footer only exists when there are rows;
+            // -mt-px lays the cap over the last row's bottom line, so one page ends in a single clean edge
             ListFooterComponent={
-                <View className="mx-4 min-h-3 rounded-b-brand-16 border-x border-b border-border-clr bg-white">
-                    {rows.length > 0 ? <PaginationBar page={page} pageSize={PAGE_SIZE} total={rows.length} onChange={setPage} /> : null}
-                </View>
+                rows.length > 0 ? (
+                    <View className="-mt-px mx-4 min-h-3 rounded-b-brand-16 border-x border-b border-border-clr bg-white">
+                        <PaginationBar page={page} pageSize={PAGE_SIZE} total={rows.length} onChange={setPage} />
+                    </View>
+                ) : null
             }
         />
     );

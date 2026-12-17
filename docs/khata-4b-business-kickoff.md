@@ -516,7 +516,7 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 ### 11.27 Roadmap P4b: UI polish (TECH-DEBT 36)
 1. `components/ui/page-dots.tsx`: `PageDots({ count, index, onSelect, labelOf })`, 36 px tap targets. `GuideSteps` and the Cards carousel use it; the Cards dot label is `khata.daily.cards.show` in 3 languages.
 2. `app-lock-gate.tsx`: "Change number" on the lock screen confirms in a `ConfirmModal` (Cancel, Log out). The app has no `Alert.alert` left.
-3. `paged-list.tsx`: the empty message has no top border. Every list header (`TransactionListHeader`, the party header card) already ends with a bottom border, so empty lists drew a 2 px line.
+3. `paged-list.tsx`: the empty message has no top border (and since P4c no footer under it, see 11.29). Every list header (`TransactionListHeader`, the party header card) already ends with a bottom border, so empty lists drew a 2 px line.
 4. Option rows breathe: `ChoiceRow` gets `py-3` (`py-2` when compact) and `DeliverOptions` rows `py-3`, so two line rows (Sign out Keep or Erase, Save or Share) no longer touch their borders.
 
 ### 11.28 Roadmap P5: party list, bulk import picker, demo example party
@@ -524,6 +524,9 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 2. Bulk import picker (TECH-DEBT 32): the CSV pick uses `File.pickFileAsync` (expo-file-system) with the PIN auto-lock paused, the same picker as restore. `expo-document-picker` is uninstalled.
 3. Partner party type: `PARTY_TYPES` is `customer`, `supplier`, `partner` (someone you both sell to and buy from, or a business partner). Udhaar rules never read the type (signs come from the entry), so nothing else changes. New: `partner` role preset (sets the type), toggle icon (handshake), amber chip in the party picker, `party.types`, `typesPlural`, `typeHints`, `roles` keys in 3 languages. The list tabs, picker filters, bulk CSV type column and backup parse follow `PARTY_TYPES` on their own.
 4. Demo example party: `DEMO_EXAMPLE_PARTY_ID` (Ali Ashraf, `demo-p1`) in `khata/data/dummy-entries.ts`, demo only, now type `partner` with role `partner`. The Daily "Freelance Payment" income is his, he keeps his Udhaar entries, and a new 5,000 "diya wapis liya" at 12:00 today makes his the newest entry, so he is first under the default "recent" sort with no special case in the screen; another sort the user picks wins. Business demo sales and purchases (stock in and out, cash in and out, item supplier) all use him. Hassan Traders and Bilal Ahmed stay as other demo parties. Test `khata/data/__tests__/demo-history.test.ts`.
+
+### 11.29 Roadmap P4c: blocks on the Khata background
+1. `paged-list.tsx`: the footer (the card's rounded bottom, holding the pagination bar) renders only when there are rows. An empty list showed the closed empty card and then a second 12 px rounded strip under it; P4b's border fix alone didn't remove that. The footer also sits 1 px up (`-mt-px`) over the last row's bottom line, so a one page list ends in one edge instead of a line plus a strip. With the pagination bar, its top border replaces the row's line.
 
 ---
 
