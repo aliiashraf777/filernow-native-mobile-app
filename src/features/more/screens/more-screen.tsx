@@ -4,16 +4,16 @@ import Constants from "expo-constants";
 import { Image } from "expo-image";
 import { Redirect, router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { ChevronDown, ChevronLeft } from "lucide-react-native";
+import { ChevronDown, ChevronLeft, Share2 } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { SectionBlock } from "@/components/ui/section-block";
 import { ToggleSwitch } from "@/components/ui/toggle-switch";
 import { emIcons } from "@/constants/expense-manager-icons";
-import { images } from "@/constants/images";
 import { SignOutSheet } from "@/features/auth/components/sign-out-sheet";
 import { useIsSignedIn } from "@/features/auth/store/auth-store";
 import { currencyOf } from "@/features/business/data/business-options";
@@ -30,9 +30,6 @@ import { flipInRTL } from "@/i18n/direction";
 import { toast } from "@/lib/toast";
 import { useAppStore } from "@/stores/app-store";
 import { colors } from "@/theme/tokens";
-
-const NAVY = "#13294B";
-const HEADER_BG_HEIGHT = 280;
 
 type Sheet = "language" | "currency" | "app-lock" | "sign-out" | "delete-business" | null;
 
@@ -60,31 +57,27 @@ export default function MoreScreen() {
     };
 
     return (
-        <View className="flex-1 bg-[#F4F2F1]">
+        <View className="flex-1 bg-page-bg">
             <StatusBar style="dark" />
-            <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }} showsVerticalScrollIndicator={false}>
-                <Image
-                    source={images.moreHeaderBg}
-                    contentFit="cover"
-                    style={{ position: "absolute", top: 0, left: 0, right: 0, height: HEADER_BG_HEIGHT + insets.top }}
-                />
-
-                {/* Header */}
-                <View className="flex-row items-center px-5 pb-6" style={{ paddingTop: insets.top + 24 }}>
+            {/* Header: a white bar over the page background, like the Khata screens */}
+            <View className="border-b border-border-clr bg-white" style={{ paddingTop: insets.top }}>
+                <View className="h-14 flex-row items-center px-4">
                     <Pressable
                         onPress={() => (router.canGoBack() ? router.back() : router.replace("/home"))}
                         accessibilityRole="button"
                         accessibilityLabel={t("common:actions.back")}
                         hitSlop={10}
                         className="h-10 w-10 items-start justify-center active:opacity-60">
-                        <ChevronLeft size={20} color={NAVY} strokeWidth={2.6} style={flipInRTL} />
+                        <ChevronLeft size={22} color={colors["text-dark"]} strokeWidth={2.4} style={flipInRTL} />
                     </Pressable>
-                    <Text accessibilityRole="header" className="font-jakarta-extrabold text-heading-h3" style={{ color: NAVY }}>
+                    <Text accessibilityRole="header" className="font-jakarta-bold text-base text-text-dark">
                         {t("title")}
                     </Text>
                 </View>
+            </View>
 
-                <View className="gap-4 px-4">
+            <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }} showsVerticalScrollIndicator={false}>
+                <View className="gap-3 px-4 pt-4">
                     {/* Shortcuts */}
                     <View className="flex-row gap-3">
                         <MoreTile icon="expenseCard" label={t("expenseCard")} onPress={() => soon(t("expenseCard"))} />
@@ -93,7 +86,7 @@ export default function MoreScreen() {
                     </View>
 
                     {/* Settings */}
-                    <MoreCard className="mt-8">
+                    <MoreCard>
                         <MoreRow
                             icon="settings"
                             tint="#EFEAFF"
@@ -186,24 +179,23 @@ export default function MoreScreen() {
                     </MoreCard>
 
                     {/* Socials */}
-                    <View className="mt-4 flex-row items-center justify-center gap-6">
-                        <Text className="font-jakarta-semibold text-text-dark" style={{ fontSize: 17 }}>
-                            {t("followUs")}
-                        </Text>
-                        {SOCIAL_LINKS.map((s) => (
-                            <Pressable
-                                key={s.id}
-                                onPress={() => openSocial(s)}
-                                accessibilityRole="link"
-                                accessibilityLabel={s.label}
-                                hitSlop={6}
-                                className="active:opacity-70">
-                                <Image source={emIcons[s.icon]} contentFit="contain" style={{ width: 44, height: 44 }} />
-                            </Pressable>
-                        ))}
-                    </View>
+                    <SectionBlock tone="screen" icon={Share2} title={t("followUs")}>
+                        <View className="flex-row items-center justify-center gap-6">
+                            {SOCIAL_LINKS.map((s) => (
+                                <Pressable
+                                    key={s.id}
+                                    onPress={() => openSocial(s)}
+                                    accessibilityRole="link"
+                                    accessibilityLabel={s.label}
+                                    hitSlop={6}
+                                    className="active:opacity-70">
+                                    <Image source={emIcons[s.icon]} contentFit="contain" style={{ width: 44, height: 44 }} />
+                                </Pressable>
+                            ))}
+                        </View>
+                    </SectionBlock>
 
-                    <Text className="text-center font-jakarta text-para-small text-[#A39B9E]">
+                    <Text className="mt-1 text-center font-jakarta text-para-small text-text-secondary-muter">
                         {t("version", { version: Constants.expoConfig?.version ?? "1.0.0" })}
                     </Text>
                 </View>

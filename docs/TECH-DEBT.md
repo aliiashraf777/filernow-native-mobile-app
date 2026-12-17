@@ -45,7 +45,7 @@
 | 34 | Home Khata tiles use old book ids | Open | Home sessions, after Khata |
 | 35 | One currency for the whole app | Open | When a business can use a currency other than PKR |
 | ~~36~~ | ~~UI polish after P4: duplicate page dots, the last system alert, list and option row spacing~~ | Closed | P4b |
-| 37 | Blocks style: More screen and sign out sheet | Open | P4c |
+| ~~37~~ | ~~Blocks style: More screen and sign out sheet~~ | Closed | P4c |
 
 ---
 
@@ -196,6 +196,6 @@ P3b put the symbol in one constant, `CURRENCY` ("Rs") in `khata/lib/debt.ts`, us
 ### ~~36. UI polish after P4~~ (closed in P4b)
 Four small items found while building P4 and P5, each its own commit: (a) the page dots were written twice (`GuideSteps`, Cards carousel), now `components/ui/page-dots.tsx`; the Cards dots also had a hardcoded Roman Urdu label ("dikhayein"), now `khata.daily.cards.show`; (b) the app lock "change number" prompt was the last `Alert.alert`, now a `ConfirmModal`; (c) `PagedList`'s empty message drew a second top border under the list header (P4c finished it: the footer cap was drawn even with no rows, and with one page it showed the last row's line plus a 12 px strip); (d) `ChoiceRow` had no vertical padding, so two line rows (Sign out: Keep or Erase) touched their borders.
 
-### 37. Blocks style: More screen and sign out sheet (open)
+### ~~37. Blocks style: More screen and sign out sheet~~ (closed in P4c)
 Khata screens show each feature as one block on the grey page background (My Cards, transactions, Udhaar balances), and the Manage categories sheet groups its form in a grey block with an icon tile, a bold title and a muted description. Two places don't: the More screen has a blue header image and white cards with shadows, and the sign out sheet uses loose caps labels instead of blocks. P4c extracts the category block as `components/ui/section-block.tsx` (`SectionBlock`, `tone` `sheet` or `screen`), then moves the sign out sheet (LO13) and the More screen onto it, each its own commit.
-LO13: the sign out sheet is three blocks (header with close, Back up first, When you sign out).
+LO13: the sign out sheet is three blocks (header with close, Back up first, When you sign out). The More screen sits on `bg-page-bg` with a white header bar, bordered blocks without shadows, and the socials in a block. Left alone: `MoreRow` still has raw hex tints and pressed colours (one place, part of the More icon set).

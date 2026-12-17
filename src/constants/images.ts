@@ -9,5 +9,4 @@ export const images = {
     bannerExpenseManager: require("@/assets/images/banners/ExpenseManagementDashboard.png"),
     bannerUnder18: require("@/assets/images/banners/SmartMoneyHabitsForTeens.png"),
     bannerSavings: require("@/assets/images/banners/SaveMoreSpendSmart.png"),
-    moreHeaderBg: require("@/assets/images/expense-manager/backgrounds/more-header.png"),
 } as const;
