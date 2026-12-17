@@ -6,13 +6,13 @@ import { Pressable, ScrollView, Text, View, useWindowDimensions, type NativeScro
 import { useTranslation } from "react-i18next";
 
 import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { PageDots } from "@/components/ui/page-dots";
 import { AtmCard } from "@/features/khata/components/atm-card";
 import { CardFormSheet } from "@/features/khata/components/card-form-sheet";
 import { TransferSheet } from "@/features/khata/components/transfer-sheet";
 import { useBusinessData } from "@/features/khata/hooks/use-business-data";
 import { useKhataStore } from "@/features/khata/store/khata-store";
 import { type ICard, MAX_CARDS } from "@/features/khata/types/types";
-import { cn } from "@/lib/cn";
 import { colors } from "@/theme/tokens";
 
 function ActionButton({ icon, label, disabled, onPress }: { icon: SymbolViewProps["name"]; label: string; disabled?: boolean; onPress: () => void }) {
@@ -136,19 +136,12 @@ export function CardsManager() {
                                 />
                                 <Text className="font-jakarta text-[10px] text-text-secondary-muted">{t("daily.cards.swipeHint")}</Text>
                             </View>
-                            <View className="flex-row items-center justify-center">
-                                {cards.map((c, index) => (
-                                    <Pressable
-                                        key={c.id}
-                                        accessibilityRole="button"
-                                        accessibilityLabel={`${c.label} dikhayein`}
-                                        accessibilityState={{ selected: c.id === active.id }}
-                                        onPress={() => selectCard(c, index)}
-                                        className="h-9 min-w-9 items-center justify-center">
-                                        <View className={cn("h-2 rounded-full", c.id === active.id ? "w-5 bg-primary" : "w-2 bg-border-clr")} />
-                                    </Pressable>
-                                ))}
-                            </View>
+                            <PageDots
+                                count={cards.length}
+                                index={activeIndex}
+                                onSelect={(index) => selectCard(cards[index], index)}
+                                labelOf={(index) => t("daily.cards.show", { name: cards[index].label })}
+                            />
                         </View>
                     ) : null}
                     <View className="mt-3 flex-row gap-2">

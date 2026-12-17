@@ -137,6 +137,7 @@
     },
     "cards": {
       "swipeHint": "Card badalne ke liye daayein ya baayein swipe karein",
+      "show": "{{name}} dikhayein",
       "title": "Mere Cards",
       "subtitle": "Apne cards add karein aur balance dekhein",
       "add": "Card add karein",

@@ -137,6 +137,7 @@
     },
     "cards": {
       "swipeHint": "Swipe to switch cards",
+      "show": "Show {{name}}",
       "title": "My Cards",
       "subtitle": "Add your cards and see their balance",
       "add": "Add Card",

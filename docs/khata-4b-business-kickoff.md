@@ -513,6 +513,9 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 2. Party, offline unlock and Business guides pass `onDone` and use `heightRatio` 0.65; the backup guide drops its own copy of the old list for `GuideSteps` (0.75, it keeps the phone to file to restore picture). New keys `common.guide` (`step`, `back`, `next`, `done`, `goTo`).
 3. Correction to 11.24: `text-text-secondary-muter` is a real token; the Cards subtitle uses it again.
 
+### 11.27 Roadmap P4b: UI polish (TECH-DEBT 36)
+1. `components/ui/page-dots.tsx`: `PageDots({ count, index, onSelect, labelOf })`, 36 px tap targets. `GuideSteps` and the Cards carousel use it; the Cards dot label is `khata.daily.cards.show` in 3 languages.
+
 ---
 
 ## 12. Rules added during 4B0 (also in AGENTS.md)

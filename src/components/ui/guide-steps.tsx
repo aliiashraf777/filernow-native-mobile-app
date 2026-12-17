@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
 import { Icon } from "@/components/ui/icon";
+import { PageDots } from "@/components/ui/page-dots";
 import { flipInRTL } from "@/i18n/direction";
 import { cn } from "@/lib/cn";
 
@@ -41,19 +42,8 @@ export function GuideSteps({ steps, note, onDone }: Props) {
                 <Text className="mt-1.5 font-jakarta text-sm leading-5 text-text-secondary">{step.body}</Text>
             </View>
 
-            <View className="my-3 flex-row items-center justify-center gap-1">
-                {steps.map((item, i) => (
-                    <Pressable
-                        key={item.key}
-                        accessibilityRole="button"
-                        accessibilityLabel={t("goTo", { n: i + 1 })}
-                        accessibilityState={{ selected: i === index }}
-                        hitSlop={6}
-                        onPress={() => setIndex(i)}
-                        className="p-1">
-                        <View className={cn("h-2 rounded-full", i === index ? "w-5 bg-primary" : "w-2 bg-border-clr")} />
-                    </Pressable>
-                ))}
+            <View className="my-2">
+                <PageDots count={steps.length} index={index} onSelect={setIndex} labelOf={(i) => t("goTo", { n: i + 1 })} />
             </View>
 
             {last && note ? (

@@ -44,6 +44,7 @@
 | 33 | Restore lives only in the backup panel | Open | When a second screen restores |
 | 34 | Home Khata tiles use old book ids | Open | Home sessions, after Khata |
 | 35 | One currency for the whole app | Open | When a business can use a currency other than PKR |
+| ~~36~~ | ~~UI polish after P4: duplicate page dots, the last system alert, list and option row spacing~~ | Closed | P4b |
 
 ---
 
@@ -188,3 +189,6 @@ Back up is a shared hook (`useKhataBackup`), Restore is not: its pick, parse and
 
 ### 35. One currency for the whole app (open)
 P3b put the symbol in one constant, `CURRENCY` ("Rs") in `khata/lib/debt.ts`, used by `pkr`, the amount inputs and hidden balances. The currency picker has its own list in `business/data/business-options.ts` (`{ code: "PKR", symbol: "Rs" }`), and a business stores its `currency` code, but amounts ignore it. For real multi currency: read the symbol from the active business's currency through that list, pass it to `pkr` (or a `useMoney()` hook) and the inputs, and decide how exports and totals behave when businesses differ.
+
+### ~~36. UI polish after P4~~ (closed in P4b)
+Four small items found while building P4 and P5, each its own commit: (a) the page dots were written twice (`GuideSteps`, Cards carousel), now `components/ui/page-dots.tsx`; the Cards dots also had a hardcoded Roman Urdu label ("dikhayein"), now `khata.daily.cards.show`; (b) the app lock "change number" prompt was the last `Alert.alert`, now a `ConfirmModal`; (c) `PagedList`'s empty message drew a second top border under the list header; (d) `ChoiceRow` had no vertical padding, so two line rows (Sign out: Keep or Erase) touched their borders.
