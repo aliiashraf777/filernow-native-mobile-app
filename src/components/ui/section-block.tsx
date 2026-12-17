@@ -20,6 +20,8 @@ type Props = {
      * `screen`: a white block on the grey page background, grey icon tile.
      */
     tone?: "sheet" | "screen";
+    /** A sheet's own header as a block: larger title, regular description (sign out sheet). */
+    heading?: boolean;
     className?: string;
     children?: ReactNode;
 };
@@ -28,7 +30,7 @@ type Props = {
  * One feature as one block: an icon tile, a bold title and a muted description, then the block's content.
  * The style the Manage categories "Create a category" block set; the sign out sheet and the More screen use it too.
  */
-export function SectionBlock({ title, description, icon, iconColor = "primary", action, tone = "sheet", className, children }: Props) {
+export function SectionBlock({ title, description, icon, iconColor = "primary", action, tone = "sheet", heading = false, className, children }: Props) {
     const screen = tone === "screen";
     return (
         <View className={cn("rounded-brand-12 border border-border-clr p-3", screen ? "bg-white" : "bg-page-bg", className)}>
@@ -39,11 +41,15 @@ export function SectionBlock({ title, description, icon, iconColor = "primary", 
                     </View>
                 ) : null}
                 <View className="flex-1">
-                    <Text accessibilityRole="header" className="font-jakarta-bold text-xs text-text-dark">
+                    <Text
+                        accessibilityRole="header"
+                        className={cn("text-text-dark", heading ? "font-jakarta-extrabold text-lg" : "font-jakarta-bold text-xs")}>
                         {title}
                     </Text>
                     {description ? (
-                        <Text className="mt-0.5 font-jakarta text-[11px] leading-4 text-text-secondary-muted">{description}</Text>
+                        <Text className={cn("mt-0.5 font-jakarta text-text-secondary-muted", heading ? "text-xs leading-4" : "text-[11px] leading-4")}>
+                            {description}
+                        </Text>
                     ) : null}
                 </View>
                 {action}

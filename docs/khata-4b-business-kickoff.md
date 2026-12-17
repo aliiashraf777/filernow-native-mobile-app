@@ -515,7 +515,7 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 
 ### 11.27 Roadmap P4b: UI polish (TECH-DEBT 36)
 1. `components/ui/page-dots.tsx`: `PageDots({ count, index, onSelect, labelOf })`, 36 px tap targets. `GuideSteps` and the Cards carousel use it; the Cards dot label is `khata.daily.cards.show` in 3 languages.
-2. `app-lock-gate.tsx`: "Change number" on the lock screen confirms in a `ConfirmModal` (Cancel, Log out). The app has no `Alert.alert` left.
+2. `app-lock-gate.tsx`: "Change number" on the lock screen confirms in a `ConfirmModal` (Cancel, Log out). The app has no `Alert.alert` left. This is only the App lock screen (signed in, App lock on, app back from the background). The sign in PIN screen (`app/(auth)/login-pin.tsx`) looks the same, but its "Change" goes back to the number screen with no modal, on purpose: nobody is signed in yet, so nothing is lost.
 3. `paged-list.tsx`: the empty message has no top border (and since P4c no footer under it, see 11.29). Every list header (`TransactionListHeader`, the party header card) already ends with a bottom border, so empty lists drew a 2 px line.
 4. Option rows breathe: `ChoiceRow` gets `py-3` (`py-2` when compact) and `DeliverOptions` rows `py-3`, so two line rows (Sign out Keep or Erase, Save or Share) no longer touch their borders.
 
@@ -528,6 +528,7 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 ### 11.29 Roadmap P4c: blocks on the Khata background
 1. `paged-list.tsx`: the footer (the card's rounded bottom, holding the pagination bar) renders only when there are rows. An empty list showed the closed empty card and then a second 12 px rounded strip under it; P4b's border fix alone didn't remove that. The footer also sits 1 px up (`-mt-px`) over the last row's bottom line, so a one page list ends in one edge instead of a line plus a strip. With the pagination bar, its top border replaces the row's line.
 2. `components/ui/section-block.tsx`: `SectionBlock({ title, description, icon, iconColor, action, tone, className })`, one feature as one block. `tone="sheet"` (default) is a grey block with a white icon tile, as on a white sheet; `tone="screen"` is a white block with a grey tile, as on the grey page background. The Manage categories "Create a category" block, where the style comes from, now uses it. Listed in AGENTS.md shared pieces. TECH-DEBT 37.
+3. LO13, `sign-out-sheet.tsx`: three blocks on the white sheet. The header block (`SectionBlock heading`: "Log out?", the subtitle, the close X and the message), "Back up first" (the business backup rows) and "When you sign out" (Keep or Erase). The sheet's own title row is off (`hideCloseButton`, no title), so the drag handle sits right above the header block. No locale change; the caps labels (`SheetSectionLabel`) are gone from this sheet.
 
 ---
 

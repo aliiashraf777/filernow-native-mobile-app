@@ -1,6 +1,6 @@
 // nativeApp\src\features\auth\components\sign-out-sheet.tsx
 
-import { LogOut, Smartphone, Trash2 } from "lucide-react-native";
+import { ListChecks, LogOut, ShieldCheck, Smartphone, Trash2, X } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
@@ -9,7 +9,7 @@ import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { ChoiceRow } from "@/components/ui/choice-row";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { Icon } from "@/components/ui/icon";
-import { SheetSectionLabel } from "@/components/ui/sheet-section-label";
+import { SectionBlock } from "@/components/ui/section-block";
 import { useBiometricStore } from "@/features/biometric/store/biometric-store";
 import { useBusinessStore } from "@/features/business/store/business-store";
 import { EMPTY_LOCAL, useKhataStore } from "@/features/khata/store/khata-store";
@@ -25,7 +25,8 @@ import { BusinessBackupRow } from "./business-backup-row";
 type Choice = "keep" | "erase";
 
 /**
- * Sign out in three calm steps: back up each business right here (Save to device or Share), choose
+ * Sign out as three blocks (header with close, Back up first, When you sign out), then one button.
+ * Three calm steps: back up each business right here (Save to device or Share), choose
  * keep or erase, then one button. Keep leaves the data on the phone, locked to this account (another
  * account never sees it). Erase removes it after a confirmation with the counts.
  */
@@ -74,22 +75,40 @@ export function SignOutSheet({ visible, onClose }: { visible: boolean; onClose: 
 
     return (
         <>
-            <BottomSheet visible={visible} onClose={onClose} heightRatio={0.85} title={t("title")} subtitle={t("subtitle")}>
-                <Text className="mb-4 font-jakarta text-sm leading-5 text-text-secondary">{t("message")}</Text>
+            <BottomSheet visible={visible} onClose={onClose} heightRatio={0.85} hideCloseButton>
+                <SectionBlock
+                    heading
+                    className="mb-3"
+                    icon={LogOut}
+                    title={t("title")}
+                    description={t("subtitle")}
+                    action={
+                        <Pressable
+                            onPress={onClose}
+                            accessibilityRole="button"
+                            accessibilityLabel={tc("actions.close")}
+                            hitSlop={6}
+                            className="h-10 w-10 items-center justify-center self-start rounded-brand-12 bg-white active:opacity-70">
+                            <Icon icon={X} size={20} color="text-dark" strokeWidth={2.2} />
+                        </Pressable>
+                    }>
+                    <Text className="font-jakarta text-sm leading-5 text-text-secondary">{t("message")}</Text>
+                </SectionBlock>
 
-                <SheetSectionLabel>{t("backupTitle")}</SheetSectionLabel>
-                <Text className="-mt-1 mb-2.5 ml-1 font-jakarta text-[11px] leading-4 text-text-secondary-muted">{t("backupHint")}</Text>
-                <View className="mb-5 gap-2">
-                    {businesses.map((business) => (
-                        <BusinessBackupRow key={business.id} business={business} />
-                    ))}
-                </View>
+                <SectionBlock className="mb-3" icon={ShieldCheck} iconColor="warning" title={t("backupTitle")} description={t("backupHint")}>
+                    <View className="gap-2">
+                        {businesses.map((business) => (
+                            <BusinessBackupRow key={business.id} business={business} />
+                        ))}
+                    </View>
+                </SectionBlock>
 
-                <SheetSectionLabel>{t("choiceTitle")}</SheetSectionLabel>
-                <View className="mb-5 gap-2">
-                    <ChoiceRow icon={Smartphone} label={t("keep")} description={t("keepHint")} selected={keep} onPress={() => setChoice("keep")} />
-                    <ChoiceRow icon={Trash2} label={t("erase")} description={t("eraseHint")} selected={!keep} onPress={() => setChoice("erase")} />
-                </View>
+                <SectionBlock className="mb-5" icon={ListChecks} title={t("choiceTitle")}>
+                    <View className="gap-2">
+                        <ChoiceRow icon={Smartphone} label={t("keep")} description={t("keepHint")} selected={keep} onPress={() => setChoice("keep")} />
+                        <ChoiceRow icon={Trash2} label={t("erase")} description={t("eraseHint")} selected={!keep} onPress={() => setChoice("erase")} />
+                    </View>
+                </SectionBlock>
 
                 <Pressable
                     accessibilityRole="button"

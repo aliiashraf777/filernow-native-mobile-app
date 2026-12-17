@@ -198,3 +198,4 @@ Four small items found while building P4 and P5, each its own commit: (a) the pa
 
 ### 37. Blocks style: More screen and sign out sheet (open)
 Khata screens show each feature as one block on the grey page background (My Cards, transactions, Udhaar balances), and the Manage categories sheet groups its form in a grey block with an icon tile, a bold title and a muted description. Two places don't: the More screen has a blue header image and white cards with shadows, and the sign out sheet uses loose caps labels instead of blocks. P4c extracts the category block as `components/ui/section-block.tsx` (`SectionBlock`, `tone` `sheet` or `screen`), then moves the sign out sheet (LO13) and the More screen onto it, each its own commit.
+LO13: the sign out sheet is three blocks (header with close, Back up first, When you sign out).
