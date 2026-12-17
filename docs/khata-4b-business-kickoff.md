@@ -488,7 +488,7 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 ### 11.21 Roadmap P2: backup Save to device or Share
 1. `khata/components/deliver-options.tsx`: `DeliverOptions` (Save to device, Share, Save to a different folder), extracted from `ExportFlow`, which now uses it.
 2. `khata/components/backup-deliver-sheet.tsx`: Back up first checks there is something to save, then this sheet asks where the file goes. Saved shows `backup.saved`.
-3. Restore uses `File.pickFileAsync` from `expo-file-system` with `initialUri` = the Save to device folder (`savedFolderUri()` in `export-file.ts`), so the picker opens there instead of Recent. `expo-document-picker` stays for the party bulk import.
+3. Restore uses `File.pickFileAsync` from `expo-file-system` with `initialUri` = the Save to device folder (`savedFolderUri()` in `export-file.ts`), so the picker opens there instead of Recent. `expo-document-picker` stays for the party bulk import (removed in P5, 11.28).
 4. Locale keys `backup.saved`, `backup.sheetTitle`, `backup.sheetSubtitle`; `backup.guide.step1` mentions Save to device.
 
 ### 11.22 Roadmap P2b: sign out sheet with backup inside
@@ -521,6 +521,7 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 
 ### 11.28 Roadmap P5: party list, bulk import picker, demo example party
 1. Party list pages (TECH-DEBT 22): `party-list-screen.tsx` renders `PagedList` (10 a page); `resetKey` is tab, search, balance filter and sort. The header card, the backup panel and the balance overview sit in the list header as before.
+2. Bulk import picker (TECH-DEBT 32): the CSV pick uses `File.pickFileAsync` (expo-file-system) with the PIN auto-lock paused, the same picker as restore. `expo-document-picker` is uninstalled.
 
 ---
 

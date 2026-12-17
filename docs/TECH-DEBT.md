@@ -40,7 +40,7 @@
 | ~~29~~ | ~~Backup has no Save to device~~ | Closed | P2 (`de07c74`) |
 | 30 | No render smoke tests | Open | Pre-4B2 (P7) |
 | ~~31~~ | ~~Business book ids~~ | Closed | P3 |
-| 32 | Party bulk import uses the old document picker | Open | P5 |
+| ~~32~~ | ~~Party bulk import uses the old document picker~~ | Closed | P5 |
 | 33 | Restore lives only in the backup panel | Open | When a second screen restores |
 | 34 | Home Khata tiles use old book ids | Open | Home sessions, after Khata |
 | 35 | One currency for the whole app | Open | When a business can use a currency other than PKR |
@@ -179,8 +179,9 @@ Back up now offers Save to device (remembered folder), Share and Change folder, 
 `BOOK_TABS` uses `stock`, `bills`, `cash`. Rename to `stockbook`, `billbook`, `cashbook` (ids, locale keys, export file names) before the books are built.
 P3: ids, locale keys and export file names (`business-stockbook-<date>`) renamed; the tab labels now read Stockbook, Billbook and Cashbook, as in the kickoff.
 
-### 32. Party bulk import uses the old document picker (open)
+### ~~32. Party bulk import uses the old document picker~~ (closed in P5)
 Backup restore now uses `File.pickFileAsync` from `expo-file-system`, but the party CSV bulk import still uses `expo-document-picker`. Move it to the same picker, then remove `expo-document-picker` from package.json if nothing else uses it. Settled in P5, which already works on the party screens.
+P5: `bulk-party-sheet.tsx` uses `File.pickFileAsync` inside `suspendLockWhile`, like restore; `expo-document-picker` is removed from package.json and package-lock (nothing else used it). A native module left the app, so the next development build drops it.
 
 ### 33. Restore lives only in the backup panel (open)
 Back up is a shared hook (`useKhataBackup`), Restore is not: its pick, parse and confirm steps sit inside `KhataBackupPanel`. Fine while the panel is the only place that restores. Extract a `useKhataRestore` hook the day a second screen needs it.

@@ -1,6 +1,5 @@
 // nativeApp\src\features\party\components\bulk-party-sheet.tsx
 
-import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { useMemo, useState } from "react";
@@ -9,6 +8,7 @@ import { Pressable, Text, TextInput, View } from "react-native";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Field, FormButton } from "@/components/ui/form";
+import { suspendLockWhile } from "@/features/app-lock/lib/lock-suspension";
 import type { IParty, NewParty, PartyType } from "@/features/khata/types/types";
 import { PartyTypeToggle } from "@/features/party/components/party-type-toggle";
 import { partyRoleLabel } from "@/features/party/lib/party";
@@ -53,15 +53,15 @@ export function BulkPartySheet({ visible, existing, defaultType = "customer", in
     const errs = rows.filter((r) => r.status === "error").length;
 
     const pickFile = async () => {
-        const res = await DocumentPicker.getDocumentAsync({ type: "*/*", copyToCacheDirectory: true });
-        if (res.canceled) return;
-        const asset = res.assets[0];
-        if (!/\.(csv|txt)$/i.test(asset.name)) {
-            toast.error(t("onlyCsv"));
-            return;
-        }
         try {
-            setText(await new File(asset.uri).text());
+            // same picker as backup restore; it backgrounds the app, so pause the PIN auto-lock
+            const res = await suspendLockWhile(() => File.pickFileAsync({ mimeTypes: "*/*" }));
+            if (res.canceled) return;
+            if (!/\.(csv|txt)$/i.test(res.result.name)) {
+                toast.error(t("onlyCsv"));
+                return;
+            }
+            setText(await res.result.text());
         } catch {
             toast.error(t("readFailed"));
         }
