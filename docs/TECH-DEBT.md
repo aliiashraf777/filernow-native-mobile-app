@@ -35,7 +35,7 @@
 | 24 | Folder structure: Khata as one root, business switcher renamed | Open | Pre-4B2 (P8) |
 | 25 | Settlement edits from Udhaar | Open | Before 4B3 (P10) |
 | 26 | Architecture deep dive | Planned | After 4B6 |
-| 27 | Guide sheets are text heavy | Open | P4 |
+| ~~27~~ | ~~Guide sheets are text heavy~~ | Closed | P4 |
 | ~~28~~ | ~~Backend status in user-facing text~~ | Closed | P3 |
 | ~~29~~ | ~~Backup has no Save to device~~ | Closed | P2 (`de07c74`) |
 | 30 | No render smoke tests | Open | Pre-4B2 (P7) |
@@ -159,8 +159,9 @@ Found in the owner's 4B1 test: a Daily income of 500 settled 50 of Ali's 18,000.
 ### 26. Architecture deep dive (planned, after Business Khata)
 A plain-language walkthrough with diagrams of: the Khata stores and their roles; safe Delete Business and sign out (keep or erase); offline unlock; lock pause; expired session.
 
-### 27. Guide sheets are text heavy (open)
+### ~~27. Guide sheets are text heavy~~ (closed in P4)
 `GuideSteps` shows every step at once, and that reads as "too much". Redesign it as one short step at a time with next and back, progress dots and, where it helps, a small live example like the Udhaar guide. Keep one shared component so Party, offline unlock, Business and backup guides all improve together.
+P4: `GuideSteps` shows one step at a time (step card, tappable dots, Back and Next, the note and "Got it" on the last step). All four guides use it; the backup guide's own copy of the old list is gone. Live examples, like the Udhaar guide's, come with each book's guide from 4B2 on (TECH-DEBT 13).
 
 ### ~~28. Backend status in user-facing text~~ (closed in P3)
 The app never tells users about the server or the backend ("not on the server yet"). It speaks about their benefit instead ("Back up to use your records on another phone"). "Coming soon" stays on features that aren't built yet: it tells the user it isn't broken. Applies to every screen and guide.

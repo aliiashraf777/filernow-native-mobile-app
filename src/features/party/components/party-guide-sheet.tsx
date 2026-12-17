@@ -20,9 +20,9 @@ const STEPS = [
 export function PartyGuideSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
     const { t } = useTranslation("party", { keyPrefix: "guide" });
     return (
-        <BottomSheet visible={visible} onClose={onClose} heightRatio={0.85} title={t("title")} subtitle={t("subtitle")}>
+        <BottomSheet visible={visible} onClose={onClose} heightRatio={0.65} title={t("title")} subtitle={t("subtitle")}>
             <Text className="mb-3 font-jakarta text-sm leading-5 text-text-secondary">{t("intro")}</Text>
-            <GuideSteps steps={STEPS.map(({ key, icon }) => ({ key, icon, title: t(`${key}Title`), body: t(key) }))} note={t("note")} />
+            <GuideSteps steps={STEPS.map(({ key, icon }) => ({ key, icon, title: t(`${key}Title`), body: t(key) }))} note={t("note")} onDone={onClose} />
         </BottomSheet>
     );
 }

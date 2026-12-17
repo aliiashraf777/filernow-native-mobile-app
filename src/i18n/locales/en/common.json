@@ -132,5 +132,12 @@
     "tooManyRequests": "Too many requests. Please wait a moment and try again.",
     "maintenance": "We’re doing some maintenance. Please try again later.",
     "retry": "Try again"
+  },
+  "guide": {
+    "step": "Step {{current}} of {{total}}",
+    "back": "Back",
+    "next": "Next",
+    "done": "Got it",
+    "goTo": "Go to step {{n}}"
   }
 }

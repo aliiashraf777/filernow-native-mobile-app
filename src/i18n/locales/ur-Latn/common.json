@@ -132,5 +132,12 @@
     "tooManyRequests": "Bohat zyada requests. Thori der baad dobara koshish karein.",
     "maintenance": "Hum kuch maintenance kar rahe hain. Baad mein dobara koshish karein.",
     "retry": "Dobara koshish karein"
+  },
+  "guide": {
+    "step": "Step {{current}} / {{total}}",
+    "back": "Peeche",
+    "next": "Aage",
+    "done": "Theek hai",
+    "goTo": "Step {{n}} par jayein"
   }
 }

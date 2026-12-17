@@ -502,11 +502,16 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 ### 11.24 Roadmap P3: wording and names
 1. No backend status in the app (TECH-DEBT 28): the Business guide's step 4, `toast.categoryUnavailable`, `backup.phoneOnlyCard`, `backup.guide.note`, `sync.button` ("Sync Khata"), `sync.completed`, `sync.cardUnavailable`, and Delete Business (`more.deleteBusinessUnavailableTitle` "Coming soon" and its message) speak about the user's records, not the server. "Coming soon" notes stay.
 2. Book ids (TECH-DEBT 31): `BOOK_TABS` is `stockbook`, `billbook`, `cashbook`; `business-khata.json` keys (`tabs`, `list.title`, `list.search`, `list.empty`, `export.title`) follow, export files are `business-<book>-<date>`, and the tab and guide labels read Stockbook, Billbook, Cashbook.
-3. Cards text (TECH-DEBT 1 part, 3 part): `cards-manager`, `card-form-sheet`, `transfer-sheet` and `atm-card` read `khata.daily.cards` (`form`, `move` blocks) in en, ur, ur-Latn. The demo card delete uses `ConfirmModal`. ~~The subtitle's misspelt class `text-text-secondary-muter` is now `text-text-secondary-muted`.~~ Wrong: `text-secondary-muter` is a real token (#9CA3AF, lighter than `-muted`); put back in the next commit (P4).
+3. Cards text (TECH-DEBT 1 part, 3 part): `cards-manager`, `card-form-sheet`, `transfer-sheet` and `atm-card` read `khata.daily.cards` (`form`, `move` blocks) in en, ur, ur-Latn. The demo card delete uses `ConfirmModal`. ~~The subtitle's misspelt class `text-text-secondary-muter` is now `text-text-secondary-muted`.~~ Wrong: `text-secondary-muter` is a real token (#9CA3AF, lighter than `-muted`). P4 put it back.
 
 ### 11.25 Roadmap P3b: currency symbol and the last Alert delete
 1. `khata/lib/debt.ts`: `CURRENCY` ("Rs") and `PKR_HIDDEN` ("Rs ••••"). `pkr`, the amount inputs (card form, transfer, detailed entry, debt entry, settlement toggle), the hidden balances (`balance-text`, `balance-overview`) and the party export's zero balance use them. A symbol, so not a locale key: it must match the amounts `pkr` prints.
 2. `notifications-sheet.tsx`: delete confirms in a `ConfirmModal` rendered next to the sheet (the sign out sheet pattern). TECH-DEBT 3 is closed: no delete uses `Alert.alert` now.
+
+### 11.26 Roadmap P4: guides one step at a time
+1. `components/ui/guide-steps.tsx`: same props plus `onDone`. Shows one step card (icon, "Step 2 of 5", title, body), dots that jump to a step, Back and Next; the last step shows the note and "Got it" (`onDone`, the sheet's `onClose`). Starts on step 1 at every open, because `BottomSheet` unmounts its body on close. Chevrons use `flipInRTL`.
+2. Party, offline unlock and Business guides pass `onDone` and use `heightRatio` 0.65; the backup guide drops its own copy of the old list for `GuideSteps` (0.75, it keeps the phone to file to restore picture). New keys `common.guide` (`step`, `back`, `next`, `done`, `goTo`).
+3. Correction to 11.24: `text-text-secondary-muter` is a real token; the Cards subtitle uses it again.
 
 ---
 
