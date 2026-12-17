@@ -35,7 +35,7 @@ export function PagedList<T>({ rows, resetKey, keyOf, renderRow, header, emptyTe
             contentContainerStyle={{ paddingBottom: bottomPadding }}
             ListHeaderComponent={header}
             ListEmptyComponent={
-                <View className="mx-4 rounded-b-brand-16 border-x border-b border-t border-border-clr bg-white px-4 py-8">
+                <View className="mx-4 rounded-b-brand-16 border-x border-b border-border-clr bg-white px-4 py-8">
                     <Text className="text-center font-jakarta text-sm leading-5 text-text-secondary-muted">{emptyText}</Text>
                 </View>
             }
