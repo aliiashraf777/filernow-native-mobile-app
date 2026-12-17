@@ -95,7 +95,7 @@ export function CardsManager() {
             <View className="mb-3 flex-row items-center justify-between">
                 <View>
                     <Text className="font-jakarta-bold text-sm text-text-dark">{t("daily.cards.title")}</Text>
-                    <Text className="font-jakarta text-xs text-text-secondary-muted">{t("daily.cards.subtitle")}</Text>
+                    <Text className="font-jakarta text-xs text-text-secondary-muter">{t("daily.cards.subtitle")}</Text>
                 </View>
                 <Pressable
                     accessibilityRole="button"
