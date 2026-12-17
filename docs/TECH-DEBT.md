@@ -46,6 +46,7 @@
 | 35 | One currency for the whole app | Open | When a business can use a currency other than PKR |
 | ~~36~~ | ~~UI polish after P4: duplicate page dots, the last system alert, list and option row spacing~~ | Closed | P4b |
 | ~~37~~ | ~~Blocks style: More screen and sign out sheet~~ | Closed | P4c |
+| 38 | Small items from the P4b to P4d reviews | Open | Per item below |
 
 ---
 
@@ -199,3 +200,17 @@ Four small items found while building P4 and P5, each its own commit: (a) the pa
 ### ~~37. Blocks style: More screen and sign out sheet~~ (closed in P4c)
 Khata screens show each feature as one block on the grey page background (My Cards, transactions, Udhaar balances), and the Manage categories sheet groups its form in a grey block with an icon tile, a bold title and a muted description. Two places don't: the More screen has a blue header image and white cards with shadows, and the sign out sheet uses loose caps labels instead of blocks. P4c extracts the category block as `components/ui/section-block.tsx` (`SectionBlock`, `tone` `sheet` or `screen`), then moves the sign out sheet (LO13) and the More screen onto it, each its own commit.
 LO13: the sign out sheet is three blocks (header with close, Back up first, When you sign out); LO16 (P4d) put the header back into the sheet's own title row, like every other sheet. The More screen sits on `bg-page-bg` with a white header bar, bordered blocks without shadows, and the socials in a block. Left alone: `MoreRow` still has raw hex tints and pressed colours (one place, part of the More icon set).
+
+### 38. Small items from the P4b to P4d reviews (open)
+Each is small; none is dropped. The full list, with non code items, is kept with the roadmap (later list).
+1. App lock and Login PIN share the "Welcome back" heading (`pin.loginTitle` in both modes of `login-pin-screen.tsx`); App lock needs its own. Auth sessions after Khata.
+2. "Forgot PIN" has an empty handler and a TODO (`app/(auth)/login-pin.tsx`). Auth sessions.
+3. The number pill in `login-pin-screen.tsx` uses physical `pl-4 pr-1`; should be `ps-4 pe-1` for Urdu. Auth sessions.
+4. `login-pin-screen.tsx` disables `react-hooks/exhaustive-deps` for the biometric prompt effect. Auth sessions.
+5. `MoreRow` raw hex tints, pressed colour and chevron grey (`more-row.tsx`, `more-screen.tsx`). More sessions.
+6. Home keeps its own `cardShadow` and a commented out `// style={cardShadow}` (`home/components/section-card.tsx`, `khata-shortcuts.tsx`). Home sessions (34).
+7. `BottomSheet` raw colours: handle `#E4DEDF`, close tile `#F3F1F0`, X `#3A3A3A`, subtitle `#8A8285`. Next UI polish.
+8. `SheetSectionLabel` raw `#9A9496` and physical `ml-1`. Next UI polish.
+9. `StackHeader` back button label is a hardcoded "Back". Next UI polish.
+10. `ChoiceRow` draws lucide icons directly with a raw `"white"` check instead of `<Icon>`. Next UI polish.
+11. `PagedList` footer's `-mt-px` assumes every row has a 1 px bottom border. Keep; recheck when a new row type is added.

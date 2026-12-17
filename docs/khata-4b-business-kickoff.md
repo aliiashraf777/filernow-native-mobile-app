@@ -515,7 +515,7 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 
 ### 11.27 Roadmap P4b: UI polish (TECH-DEBT 36)
 1. `components/ui/page-dots.tsx`: `PageDots({ count, index, onSelect, labelOf })`, 36 px tap targets. `GuideSteps` and the Cards carousel use it; the Cards dot label is `khata.daily.cards.show` in 3 languages.
-2. `app-lock-gate.tsx`: "Change number" on the lock screen confirms in a `ConfirmModal` (Cancel, Log out). The app has no `Alert.alert` left. This is only the App lock screen (signed in, App lock on, app back from the background). The sign in PIN screen (`app/(auth)/login-pin.tsx`) looks the same, but its "Change" goes back to the number screen with no modal, on purpose: nobody is signed in yet, so nothing is lost.
+2. `app-lock-gate.tsx`: "Change number" on the App lock screen confirms in a `ConfirmModal` (Cancel, Log out). The app has no `Alert.alert` left. The PIN screens, exactly (P4d): the number screen asks the server whether the number is registered (`nextStepFor`). Registered: the Login PIN screen, "Welcome back" (`login-pin-screen.tsx`, `mode="login"`), whose "Change" goes back to the number screen with no modal, because nobody is signed in. Not registered: the Set up PIN screen, "Create your PIN" then "Confirm your PIN" (`setup-pin-screen.tsx`), with no "Change". App lock renders the same Login PIN screen with `mode="unlock"` (same "Welcome back" heading), and only there "Change" confirms, because it signs you out.
 3. `paged-list.tsx`: the empty message has no top border (and since P4c no footer under it, see 11.29). Every list header (`TransactionListHeader`, the party header card) already ends with a bottom border, so empty lists drew a 2 px line.
 4. Option rows breathe: `ChoiceRow` gets `py-3` (`py-2` when compact) and `DeliverOptions` rows `py-3`, so two line rows (Sign out Keep or Erase, Save or Share) no longer touch their borders. Since P4d: `py-2` is the default for every `ChoiceRow`, and only lists with two line hints pass `roomy` (`py-3`), see 11.30.
 
@@ -534,6 +534,7 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 ### 11.30 Roadmap P4d: plain defaults, sheet headers, PIN screen map
 1. `choice-row.tsx`: `py-2` for every row (compact or not); a new `roomy` prop gives `py-3`. Only the sign out Keep and Erase rows pass it, since only they have two line hints. The filter and sort sheets go back to their tighter rows. `DeliverOptions` (Save or Share) is its own row, not a `ChoiceRow`, and keeps `py-3` because both its rows always show a hint.
 2. LO16, `sign-out-sheet.tsx`: the header goes back to the sheet's own (`title`, `subtitle`, the round close X), the same as Manage categories and every other sheet. The message sits under it as plain text; Back up first and When you sign out stay blocks. `SectionBlock` loses its `heading` prop, which only this header used. Rule: no sheet builds its own header.
+3. Docs: the PIN screens are described exactly in 11.27 item 2. TECH-DEBT 38 lists every small item found in the P4b to P4d reviews, so none is lost.
 
 ---
 
