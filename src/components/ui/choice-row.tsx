@@ -13,10 +13,12 @@ type Props = {
     selected: boolean;
     onPress: () => void;
     compact?: boolean;
+    /** py-3 instead of py-2, for lists whose rows carry a two line hint (Sign out: Keep or Erase). */
+    roomy?: boolean;
 };
 
 /** One selectable row in a single-choice list (sort order, filters, pickers). */
-export function ChoiceRow({ label, description, icon: Icon, selected, onPress, compact = false }: Props) {
+export function ChoiceRow({ label, description, icon: Icon, selected, onPress, compact = false, roomy = false }: Props) {
     return (
         <Pressable
             accessibilityRole="radio"
@@ -24,8 +26,9 @@ export function ChoiceRow({ label, description, icon: Icon, selected, onPress, c
             onPress={onPress}
             className={cn(
                 compact
-                    ? "min-h-12 flex-row items-center justify-between rounded-brand-12 border px-3 py-2"
-                    : "min-h-14 flex-row items-center gap-3 rounded-brand-12 border px-3 py-3 active:opacity-80",
+                    ? "min-h-12 flex-row items-center justify-between rounded-brand-12 border px-3"
+                    : "min-h-14 flex-row items-center gap-3 rounded-brand-12 border px-3 active:opacity-80",
+                roomy ? "py-3" : "py-2",
                 selected ? "border-primary/25 bg-primary-tint" : "border-border-clr bg-white",
             )}>
             {Icon ? (

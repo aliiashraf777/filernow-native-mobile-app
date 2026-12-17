@@ -105,8 +105,8 @@ export function SignOutSheet({ visible, onClose }: { visible: boolean; onClose: 
 
                 <SectionBlock className="mb-5" icon={ListChecks} title={t("choiceTitle")}>
                     <View className="gap-2">
-                        <ChoiceRow icon={Smartphone} label={t("keep")} description={t("keepHint")} selected={keep} onPress={() => setChoice("keep")} />
-                        <ChoiceRow icon={Trash2} label={t("erase")} description={t("eraseHint")} selected={!keep} onPress={() => setChoice("erase")} />
+                        <ChoiceRow roomy icon={Smartphone} label={t("keep")} description={t("keepHint")} selected={keep} onPress={() => setChoice("keep")} />
+                        <ChoiceRow roomy icon={Trash2} label={t("erase")} description={t("eraseHint")} selected={!keep} onPress={() => setChoice("erase")} />
                     </View>
                 </SectionBlock>
 
