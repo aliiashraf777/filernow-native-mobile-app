@@ -1,6 +1,6 @@
 // nativeApp\src\features\business-khata\data\demo-business-khata.ts
 
-import { dummyParties } from "@/features/khata/data/dummy-entries";
+import { DEMO_EXAMPLE_PARTY_ID } from "@/features/khata/data/dummy-entries";
 import { type BusinessKhataData, DEFAULT_BILL_SETTINGS, EMPTY_BUSINESS_KHATA } from "@/features/khata/types/business";
 import { localDate } from "@/lib/date-format";
 
@@ -8,12 +8,13 @@ import { localDate } from "@/lib/date-format";
 const daysAgo = (today: Date, back: number) => localDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() - back));
 
 /**
- * Practice data for Demo mode. Suppliers and customers are the Khata demo parties, so chips and the
+ * Practice data for Demo mode. Sales and purchases both use Ali Ashraf (the demo example party, a partner), a Khata demo party, so chips and the
  * party screen link up. Never in backups. Bills arrive with the Billbook (4B4).
  */
 export function createDemoBusinessKhata(today = new Date()): BusinessKhataData {
-    const supplier = dummyParties.find((p) => p.type === "supplier")?.id;
-    const customer = dummyParties.find((p) => p.type === "customer")?.id;
+    // Ali Ashraf is a partner (sells to you and buys from you), so every demo example uses him
+    const supplier = DEMO_EXAMPLE_PARTY_ID;
+    const customer = DEMO_EXAMPLE_PARTY_ID;
     const at = today.toISOString();
     return {
         ...EMPTY_BUSINESS_KHATA,

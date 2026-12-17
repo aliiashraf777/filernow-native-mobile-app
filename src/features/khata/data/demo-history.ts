@@ -29,11 +29,13 @@ function rebaseDates(entries: IExpenseEntry[]): IExpenseEntry[] {
 }
 
 // Extra udhaar so every Udhaar card has last-month AND this-month activity, whatever today's date is.
-const EXTRAS: { party: string; type: DebtType; amount: number; monthsAgo: 0 | 1; day: number }[] = [
+// Ali Ashraf's payment is the newest entry (12:00 today), so he is first in the demo party list under the default "recent" sort.
+const EXTRAS: { party: string; type: DebtType; amount: number; monthsAgo: 0 | 1; day: number; hour?: number }[] = [
     { party: "Hassan Traders", type: "liya", amount: 20000, monthsAgo: 1, day: 6 },
     { party: "Bilal Ahmed", type: "diya", amount: 12000, monthsAgo: 1, day: 12 },
     { party: "Bilal Ahmed", type: "diya_wapis_liya", amount: 7000, monthsAgo: 0, day: 0 }, // day 0 = today
     { party: "Hassan Traders", type: "liya_wapis_diya", amount: 10000, monthsAgo: 0, day: 0 },
+    { party: "Ali Ashraf", type: "diya_wapis_liya", amount: 5000, monthsAgo: 0, day: 0, hour: 12 },
 ];
 
 function extraUdhaar(parties: IParty[]): IExpenseEntry[] {
@@ -43,8 +45,8 @@ function extraUdhaar(parties: IParty[]): IExpenseEntry[] {
         if (!party) return []; // demo party missing: skip instead of crashing
         const when =
             x.monthsAgo === 0
-                ? new Date(now.getFullYear(), now.getMonth(), now.getDate(), 11, 0)
-                : new Date(now.getFullYear(), now.getMonth() - 1, x.day, 11, 0);
+                ? new Date(now.getFullYear(), now.getMonth(), now.getDate(), x.hour ?? 11, 0)
+                : new Date(now.getFullYear(), now.getMonth() - 1, x.day, x.hour ?? 11, 0);
         const entry: IExpenseEntry = {
             id: newId(),
             kind: "debt",
