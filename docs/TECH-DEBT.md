@@ -134,7 +134,7 @@ When the API exists:
 Signing out keeps data on purpose (kickoff section 8 item 10). AsyncStorage is sandboxed per app but readable on a rooted phone. Before release, encrypt the persisted stores with a key kept in `expo-secure-store`.
 
 ### 19. Dark theme
-Wanted before release. `app.json` `userInterfaceStyle` is `light` until it ships: with `automatic`, system dark mode paints native parts (status bar, pickers, alerts) dark over light screens. Switch back to `automatic` in the same change. `src/theme/tokens.js` needs dark values, and item 2 must be done first.
+Wanted before release. `app.json` `userInterfaceStyle` is `light` until it ships: with `automatic`, system dark mode paints native parts (status bar, pickers, alerts) dark over light screens. Switch back to `automatic` in the same change. `src/theme/tokens.js` needs dark values, and item 2 must be done first. The brand icons are PNGs rendered from the light tokens (`docs/brand-icons.md`), so dark mode needs a second render, or a move to SVG components that take token colours as props (P4e note; `docs/color-system.md` section 6).
 
 ### 20. Sync retry safety (waiting on backend)
 Whether a retry after a timed out create makes a duplicate depends on the backend making creates idempotent on `client_request_id`. The question is in `docs/khata-offline-first-sync-backend-handoff.md` ("Open question for the backend developer").

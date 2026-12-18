@@ -22,3 +22,16 @@
 | 14 | Web dashboard drops partner parties on import | dashboard `PARTY_TYPES` | P5 | After Khata (TD 8) |
 | 15 | Older app versions skip a partner party when restoring a new backup | backup parse | P5 | Fine while everyone updates together; recheck before release |
 | 16 | `DeliverOptions` keeps its own `py-3` row (not `ChoiceRow`) | `khata/components/deliver-options.tsx` | P4d | Keep; it always shows a two line hint |
+| 17 | Two system dialogs (`Alert.alert`) remain: the biometric offer after login (`biometric/lib/offer-biometric-login.ts`) and the language restart confirm (`language/hooks/use-change-language.ts`). The P4b text "none left" was wrong (corrected in kickoff 11.27 item 2) | those two files | P4e | Next UI polish guide: `ConfirmModal` |
+| 18 | Picking Urdu on first launch restarts into Welcome, not the number screen: `app/index.tsx` sends every signed out user to `/welcome` (its `hasOnboarded` branch is commented out), while `language-screen.tsx` expects `/register`. Found in code; confirm on a device | `app/index.tsx`, `language-screen.tsx` | P4e | App intro sessions after Khata |
+| 19 | Change PIN: `authApi.changePin` exists, no screen uses it | `auth/api/auth-api.ts` | P4e | Auth sessions |
+| 20 | Only one number per phone can have biometric login (one stored biometric phone) | `storage/secure-session.ts` | P4e | Auth sessions |
+| 21 | Expo Go never flips to right to left (`needsDirectionChange` is false there, by design: Expo Go can't restart the app). Not an app bug; Urdu layout must be checked on a development build | `i18n/direction.ts` | P4e | Testing session: set up a development build (Android and iOS) |
+| 22 | Unused assets stay until one cleanup pass: the More images P4e no longer shows, the old social logos, the More header image, and any others found then | `assets/images/` | P4e | Before the client APK |
+| 23 | Socials use plain lucide icons with names (lucide has no brand logos); brand style social icons to come | `more/data/social-links.ts` | P4e | Icons thread |
+| 24 | No `eas.json`, no Android `versionCode`: EAS isn't set up | `app.json` | P4e | Release session, after P9 |
+| ~~25~~ | ~~App lock check steps missed the 30 s rule (it locks after 30 s in the background or on a cold start)~~ | `use-lock-on-background.ts` | P4e | Closed: the steps now say it |
+| 26 | Never tested on iOS (only Android: Expo Go on an emulator and phones) | the whole app | P4e | Testing session, before the client APK |
+| 27 | Small text below 4.5:1: `text-secondary-muter` (2.5:1) carries some small text (for example the More version line); the Khata "in" amounts in `success` (3.3:1) are 14 px bold | `docs/color-system.md` section 4 | P4e | A contrast pass with the next UI polish guide |
+| 28 | Dark mode: the brand icons are PNGs from the light tokens, so they need a dark render or SVG components with token props | TECH-DEBT 19 | P4e | With dark mode |
+
