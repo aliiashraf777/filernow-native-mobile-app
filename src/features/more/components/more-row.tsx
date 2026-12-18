@@ -3,34 +3,34 @@
 import { Image } from "expo-image";
 import { ChevronRight } from "lucide-react-native";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/components/ui/icon";
 import { type EmIconName, emIcons } from "@/constants/expense-manager-icons";
 import { flipInRTL } from "@/i18n/direction";
-import { colors } from "@/theme/tokens";
+import { cn } from "@/lib/cn";
 
 type Props = {
+    /** The brand icon (the icon set in `emIcons`, made in the icons thread). */
     icon: EmIconName;
-    /** Background of the rounded icon tile. */
-    tint: string;
     label: string;
-    /** Extra content right after the label, e.g. "(Successful)" or a flag. */
-    labelExtra?: ReactNode;
+    /** `danger` paints the label red and drops the chevron (Log out). */
+    tone?: "default" | "danger";
+    /** Current value shown before the chevron, e.g. "On" or the language name. */
+    value?: string;
+    /** Shows the small gold "Soon" chip for rows that aren't ready yet. */
+    soon?: boolean;
     onPress?: () => void;
-    /** "red" for top-level rows, "grey" for nested settings rows, "none" to hide it. */
-    chevron?: "red" | "grey" | "none";
-    /** Replaces the chevron, e.g. a toggle switch. */
+    /** Replaces the value and chevron, e.g. a toggle switch. */
     right?: ReactNode;
-    /** Nested rows (inside Settings) are indented with a smaller icon tile. */
-    nested?: boolean;
-    /** Greyed out but still tappable, so onPress can explain why (e.g. an info popup). */
+    /** Greyed out but still tappable, so onPress can explain why. */
     dimmed?: boolean;
 };
 
-/** One line on the More screen: tinted icon tile, label, chevron or a custom control. */
-export function MoreRow({ icon, tint, label, labelExtra, onPress, chevron = "red", right, nested, dimmed }: Props) {
-    const tile = nested ? 40 : 44;
-
+/** One line on the More screen: the brand icon in a red tinted tile, the label, then a value, a chip or a control. */
+export function MoreRow({ icon, label, tone = "default", value, soon = false, onPress, right, dimmed = false }: Props) {
+    const { t } = useTranslation("more");
     return (
         <Pressable
             onPress={onPress}
@@ -38,36 +38,28 @@ export function MoreRow({ icon, tint, label, labelExtra, onPress, chevron = "red
             accessibilityRole={onPress ? "button" : undefined}
             accessibilityLabel={label}
             accessibilityState={dimmed ? { disabled: true } : undefined}
-            className={dimmed ? "flex-row items-center opacity-50 active:bg-[#FAF7F7]" : "flex-row items-center active:bg-[#FAF7F7]"}
-            style={{
-                minHeight: nested ? 60 : 66,
-                paddingVertical: 10,
-                paddingLeft: nested ? 44 : 20,
-                paddingRight: 20,
-                gap: 12,
-            }}>
-            <View
-                className="items-center justify-center"
-                style={{ width: tile, height: tile, borderRadius: nested ? 12 : 14, backgroundColor: tint }}>
-                <Image source={emIcons[icon]} contentFit="contain" style={{ width: tile * 0.58, height: tile * 0.58 }} />
+            className={cn("min-h-14 flex-row items-center gap-3 px-3 py-2.5 active:bg-page-bg", dimmed && "opacity-50")}>
+            <View className="h-10 w-10 items-center justify-center rounded-brand-12 border border-border-clr bg-primary-tint">
+                <Image source={emIcons[icon]} contentFit="contain" style={{ width: 24, height: 24 }} />
             </View>
-
-            <View className="flex-1 flex-row items-center gap-2">
-                <Text numberOfLines={1} className="shrink font-jakarta text-text-dark" style={{ fontSize: 15 }}>
-                    {label}
-                </Text>
-                {labelExtra}
-            </View>
-
-            {right ??
-                (chevron === "none" ? null : (
-                    <ChevronRight
-                        size={20}
-                        color={chevron === "red" ? colors.primary : "#8A8285"}
-                        strokeWidth={chevron === "red" ? 2.6 : 2.2}
-                        style={flipInRTL}
-                    />
-                ))}
+            <Text numberOfLines={1} className={cn("flex-1 font-jakarta-semibold text-sm", tone === "danger" ? "text-danger" : "text-text-dark")}>
+                {label}
+            </Text>
+            {soon ? (
+                <View className="rounded-full bg-tertiary-tint px-2 py-0.5">
+                    <Text className="font-jakarta-semibold text-[10px] text-tertiary-dark">{t("soon")}</Text>
+                </View>
+            ) : null}
+            {right ?? (
+                <>
+                    {value ? <Text className="font-jakarta-medium text-xs text-text-secondary-muted">{value}</Text> : null}
+                    {tone === "danger" ? null : (
+                        <View style={flipInRTL}>
+                            <Icon icon={ChevronRight} size={18} color="text-secondary-muter" />
+                        </View>
+                    )}
+                </>
+            )}
         </Pressable>
     );
 }

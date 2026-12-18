@@ -1,21 +1,21 @@
 // nativeApp\src\features\more\screens\more-screen.tsx
 
 import Constants from "expo-constants";
-import { Image } from "expo-image";
 import { Redirect, router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { ChevronDown, ChevronLeft, Share2 } from "lucide-react-native";
+import { ChevronDown, ChevronLeft, LifeBuoy, Settings, Share2, ShieldCheck, UserRound } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { Icon } from "@/components/ui/icon";
 import { SectionBlock } from "@/components/ui/section-block";
 import { ToggleSwitch } from "@/components/ui/toggle-switch";
-import { emIcons } from "@/constants/expense-manager-icons";
 import { SignOutSheet } from "@/features/auth/components/sign-out-sheet";
-import { useIsSignedIn } from "@/features/auth/store/auth-store";
+import { maskPhone } from "@/features/auth/lib/phone";
+import { useAuthStore, useIsSignedIn } from "@/features/auth/store/auth-store";
 import { currencyOf } from "@/features/business/data/business-options";
 import { useActiveBusiness } from "@/features/business/store/business-store";
 import { useOpenService } from "@/features/home/hooks/use-open-service";
@@ -27,6 +27,7 @@ import { MoreRow } from "@/features/more/components/more-row";
 import { MoreTile } from "@/features/more/components/more-tile";
 import { SOCIAL_LINKS, type SocialLink } from "@/features/more/data/social-links";
 import { flipInRTL } from "@/i18n/direction";
+import { getAppLanguage } from "@/i18n/languages";
 import { toast } from "@/lib/toast";
 import { useAppStore } from "@/stores/app-store";
 import { colors } from "@/theme/tokens";
@@ -42,6 +43,9 @@ export default function MoreScreen() {
     const quickNotification = useAppStore((s) => s.quickNotification);
     const setQuickNotification = useAppStore((s) => s.setQuickNotification);
     const business = useActiveBusiness();
+    const phone = useAuthStore((s) => s.phone);
+    const language = useAppStore((s) => s.language);
+    const appLock = useAppStore((s) => s.appLock);
 
     const [settingsOpen, setSettingsOpen] = useState(true);
     const [sheet, setSheet] = useState<Sheet>(null);
@@ -78,33 +82,33 @@ export default function MoreScreen() {
 
             <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }} showsVerticalScrollIndicator={false}>
                 <View className="gap-3 px-4 pt-4">
+                    {/* Account at a glance: the active business and the signed in number */}
+                    <SectionBlock tone="screen" icon={UserRound} title={business.name} description={phone ? maskPhone(phone) : undefined} />
+
                     {/* Shortcuts */}
                     <View className="flex-row gap-3">
-                        <MoreTile icon="expenseCard" label={t("expenseCard")} onPress={() => soon(t("expenseCard"))} />
-                        <MoreTile icon="recycleBin" label={t("recycleBin")} onPress={() => soon(t("recycleBin"))} />
-                        <MoreTile icon="calculator" label={t("calculator")} onPress={() => soon(t("calculator"))} />
+                        <MoreTile icon="expenseCard" label={t("expenseCard")} soon onPress={() => soon(t("expenseCard"))} />
+                        <MoreTile icon="recycleBin" label={t("recycleBin")} soon onPress={() => soon(t("recycleBin"))} />
+                        <MoreTile icon="calculator" label={t("calculator")} soon onPress={() => soon(t("calculator"))} />
                     </View>
 
-                    {/* Settings */}
-                    <MoreCard>
-                        <MoreRow
-                            icon="settings"
-                            tint="#EFEAFF"
-                            label={t("settings")}
-                            onPress={() => setSettingsOpen((o) => !o)}
-                            right={
-                                <View style={{ transform: [{ rotate: settingsOpen ? "0deg" : "-90deg" }] }}>
-                                    <ChevronDown size={22} color={colors.primary} strokeWidth={2.6} />
-                                </View>
-                            }
-                        />
+                    {/* Settings: folds; open, the block turns red tinted with a white icon tile */}
+                    <SectionBlock
+                        tone="screen"
+                        icon={Settings}
+                        title={t("sections.settings.title")}
+                        description={t("sections.settings.description")}
+                        highlighted={settingsOpen}
+                        onPress={() => setSettingsOpen((open) => !open)}
+                        action={
+                            <View style={{ transform: [{ rotate: settingsOpen ? "180deg" : "0deg" }] }}>
+                                <Icon icon={ChevronDown} size={20} color="primary" strokeWidth={2.4} />
+                            </View>
+                        }>
                         {settingsOpen ? (
-                            <>
-                                <MoreDivider />
+                            <MoreCard>
                                 <MoreRow
-                                    nested
                                     icon="quickNotification"
-                                    tint="#FFF4DC"
                                     label={t("quickNotification")}
                                     right={
                                         <ToggleSwitch
@@ -115,81 +119,52 @@ export default function MoreScreen() {
                                     }
                                 />
                                 <MoreDivider />
-                                <MoreRow
-                                    nested
-                                    icon="appLock"
-                                    tint="#FFF4DC"
-                                    label={t("appLock")}
-                                    chevron="grey"
-                                    onPress={() => setSheet("app-lock")}
-                                />
+                                <MoreRow icon="appLock" label={t("appLock")} value={t(appLock ? "on" : "off")} onPress={() => setSheet("app-lock")} />
+                                <MoreDivider />
+                                <MoreRow icon="language" label={t("language")} value={getAppLanguage(language).nativeName} onPress={() => setSheet("language")} />
                                 <MoreDivider />
                                 <MoreRow
-                                    nested
-                                    icon="language"
-                                    tint="#E8F2FF"
-                                    label={t("language")}
-                                    chevron="grey"
-                                    onPress={() => setSheet("language")}
-                                />
-                                <MoreDivider />
-                                <MoreRow
-                                    nested
                                     icon="businessCurrency"
-                                    tint="#FFF4DC"
                                     label={t("businessCurrency")}
-                                    labelExtra={
-                                        <Text allowFontScaling={false} style={{ fontSize: 20 }}>
-                                            {currencyOf(business.currency).flag}
-                                        </Text>
-                                    }
-                                    chevron="grey"
+                                    value={`${currencyOf(business.currency).flag} ${business.currency}`}
                                     onPress={() => setSheet("currency")}
                                 />
                                 <MoreDivider />
-                                <MoreRow
-                                    nested
-                                    icon="deleteBusiness"
-                                    tint="#FFF4DC"
-                                    label={t("deleteBusiness")}
-                                    chevron="grey"
-                                    dimmed
-                                    onPress={() => setSheet("delete-business")}
-                                />
-                                <MoreDivider />
-                                <MoreRow
-                                    nested
-                                    icon="deleteAccount"
-                                    tint="#EFEAFF"
-                                    label={t("deleteAccount")}
-                                    chevron="grey"
-                                    onPress={() => soon(t("deleteAccount"))}
-                                />
-                            </>
+                                <MoreRow icon="deleteBusiness" label={t("deleteBusiness")} dimmed soon onPress={() => setSheet("delete-business")} />
+                            </MoreCard>
                         ) : null}
-                    </MoreCard>
+                    </SectionBlock>
 
-                    {/* Support */}
-                    <MoreCard>
-                        <MoreRow icon="helpSupport" tint="#E3F6EE" label={t("helpSupport")} onPress={() => soon(t("helpSupport"))} />
-                        <MoreDivider />
-                        <MoreRow icon="aboutUs" tint="#E8F2FF" label={t("aboutUs")} onPress={() => soon(t("aboutUs"))} />
-                        <MoreDivider />
-                        <MoreRow icon="logout" tint="#FFE8EC" label={t("logout")} chevron="none" onPress={() => setSheet("sign-out")} />
-                    </MoreCard>
+                    {/* Help */}
+                    <SectionBlock tone="screen" icon={LifeBuoy} title={t("sections.support.title")} description={t("sections.support.description")}>
+                        <MoreCard>
+                            <MoreRow icon="helpSupport" label={t("helpSupport")} soon onPress={() => soon(t("helpSupport"))} />
+                            <MoreDivider />
+                            <MoreRow icon="aboutUs" label={t("aboutUs")} soon onPress={() => soon(t("aboutUs"))} />
+                        </MoreCard>
+                    </SectionBlock>
 
-                    {/* Socials */}
+                    {/* Account */}
+                    <SectionBlock tone="screen" icon={ShieldCheck} title={t("sections.account.title")} description={t("sections.account.description")}>
+                        <MoreCard>
+                            <MoreRow icon="deleteAccount" label={t("deleteAccount")} soon onPress={() => soon(t("deleteAccount"))} />
+                            <MoreDivider />
+                            <MoreRow icon="logout" tone="danger" label={t("logout")} onPress={() => setSheet("sign-out")} />
+                        </MoreCard>
+                    </SectionBlock>
+
+                    {/* Socials: plain icons with their names (no logo images) */}
                     <SectionBlock tone="screen" icon={Share2} title={t("followUs")}>
-                        <View className="flex-row items-center justify-center gap-6">
+                        <View className="flex-row flex-wrap justify-center gap-2">
                             {SOCIAL_LINKS.map((s) => (
                                 <Pressable
                                     key={s.id}
                                     onPress={() => openSocial(s)}
                                     accessibilityRole="link"
                                     accessibilityLabel={s.label}
-                                    hitSlop={6}
-                                    className="active:opacity-70">
-                                    <Image source={emIcons[s.icon]} contentFit="contain" style={{ width: 44, height: 44 }} />
+                                    className="min-h-10 flex-row items-center gap-2 rounded-full border border-border-clr bg-white px-3 active:bg-page-bg">
+                                    <Icon icon={s.glyph} size={16} color="primary" />
+                                    <Text className="font-jakarta-semibold text-xs text-text-dark">{s.label}</Text>
                                 </Pressable>
                             ))}
                         </View>

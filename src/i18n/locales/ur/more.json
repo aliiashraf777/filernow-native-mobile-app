@@ -8,19 +8,36 @@
   "quickNotification": "فوری نوٹیفکیشن اندراج",
   "appLock": "ایپ لاک",
   "language": "زبان",
-  "businessCurrency": "کاروباری کرنسی:",
+  "businessCurrency": "کاروباری کرنسی",
   "deleteBusiness": "کاروبار حذف کریں",
   "deleteAccount": "اکاؤنٹ حذف کریں",
   "helpSupport": "مدد اور سپورٹ",
   "aboutUs": "ہمارے بارے میں",
   "logout": "لاگ آؤٹ",
   "followUs": "ہمیں فالو کریں",
-  "version": "ایکسپینس مینیجر · v{{version}}",
+  "version": "Filernow Khata · v{{version}}",
   "needOneBusiness": "کم از کم ایک کاروبار ہونا ضروری ہے",
   "deleteBusinessTitle": "\"{{name}}\" حذف کریں؟",
   "deleteBusinessMessage": "یہ کاروبار اس فون سے ہٹا دیا جائے گا۔",
   "businessDeleted": "{{name}} حذف ہو گیا",
   "deleteBusinessUnavailableTitle": "جلد آ رہا ہے",
   "deleteBusinessUnavailableMessage": "کاروبار حذف کرنا جلد آ رہا ہے۔ آپ کا کاروبار اور اس کا ڈیٹا محفوظ ہے۔",
-  "couldNotOpen": "{{name}} نہیں کھل سکا"
+  "couldNotOpen": "{{name}} نہیں کھل سکا",
+  "soon": "جلد",
+  "on": "آن",
+  "off": "آف",
+  "sections": {
+    "settings": {
+      "title": "سیٹنگز",
+      "description": "لاک، زبان، کرنسی اور نوٹیفکیشنز"
+    },
+    "support": {
+      "title": "مدد",
+      "description": "جوابات اور ہمارے بارے میں"
+    },
+    "account": {
+      "title": "اکاؤنٹ",
+      "description": "آپ کا اکاؤنٹ اور لاگ آؤٹ"
+    }
+  }
 }

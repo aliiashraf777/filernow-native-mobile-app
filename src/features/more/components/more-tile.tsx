@@ -1,28 +1,33 @@
 // nativeApp\src\features\more\components\more-tile.tsx
 
 import { Image } from "expo-image";
-import { Pressable, Text } from "react-native";
+import { useTranslation } from "react-i18next";
+import { Pressable, Text, View } from "react-native";
 
 import { type EmIconName, emIcons } from "@/constants/expense-manager-icons";
 
-type Props = { icon: EmIconName; label: string; onPress: () => void };
+type Props = { icon: EmIconName; label: string; soon?: boolean; onPress: () => void };
 
-/** White bordered shortcut block (Expense Card / Recycle Bin / Calculator). */
-export function MoreTile({ icon, label, onPress }: Props) {
+/** A filled shortcut block (Expense Card / Recycle Bin / Calculator): red tint, the brand icon on a white tile. */
+export function MoreTile({ icon, label, soon = false, onPress }: Props) {
+    const { t } = useTranslation("more");
     return (
         <Pressable
             onPress={onPress}
             accessibilityRole="button"
             accessibilityLabel={label}
-            className="flex-1 items-center justify-center gap-2 rounded-brand-16 border border-border-clr bg-white px-2 active:bg-page-bg"
-            style={{ height: 100 }}>
-            <Image source={emIcons[icon]} contentFit="contain" style={{ width: 42, height: 42 }} />
-            <Text
-                numberOfLines={2}
-                className="text-center font-jakarta-medium tracking-wide text-text-dark"
-                style={{ fontSize: 13, lineHeight: 16 }}>
+            className="min-h-[112px] flex-1 items-center justify-center gap-2 rounded-brand-16 border border-primary/15 bg-primary-tint px-2 py-3 active:opacity-80">
+            <View className="h-12 w-12 items-center justify-center rounded-brand-12 bg-white">
+                <Image source={emIcons[icon]} contentFit="contain" style={{ width: 30, height: 30 }} />
+            </View>
+            <Text numberOfLines={2} className="text-center font-jakarta-semibold text-xs leading-4 text-text-dark">
                 {label}
             </Text>
+            {soon ? (
+                <View className="rounded-full bg-tertiary-tint px-2 py-0.5">
+                    <Text className="font-jakarta-semibold text-[10px] text-tertiary-dark">{t("soon")}</Text>
+                </View>
+            ) : null}
         </Pressable>
     );
 }

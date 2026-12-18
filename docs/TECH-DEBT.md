@@ -207,8 +207,8 @@ Each is small and none is dropped. They live in one list, `docs/later-list.md` (
 
 ### 39. More screen: what is left for its own sessions (open)
 P4c moved the More screen onto the Khata background. Left for the dedicated More screen sessions, after Khata:
-1. `MoreRow` raw hex: tile tints passed from the screen (`#EFEAFF`, `#FFF4DC`, `#E8F2FF`, `#E3F6EE`, `#FFE8EC`), the pressed colour `#FAF7F7`, the grey chevron `#8A8285`, and inline sizes.
+1. ~~`MoreRow` raw hex tints, pressed colour, grey chevron and inline sizes~~ (P4e: token tiles).
 2. The header is written in the screen. The Khata stack's `StackHeader` doesn't fit directly: More is outside that stack and falls back to Home when there is nothing to go back to.
 3. Expense Card, Recycle Bin, Calculator, Help, About and Delete account are "coming soon" (`openService`). Delete business waits on the API (17).
 4. No in-app "how it works" guide for the More screen yet.
-5. The 3D icon set (`emIcons`) is large and multi coloured with fixed colours; a brand icon set (black and Filernow red) is planned, with a tertiary accent colour for premium items.
+5. The 3D icon set (`emIcons`) is large and multi coloured with fixed colours. The icons thread is making the brand set in four styles (your request, 18 Dec) (line 2D, primary filled 3D, tertiary filled 3D, primary 2D filled); P4e shows whichever set `emIcons` points to, in token tiles, so the swap needs no screen change. Socials use plain lucide icons until brand style social icons exist.
