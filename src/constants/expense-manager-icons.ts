@@ -1,9 +1,8 @@
 // nativeApp\src\constants\expense-manager-icons.ts
 
 // Expense Manager icon set (expense-manager-icons/), resized from 1024px to 256px transparent PNGs.
-// "more" entries now point at the Filernow brand set (brand-icons/more/): soft 3D, black and primary red,
-// gold only for premium (crown). Built from tokens.js; see docs/brand-icons.md. Socials and Google Drive keep
-// their own brand logos.
+// "more" entries use the Filernow brand set, style PRIMARY-FILLED-3D (brand-icons/primary-filled-3d/more/).
+// Four styles exist per icon (line-2d, primary-filled-3d, tertiary-filled-3d, primary-2d-filled); see docs/brand-icons.md.
 export const emIcons = {
     // header
     gridMenu: require("@/assets/images/expense-manager/header/grid-menu.png"),
@@ -23,31 +22,31 @@ export const emIcons = {
     scan: require("@/assets/images/expense-manager/advanced/scan.png"),
     shared: require("@/assets/images/expense-manager/advanced/shared.png"),
     // more
-    aboutUs: require("@/assets/images/brand-icons/more/about-us.png"),
-    addExpense: require("@/assets/images/brand-icons/more/add-expense.png"),
-    appLock: require("@/assets/images/brand-icons/more/app-lock.png"),
-    backup: require("@/assets/images/brand-icons/more/backup.png"),
-    bell: require("@/assets/images/brand-icons/more/bell.png"),
-    budgetAlert: require("@/assets/images/brand-icons/more/budget-alert.png"),
-    businessCurrency: require("@/assets/images/brand-icons/more/business-currency.png"),
-    calculator: require("@/assets/images/brand-icons/more/calculator.png"),
-    crown: require("@/assets/images/brand-icons/more/crown.png"),
-    darkMode: require("@/assets/images/brand-icons/more/dark-mode.png"),
-    deleteAccount: require("@/assets/images/brand-icons/more/delete-account.png"),
-    deleteBusiness: require("@/assets/images/brand-icons/more/delete-business.png"),
-    expenseCard: require("@/assets/images/brand-icons/more/expense-card.png"),
+    aboutUs: require("@/assets/images/brand-icons/primary-filled-3d/more/about-us.png"),
+    addExpense: require("@/assets/images/brand-icons/primary-filled-3d/more/add-expense.png"),
+    appLock: require("@/assets/images/brand-icons/primary-filled-3d/more/app-lock.png"),
+    backup: require("@/assets/images/brand-icons/primary-filled-3d/more/backup.png"),
+    bell: require("@/assets/images/brand-icons/primary-filled-3d/more/bell.png"),
+    budgetAlert: require("@/assets/images/brand-icons/primary-filled-3d/more/budget-alert.png"),
+    businessCurrency: require("@/assets/images/brand-icons/primary-filled-3d/more/business-currency.png"),
+    calculator: require("@/assets/images/brand-icons/primary-filled-3d/more/calculator.png"),
+    crown: require("@/assets/images/brand-icons/primary-filled-3d/more/crown.png"),
+    darkMode: require("@/assets/images/brand-icons/primary-filled-3d/more/dark-mode.png"),
+    deleteAccount: require("@/assets/images/brand-icons/primary-filled-3d/more/delete-account.png"),
+    deleteBusiness: require("@/assets/images/brand-icons/primary-filled-3d/more/delete-business.png"),
+    expenseCard: require("@/assets/images/brand-icons/primary-filled-3d/more/expense-card.png"),
     facebook: require("@/assets/images/expense-manager/more/facebook.png"),
     googleDrive: require("@/assets/images/expense-manager/more/google-drive.png"),
-    helpSupport: require("@/assets/images/brand-icons/more/help-support.png"),
-    kyc: require("@/assets/images/brand-icons/more/kyc.png"),
-    language: require("@/assets/images/brand-icons/more/language.png"),
-    loginPin: require("@/assets/images/brand-icons/more/login-pin.png"),
-    logout: require("@/assets/images/brand-icons/more/logout.png"),
-    multiDevices: require("@/assets/images/brand-icons/more/multi-devices.png"),
-    quickNotification: require("@/assets/images/brand-icons/more/quick-notification.png"),
-    recycleBin: require("@/assets/images/brand-icons/more/recycle-bin.png"),
-    reportsBars: require("@/assets/images/brand-icons/more/reports-bars.png"),
-    settings: require("@/assets/images/brand-icons/more/settings.png"),
+    helpSupport: require("@/assets/images/brand-icons/primary-filled-3d/more/help-support.png"),
+    kyc: require("@/assets/images/brand-icons/primary-filled-3d/more/kyc.png"),
+    language: require("@/assets/images/brand-icons/primary-filled-3d/more/language.png"),
+    loginPin: require("@/assets/images/brand-icons/primary-filled-3d/more/login-pin.png"),
+    logout: require("@/assets/images/brand-icons/primary-filled-3d/more/logout.png"),
+    multiDevices: require("@/assets/images/brand-icons/primary-filled-3d/more/multi-devices.png"),
+    quickNotification: require("@/assets/images/brand-icons/primary-filled-3d/more/quick-notification.png"),
+    recycleBin: require("@/assets/images/brand-icons/primary-filled-3d/more/recycle-bin.png"),
+    reportsBars: require("@/assets/images/brand-icons/primary-filled-3d/more/reports-bars.png"),
+    settings: require("@/assets/images/brand-icons/primary-filled-3d/more/settings.png"),
     whatsapp: require("@/assets/images/expense-manager/more/whatsapp.png"),
     youtube: require("@/assets/images/expense-manager/more/youtube.png"),
     // nav (bottom tab bar); "-inactive" = greyscale for unselected tabs
