@@ -8,10 +8,10 @@ The app's own icon set, replacing the multi coloured Expense Manager pictures on
 
 1. Soft 3D: each shape has a top lit to bottom shaded gradient, a thin white highlight near the top, and one soft plum drop shadow (`primary-deep`, 28%).
 2. Two brand colours only. Red ramp: `primary-glow` to `primary` to `primary-dark`. Ink ramp: a lifted black to `text-dark` to black. White is used for symbols on top (keyholes, ticks, letters).
-3. Gold (`accent-gold`) is reserved for premium. Today only the crown uses it. It is never used for warnings; warnings stay `warning` amber.
+3. Gold is reserved for premium: the `tertiary` ramp (`tertiary-light`, `tertiary`, `tertiary-dark`) once the P4e More guide adds it, `accent-gold` until then; rerun the generator after that change. Today only the crown uses it. It is never used for warnings; warnings stay `warning` amber.
 4. Danger actions (delete business, delete account) use an ink subject with a small red badge, so red stays meaningful.
 5. Third party logos (WhatsApp, Facebook, YouTube, Google Drive) keep their own colours, because their brand rules require it.
-6. Glyphs fill most of the canvas (art box 224 of 256) so they read at 24 to 26 px inside a 40 to 44 px tile. Keep the tile and do not enlarge the picture.
+6. Glyphs fill most of the canvas (art box 224 of 256) so they still read at 18 px inside the P4e 36 px tile (`h-9 w-9`). In MoreRow they replace the lucide glyph through one image prop.
 
 ## Files
 
