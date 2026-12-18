@@ -537,6 +537,9 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 3. Docs: the PIN screens are described exactly in 11.27 item 2. TECH-DEBT 38 points to the small items found in the P4b to P4d reviews.
 4. `docs/later-list.md`: the one list of small items (16 so far; 12 closed by LO16). Every phase from now on names, in its section here, which later list items it added or closed. TECH-DEBT 39 collects what is left for the More screen sessions.
 
+### 11.31 🆕 Brand icons in four styles (More and Home)
+Every icon is drawn once and rendered in four named styles: LINE-2D, PRIMARY-FILLED-3D, TERTIARY-FILLED-3D (premium only) and PRIMARY-2D-FILLED, in `assets/images/brand-icons/<style>/<more|home>/` (PNG and SVG). Black is the main colour and Filernow red only marks the key part. Applied style: PRIMARY-FILLED-3D. More: the `emIcons` more entries (`src/constants/expense-manager-icons.ts`), so More rows and tiles, the app lock row and notification looks change with no screen edit. Home: Khata Services and Advanced Tools (`src/constants/service-icons.ts`, `features/home/data/services.ts` now uses `party`, `cash`, `stock`, `bills`, `staff`, `expense`) and the bottom tabs with flat grey inactive icons. Header crown, bell and apps stay lucide; Ask AI keeps its orb; socials stay lucide (later list 23). No asset deleted (later list 22). Rules: `docs/brand-icons.md`. Left: TECH-DEBT 39 item 5, later list 28 (dark mode).
+
 ### 11.32 Roadmap P4e: tertiary colour and the More screen
 1. `theme/tokens.js`: a tertiary colour family, antique gold, for premium and highlights: `tertiary` (#B8862B), `tertiary-dark` (#8C6414, for small text), `tertiary-light` (#E9C46A), `tertiary-tint` (#FBF6EA). It replaces `accent-gold` (#E9A21B), which sat too close to the amber `warning` and read as a warning. The header crown uses `tertiary`. Warnings stay `warning`. New `docs/color-system.md`: the vision (red, white and black with a touch of gold), the role of each colour, the WCAG contrast formula and every token's numbers. Gold is rare by rule.
 2. More screen, brand look: `MoreRow` shows the brand icon (`emIcons`, owned by the icons thread) in a red tinted tile (`primary-tint`, `border-clr` edge; the tile the brand icons are drawn for) instead of the raw hex tints. The three shortcut tiles are filled red tint blocks with the icon on a white tile. Settings is a `SectionBlock` that folds: open, it turns red tinted with a white icon tile (new `SectionBlock` props `onPress` and `highlighted`). Help and Account are `SectionBlock tone="screen"` blocks; an account block at the top shows the active business and the masked number. Rows show their value (App lock On or Off, the language name, the currency flag and code); rows that aren't ready show a small gold "Soon" chip. Socials are lucide icons with their names, not logo images (lucide has no brand logos). No image is deleted. New `more` keys `soon`, `on`, `off`, `sections.*` in 3 languages; `logout` is "Log out", `businessCurrency` has no colon, and `version` says "Filernow Khata".
@@ -544,9 +547,6 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 4. Docs: kickoff 11.27 item 2 corrected (two `Alert.alert` remain). Later list items 17 to 28 added (25 closed). TECH-DEBT 19 (dark theme) notes that the PNG icons need a dark render or SVG components with token props.
 
 ---
-
-### 11.31 🆕 Brand icons, first batch (More screen family)
-The 23 `emIcons` "more" entries now point at `assets/images/brand-icons/more/` (soft 3D, red and ink ramps from `tokens.js`, gold only for the premium crown). Only `src/constants/expense-manager-icons.ts` changed in code, so every user of those names (More rows and tiles, app lock row, notification looks) gets the new set. Socials and Google Drive keep their logos. Look rules and how to add an icon: `docs/brand-icons.md`. Left: TECH-DEBT 39 item 5.
 
 ## 12. Rules added during 4B0 (also in AGENTS.md)
 

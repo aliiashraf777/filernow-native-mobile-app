@@ -2,23 +2,35 @@
 
 # Filernow brand icons
 
-The app's own icon set, replacing the multi coloured Expense Manager pictures one screen at a time. First batch: the 23 icons of the More screen family (`assets/images/brand-icons/more/`), wired through the existing `emIcons` names in `src/constants/expense-manager-icons.ts`, so no screen code changed.
+🆕 18 Dec: four styles, More and Home sets, PRIMARY-FILLED-3D applied.
 
-## Look
+## The four styles (quote these names)
 
-1. Soft 3D: each shape has a top lit to bottom shaded gradient, a thin white highlight near the top, and one soft plum drop shadow (`primary-deep`, 28%).
-2. Two brand colours only. Red ramp: `primary-glow` to `primary` to `primary-dark`. Ink ramp: a lifted black to `text-dark` to black. White is used for symbols on top (keyholes, ticks, letters).
-3. Gold is reserved for premium: the `tertiary` ramp (`tertiary-light`, `tertiary`, `tertiary-dark`) once the P4e More guide adds it, `accent-gold` until then; rerun the generator after that change. Today only the crown uses it. It is never used for warnings; warnings stay `warning` amber.
-4. Danger actions (delete business, delete account) use an ink subject with a small red badge, so red stays meaningful.
-5. Third party logos (WhatsApp, Facebook, YouTube, Google Drive) keep their own colours, because their brand rules require it.
-6. Glyphs fill most of the canvas (art box 224 of 256) so they still read at 18 px inside the P4e 36 px tile (`h-9 w-9`). In MoreRow they replace the lucide glyph through one image prop.
+| Style | Look | Use |
+| --- | --- | --- |
+| LINE-2D | Ink outlines, red on the key part | Light, list or grid screens like the Easypaisa service grid |
+| PRIMARY-FILLED-3D | Ink body with a soft gradient, gloss and shadow; red key part; white details | Default. Applied on More and Home |
+| TERTIARY-FILLED-3D | Same as above, with tertiary gold on the key part | Premium modules only |
+| PRIMARY-2D-FILLED | Flat ink body, flat red key part, white details | Small sizes, dense lists, places where 3D is too busy |
+
+## Colour rules
+
+1. Black (`text-dark`) is the main colour of every icon. Filernow red (`primary` ramp) marks only the key part: the plus, the key on a calculator, the badge on a delete. No icon is mostly red.
+2. Gold (`tertiary` ramp) appears only in TERTIARY-FILLED-3D, and only as the key part, so it stays a small top up like the gold in Easypaisa's icons. It never means warning; warnings stay `warning` amber (`docs/color-system.md`).
+3. White is for symbols drawn on top of a filled shape.
+4. Bottom tab inactive icons are flat `text-secondary-muter` grey (`<name>-inactive`).
 
 ## Files
 
-1. Shipped: `assets/images/brand-icons/more/<name>.png`, 256 by 256, transparent. Names are the kebab case of the `emIcons` key.
-2. Sources: the SVG masters and the generator (`gen.js`) live in the project files folder `assets/brand-icons/`. The generator reads `src/theme/tokens.js`, so a token change rebuilds every icon in the same colours: `node gen.js <repo> <out>` (needs Playwright).
-3. The old pictures in `assets/images/expense-manager/more/` stay until the owner approves the new set on a device, then the replaced ones are deleted (TECH-DEBT 39 item 5).
+1. `assets/images/brand-icons/<style>/<set>/<name>.png` (256 px, transparent) and `.svg` beside it. Sets: `more` (23 icons) and `home` (19: Khata Services, Advanced Tools, crown, bell, apps grid, 4 tabs).
+2. Wiring: More via `emIcons` (`src/constants/expense-manager-icons.ts`), Home tiles via `serviceIcons` (`src/constants/service-icons.ts`), tabs via `emIcons` nav entries. Switching a style is a path change in those two files.
+3. The generator (`icons.js`, needs Playwright) lives in the project files folder `assets/brand-icons/`. It reads `src/theme/tokens.js`, so a token change rebuilds all four styles: `node icons.js <repo> <out>`.
+4. Replaced pictures are not deleted; they wait for the one cleanup pass before the client APK (later list 22).
 
 ## Adding an icon
 
-Draw it in the generator with the same parts (`url(#r)` red, `url(#k)` ink, `url(#g)` gold for premium only, `url(#hl)` highlight, white for symbols), render, add the PNG under `brand-icons/<screen>/`, and point the `emIcons` key at it.
+Draw it once in the generator with roles: `m` main shape, `a` key part, `s` and `as` strokes, `d` and `d2` details, `w` inner panel, `tm` and `ta` text. The four styles come out of the same shapes, so they always match.
+
+## Dark mode
+
+The PNGs are rendered from light tokens. When dark mode comes, either render a dark set or move to SVG components with token props (later list 28).
