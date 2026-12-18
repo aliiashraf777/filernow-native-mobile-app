@@ -48,7 +48,7 @@ Docs: https://docs.expo.dev/eas/index.md
 - `src/features/<f>/{screens,components,hooks,lib,api,store,data,types}`; shared code in `src/components/ui`, `src/lib`, `src/stores`.
 - Alias `@/*` → `src/*`. Kebab-case files.
 - Path comment: the first line of every file that allows comments is its path from the repo root, with backslashes, then a blank line. `.ts/.tsx/.js/.mjs`: `// nativeApp\src\...`; `.md`: `<!-- nativeApp\docs\... -->`; `.css`: `/* nativeApp\global.css */`. JSON files are exempt (no comments). Add it when you create a file and when you touch a file that lacks it.
-- Styles: tokens from `src/theme/tokens.js` only (no raw hex/radii in new code). RTL: logical classes (ms-/me-/ps-/pe-), `flipInRTL` for directional icons.
+- Styles: tokens from `src/theme/tokens.js` only (no raw hex/radii in new code). RTL: logical classes (ms-/me-/ps-/pe-), `flipInRTL` for directional icons. Colour roles: `primary` (Filernow red) for brand actions, `text-dark` for neutral, `tertiary` (gold) for premium and highlights only, `warning` (amber) for warnings only.
 - Icons: lucide icons ignore text-* classes. Use <Icon icon={X} color="token" /> from components/ui/icon. Never className on an icon.
 - Text: no hardcoded user-facing strings. Add the key to `en` first, then `ur` and `ur-Latn` with identical key order. Run `npm run check:i18n`.
 - Khata data: read only via `useBusinessData()`. Domain types only in `features/khata/types/` (`types.ts` for Khata, Udhaar and Party; `business.ts` for Business Khata). Never redeclare them in a feature folder. HTTP only via `apiRequest`; server→app mapping in `khata/lib/server-mapping.ts`. Udhaar sign/cash rules only in `khata/lib/debt.ts`. If a persisted store shape changes, bump `version` + `migrate`.
@@ -58,6 +58,7 @@ Docs: https://docs.expo.dev/eas/index.md
 - Backend is a separate repo: don't change endpoint shapes without agreement.
 - Known debt: see `docs/TECH-DEBT.md`.
 - Docs stay in sync with the code: every phase or fix updates `docs/khata-4b-business-kickoff.md` (sections 11 to 13), `docs/TECH-DEBT.md`, and any other doc in `docs/` whose subject it changes, in the same change. Every doc starts with its path comment (`<!-- nativeApp\docs\<file>.md -->`).
+- Assets: never delete an image or other asset in a feature change, even when nothing uses it any more. Unused assets are removed in one cleanup pass before a client build (`docs/later-list.md`).
 
 ## React rules (enforced by lint; `npm run check` must exit 0)
 - Never call setState in useEffect to reset or derive state. Derive during render, key the component, or use the previous-key pattern. Effects are for external systems only.

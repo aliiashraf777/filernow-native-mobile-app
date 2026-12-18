@@ -2,7 +2,7 @@
 
 import type { LucideIcon } from "lucide-react-native";
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/cn";
@@ -20,6 +20,10 @@ type Props = {
      * `screen`: a white block on the grey page background, grey icon tile.
      */
     tone?: "sheet" | "screen";
+    /** Makes the header a button, e.g. to fold the block open or closed. */
+    onPress?: () => void;
+    /** Open or active state: a red tinted block with a white icon tile (More: Settings open). */
+    highlighted?: boolean;
     className?: string;
     children?: ReactNode;
 };
@@ -28,13 +32,31 @@ type Props = {
  * One feature as one block: an icon tile, a bold title and a muted description, then the block's content.
  * The style the Manage categories "Create a category" block set; the sign out sheet and the More screen use it too.
  */
-export function SectionBlock({ title, description, icon, iconColor = "primary", action, tone = "sheet", className, children }: Props) {
+export function SectionBlock({
+    title,
+    description,
+    icon,
+    iconColor = "primary",
+    action,
+    tone = "sheet",
+    onPress,
+    highlighted = false,
+    className,
+    children,
+}: Props) {
     const screen = tone === "screen";
+    const blockBg = highlighted ? "border-primary/15 bg-primary-tint" : screen ? "border-border-clr bg-white" : "border-border-clr bg-page-bg";
+    const tileBg = highlighted || !screen ? "bg-white" : "bg-page-bg";
     return (
-        <View className={cn("rounded-brand-12 border border-border-clr p-3", screen ? "bg-white" : "bg-page-bg", className)}>
-            <View className={cn("flex-row items-center gap-2", children ? "mb-3" : null)}>
+        <View className={cn("rounded-brand-12 border p-3", blockBg, className)}>
+            <Pressable
+                disabled={!onPress}
+                onPress={onPress}
+                accessibilityRole={onPress ? "button" : undefined}
+                accessibilityState={onPress ? { expanded: highlighted } : undefined}
+                className={cn("flex-row items-center gap-2", children ? "mb-3" : null)}>
                 {icon ? (
-                    <View className={cn("h-8 w-8 items-center justify-center rounded-brand-8", screen ? "bg-page-bg" : "bg-white")}>
+                    <View className={cn("h-8 w-8 items-center justify-center rounded-brand-8", tileBg)}>
                         <Icon icon={icon} size={16} color={iconColor} strokeWidth={2.5} />
                     </View>
                 ) : null}
@@ -47,7 +69,7 @@ export function SectionBlock({ title, description, icon, iconColor = "primary", 
                     ) : null}
                 </View>
                 {action}
-            </View>
+            </Pressable>
             {children}
         </View>
     );

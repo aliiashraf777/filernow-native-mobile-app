@@ -8,19 +8,36 @@
   "quickNotification": "Fori notification entry",
   "appLock": "App Lock",
   "language": "Zubaan",
-  "businessCurrency": "Karobari Currency:",
+  "businessCurrency": "Karobari currency",
   "deleteBusiness": "Karobar delete karein",
   "deleteAccount": "Account delete karein",
   "helpSupport": "Madad aur Support",
   "aboutUs": "Hamare baare mein",
   "logout": "Log out",
   "followUs": "Humein follow karein",
-  "version": "Expense Manager · v{{version}}",
+  "version": "Filernow Khata · v{{version}}",
   "needOneBusiness": "Kam az kam aik karobar hona zaroori hai",
   "deleteBusinessTitle": "\"{{name}}\" delete karein?",
   "deleteBusinessMessage": "Yeh karobar is phone se hata diya jayega.",
   "businessDeleted": "{{name}} delete ho gaya",
   "deleteBusinessUnavailableTitle": "Jald aa raha hai",
   "deleteBusinessUnavailableMessage": "Business delete karna jald aa raha hai. Aap ka business aur us ka data mehfooz hai.",
-  "couldNotOpen": "{{name}} nahi khul saka"
+  "couldNotOpen": "{{name}} nahi khul saka",
+  "soon": "Jald",
+  "on": "On",
+  "off": "Off",
+  "sections": {
+    "settings": {
+      "title": "Settings",
+      "description": "Lock, zubaan, currency aur notifications"
+    },
+    "support": {
+      "title": "Madad",
+      "description": "Jawabat aur hamare baare mein"
+    },
+    "account": {
+      "title": "Account",
+      "description": "Aap ka account aur log out"
+    }
+  }
 }

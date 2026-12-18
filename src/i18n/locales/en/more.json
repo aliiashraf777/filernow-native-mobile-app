@@ -8,19 +8,36 @@
   "quickNotification": "Quick notification entry",
   "appLock": "App Lock",
   "language": "Language",
-  "businessCurrency": "Business Currency:",
+  "businessCurrency": "Business currency",
   "deleteBusiness": "Delete Business",
   "deleteAccount": "Delete Account",
   "helpSupport": "Help & Support",
   "aboutUs": "About us",
-  "logout": "Logout",
+  "logout": "Log out",
   "followUs": "Follow us on",
-  "version": "Expense Manager · v{{version}}",
+  "version": "Filernow Khata · v{{version}}",
   "needOneBusiness": "You need at least one business",
   "deleteBusinessTitle": "Delete \"{{name}}\"?",
   "deleteBusinessMessage": "This business will be removed from this phone.",
   "businessDeleted": "{{name}} deleted",
   "deleteBusinessUnavailableTitle": "Coming soon",
   "deleteBusinessUnavailableMessage": "Deleting a business is coming soon. Your business and its data are safe.",
-  "couldNotOpen": "Couldn't open {{name}}"
+  "couldNotOpen": "Couldn't open {{name}}",
+  "soon": "Soon",
+  "on": "On",
+  "off": "Off",
+  "sections": {
+    "settings": {
+      "title": "Settings",
+      "description": "Lock, language, currency and notifications"
+    },
+    "support": {
+      "title": "Help",
+      "description": "Answers and about us"
+    },
+    "account": {
+      "title": "Account",
+      "description": "Your account and signing out"
+    }
+  }
 }

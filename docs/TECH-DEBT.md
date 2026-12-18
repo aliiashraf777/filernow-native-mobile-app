@@ -134,7 +134,7 @@ When the API exists:
 Signing out keeps data on purpose (kickoff section 8 item 10). AsyncStorage is sandboxed per app but readable on a rooted phone. Before release, encrypt the persisted stores with a key kept in `expo-secure-store`.
 
 ### 19. Dark theme
-Wanted before release. `app.json` `userInterfaceStyle` is `light` until it ships: with `automatic`, system dark mode paints native parts (status bar, pickers, alerts) dark over light screens. Switch back to `automatic` in the same change. `src/theme/tokens.js` needs dark values, and item 2 must be done first.
+Wanted before release. `app.json` `userInterfaceStyle` is `light` until it ships: with `automatic`, system dark mode paints native parts (status bar, pickers, alerts) dark over light screens. Switch back to `automatic` in the same change. `src/theme/tokens.js` needs dark values, and item 2 must be done first. The brand icons are PNGs rendered from the light tokens (`docs/brand-icons.md`), so dark mode needs a second render, or a move to SVG components that take token colours as props (P4e note; `docs/color-system.md` section 6).
 
 ### 20. Sync retry safety (waiting on backend)
 Whether a retry after a timed out create makes a duplicate depends on the backend making creates idempotent on `client_request_id`. The question is in `docs/khata-offline-first-sync-backend-handoff.md` ("Open question for the backend developer").
@@ -207,8 +207,8 @@ Each is small and none is dropped. They live in one list, `docs/later-list.md` (
 
 ### 39. More screen: what is left for its own sessions (open)
 P4c moved the More screen onto the Khata background. Left for the dedicated More screen sessions, after Khata:
-1. `MoreRow` raw hex: tile tints passed from the screen (`#EFEAFF`, `#FFF4DC`, `#E8F2FF`, `#E3F6EE`, `#FFE8EC`), the pressed colour `#FAF7F7`, the grey chevron `#8A8285`, and inline sizes.
+1. ~~`MoreRow` raw hex tints, pressed colour, grey chevron and inline sizes~~ (P4e: token tiles).
 2. The header is written in the screen. The Khata stack's `StackHeader` doesn't fit directly: More is outside that stack and falls back to Home when there is nothing to go back to.
 3. Expense Card, Recycle Bin, Calculator, Help, About and Delete account are "coming soon" (`openService`). Delete business waits on the API (17).
 4. No in-app "how it works" guide for the More screen yet.
-5. 🆕 Brand icons, first batch done: the 23 More family icons are now the black and Filernow red set (`assets/images/brand-icons/more/`, `docs/brand-icons.md`). Left: delete the replaced PNGs in `assets/images/expense-manager/more/` after the owner approves them on a device; move the tile tints in item 1 to one token (the preview uses `primary-tint` with a `border-clr` edge); the home, advanced, header and nav sets still use the old pictures.
+5. The 3D icon set (`emIcons`) is large and multi coloured with fixed colours. The icons thread is making the brand set in four styles (your request, 18 Dec) (line 2D, primary filled 3D, tertiary filled 3D, primary 2D filled); P4e shows whichever set `emIcons` points to, in token tiles, so the swap needs no screen change. Socials use plain lucide icons until brand style social icons exist.
