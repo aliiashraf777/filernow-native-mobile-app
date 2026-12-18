@@ -17,12 +17,12 @@ export type ServiceItem = {
 };
 
 export const KHATA_SERVICES: ServiceItem[] = [
-    { id: "party", labelKey: "party", icon: "expenses", href: "/khata/party" },
-    { id: "cash", labelKey: "cash", icon: "budget" },
-    { id: "stock", labelKey: "stock", icon: "reports" },
-    { id: "bills", labelKey: "bills", icon: "receipts" },
-    { id: "staff", labelKey: "staff", icon: "savings" },
-    { id: "expense", labelKey: "expense", icon: "categories" },
+    { id: "party", labelKey: "party", icon: "party", href: "/khata/party" },
+    { id: "cash", labelKey: "cash", icon: "cash" },
+    { id: "stock", labelKey: "stock", icon: "stock" },
+    { id: "bills", labelKey: "bills", icon: "bills" },
+    { id: "staff", labelKey: "staff", icon: "staff" },
+    { id: "expense", labelKey: "expense", icon: "expense" },
 ];
 
 export const ADVANCE_SERVICES: ServiceItem[] = [
