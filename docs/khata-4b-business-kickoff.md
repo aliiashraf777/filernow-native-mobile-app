@@ -537,6 +537,9 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 3. Docs: the PIN screens are described exactly in 11.27 item 2. TECH-DEBT 38 points to the small items found in the P4b to P4d reviews.
 4. `docs/later-list.md`: the one list of small items (16 so far; 12 closed by LO16). Every phase from now on names, in its section here, which later list items it added or closed. TECH-DEBT 39 collects what is left for the More screen sessions.
 
+### 11.32 Roadmap P4e: tertiary colour and the More screen
+1. `theme/tokens.js`: a tertiary colour family, antique gold, for premium and highlights: `tertiary` (#B8862B), `tertiary-dark` (#8C6414, for small text), `tertiary-light` (#E9C46A), `tertiary-tint` (#FBF6EA). It replaces `accent-gold` (#E9A21B), which sat too close to the amber `warning` and read as a warning. The header crown uses `tertiary`. Warnings stay `warning`. New `docs/color-system.md`: the vision (red, white and black with a touch of gold), the role of each colour, the WCAG contrast formula and every token's numbers. Gold is rare by rule.
+
 ---
 
 ## 12. Rules added during 4B0 (also in AGENTS.md)

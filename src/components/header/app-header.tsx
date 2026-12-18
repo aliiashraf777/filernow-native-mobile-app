@@ -46,7 +46,7 @@ export function AppHeader({ onPremiumPress }: Props) {
                     <HeaderIconButton
                         icon={Crown}
                         label={t("header.premium")}
-                        color={colors["accent-gold"]}
+                        color={colors.tertiary}
                         filled
                         size={34}
                         onPress={onPremiumPress}

@@ -12,7 +12,13 @@ const colors = {
     "primary-lighter": "#C8102E1A", // dashboard --brand-primary-lighter (10% alpha)
     "primary-soft": "#EBA3A7", // banner placeholder background
     "primary-deep": "#64163C", // shadow tint
-    "accent-gold": "#E9A21B", // premium / crown icon
+    // Tertiary: antique gold for premium and highlights (crown, "Soon" chips, premium cards).
+    // Not a warning colour: warnings stay amber (warning). Contrast on white: tertiary 3.2:1 (icons,
+    // borders, large text only), tertiary-dark 5.3:1 (small text). tertiary-light is the gradient top.
+    tertiary: "#B8862B",
+    "tertiary-dark": "#8C6414",
+    "tertiary-light": "#E9C46A",
+    "tertiary-tint": "#FBF6EA",
     "text-dark": "#161315",
     "text-secondary": "#463C40",
     "text-secondary-muted": "#6B7280",
