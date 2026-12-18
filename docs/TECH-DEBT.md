@@ -211,4 +211,4 @@ P4c moved the More screen onto the Khata background. Left for the dedicated More
 2. The header is written in the screen. The Khata stack's `StackHeader` doesn't fit directly: More is outside that stack and falls back to Home when there is nothing to go back to.
 3. Expense Card, Recycle Bin, Calculator, Help, About and Delete account are "coming soon" (`openService`). Delete business waits on the API (17).
 4. No in-app "how it works" guide for the More screen yet.
-5. The 3D icon set (`emIcons`) is large and multi coloured with fixed colours; a brand icon set (black and Filernow red) is planned, with a tertiary accent colour for premium items.
+5. 🆕 Brand icons, first batch done: the 23 More family icons are now the black and Filernow red set (`assets/images/brand-icons/more/`, `docs/brand-icons.md`). Left: delete the replaced PNGs in `assets/images/expense-manager/more/` after the owner approves them on a device; move the tile tints in item 1 to one token (the preview uses `primary-tint` with a `border-clr` edge); the home, advanced, header and nav sets still use the old pictures.

@@ -539,6 +539,9 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 
 ---
 
+### 11.31 🆕 Brand icons, first batch (More screen family)
+The 23 `emIcons` "more" entries now point at `assets/images/brand-icons/more/` (soft 3D, red and ink ramps from `tokens.js`, gold only for the premium crown). Only `src/constants/expense-manager-icons.ts` changed in code, so every user of those names (More rows and tiles, app lock row, notification looks) gets the new set. Socials and Google Drive keep their logos. Look rules and how to add an icon: `docs/brand-icons.md`. Left: TECH-DEBT 39 item 5.
+
 ## 12. Rules added during 4B0 (also in AGENTS.md)
 
 1. Settlements: a payment settles at most what is owed in its direction (`settlementCap`); the rest stays income or expense; a settlement never flips a balance. Income/expense totals use `ownAmounts`; cash and card balances keep the full payment. The UI disables the toggle when nothing is owed. Cashbook and bill payments follow the same rule.
