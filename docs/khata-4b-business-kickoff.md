@@ -534,7 +534,8 @@ Live and Demo, LTR and RTL (ur): party form role chips and address; picker searc
 ### 11.30 Roadmap P4d: plain defaults, sheet headers, PIN screen map
 1. `choice-row.tsx`: `py-2` for every row (compact or not); a new `roomy` prop gives `py-3`. Only the sign out Keep and Erase rows pass it, since only they have two line hints. The filter and sort sheets go back to their tighter rows. `DeliverOptions` (Save or Share) is its own row, not a `ChoiceRow`, and keeps `py-3` because both its rows always show a hint.
 2. LO16, `sign-out-sheet.tsx`: the header goes back to the sheet's own (`title`, `subtitle`, the round close X), the same as Manage categories and every other sheet. The message sits under it as plain text; Back up first and When you sign out stay blocks. `SectionBlock` loses its `heading` prop, which only this header used. Rule: no sheet builds its own header.
-3. Docs: the PIN screens are described exactly in 11.27 item 2. TECH-DEBT 38 lists every small item found in the P4b to P4d reviews, so none is lost.
+3. Docs: the PIN screens are described exactly in 11.27 item 2. TECH-DEBT 38 points to the small items found in the P4b to P4d reviews.
+4. `docs/later-list.md`: the one list of small items (16 so far; 12 closed by LO16). Every phase from now on names, in its section here, which later list items it added or closed. TECH-DEBT 39 collects what is left for the More screen sessions.
 
 ---
 

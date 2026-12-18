@@ -46,7 +46,8 @@
 | 35 | One currency for the whole app | Open | When a business can use a currency other than PKR |
 | ~~36~~ | ~~UI polish after P4: duplicate page dots, the last system alert, list and option row spacing~~ | Closed | P4b |
 | ~~37~~ | ~~Blocks style: More screen and sign out sheet~~ | Closed | P4c |
-| 38 | Small items from the P4b to P4d reviews | Open | Per item below |
+| 38 | Small items from the P4b to P4d reviews (`docs/later-list.md`) | Open | Per item there |
+| 39 | More screen: what is left for its own sessions | Open | More screen sessions, after Khata |
 
 ---
 
@@ -202,15 +203,12 @@ Khata screens show each feature as one block on the grey page background (My Car
 LO13: the sign out sheet is three blocks (header with close, Back up first, When you sign out); LO16 (P4d) put the header back into the sheet's own title row, like every other sheet. The More screen sits on `bg-page-bg` with a white header bar, bordered blocks without shadows, and the socials in a block. Left alone: `MoreRow` still has raw hex tints and pressed colours (one place, part of the More icon set).
 
 ### 38. Small items from the P4b to P4d reviews (open)
-Each is small; none is dropped. The full list, with non code items, is kept with the roadmap (later list).
-1. App lock and Login PIN share the "Welcome back" heading (`pin.loginTitle` in both modes of `login-pin-screen.tsx`); App lock needs its own. Auth sessions after Khata.
-2. "Forgot PIN" has an empty handler and a TODO (`app/(auth)/login-pin.tsx`). Auth sessions.
-3. The number pill in `login-pin-screen.tsx` uses physical `pl-4 pr-1`; should be `ps-4 pe-1` for Urdu. Auth sessions.
-4. `login-pin-screen.tsx` disables `react-hooks/exhaustive-deps` for the biometric prompt effect. Auth sessions.
-5. `MoreRow` raw hex tints, pressed colour and chevron grey (`more-row.tsx`, `more-screen.tsx`). More sessions.
-6. Home keeps its own `cardShadow` and a commented out `// style={cardShadow}` (`home/components/section-card.tsx`, `khata-shortcuts.tsx`). Home sessions (34).
-7. `BottomSheet` raw colours: handle `#E4DEDF`, close tile `#F3F1F0`, X `#3A3A3A`, subtitle `#8A8285`. Next UI polish.
-8. `SheetSectionLabel` raw `#9A9496` and physical `ml-1`. Next UI polish.
-9. `StackHeader` back button label is a hardcoded "Back". Next UI polish.
-10. `ChoiceRow` draws lucide icons directly with a raw `"white"` check instead of `<Icon>`. Next UI polish.
-11. `PagedList` footer's `-mt-px` assumes every row has a 1 px bottom border. Keep; recheck when a new row type is added.
+Each is small and none is dropped. They live in one list, `docs/later-list.md` (items 1 to 16 so far, with where each lives and when it is planned), so this file doesn't keep a second copy that could drift. A phase that closes an item strikes it through there and names it in its kickoff section.
+
+### 39. More screen: what is left for its own sessions (open)
+P4c moved the More screen onto the Khata background. Left for the dedicated More screen sessions, after Khata:
+1. `MoreRow` raw hex: tile tints passed from the screen (`#EFEAFF`, `#FFF4DC`, `#E8F2FF`, `#E3F6EE`, `#FFE8EC`), the pressed colour `#FAF7F7`, the grey chevron `#8A8285`, and inline sizes.
+2. The header is written in the screen. The Khata stack's `StackHeader` doesn't fit directly: More is outside that stack and falls back to Home when there is nothing to go back to.
+3. Expense Card, Recycle Bin, Calculator, Help, About and Delete account are "coming soon" (`openService`). Delete business waits on the API (17).
+4. No in-app "how it works" guide for the More screen yet.
+5. The 3D icon set (`emIcons`) is large and multi coloured with fixed colours; a brand icon set (black and Filernow red) is planned, with a tertiary accent colour for premium items.
