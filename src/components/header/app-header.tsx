@@ -27,22 +27,20 @@ export function AppHeader({ onPremiumPress, edge = true }: Props) {
 
     return (
         <TopBar edge={edge}>
-            <View className="h-14 flex-row items-center gap-3 px-brand">
-                {/* Start: active business */}
-                <View className="min-w-0 flex-1 items-start">
+            <View className="h-14 justify-center px-brand">
+                <View className="h-11 flex-row items-center justify-between rounded-full border border-border-clr bg-page-bg ps-1.5 pe-1.5">
                     <BusinessSwitcher />
-                </View>
 
-                {/* End: premium (the one gold mark) / notifications / More */}
-                <View className="flex-row items-center gap-2">
-                    <HeaderIconButton image={emIcons.headerCrown} label={t("header.premium")} onPress={onPremiumPress} />
-                    <HeaderIconButton
-                        image={emIcons.headerBell}
-                        label={unread > 0 ? t("header.notificationsUnread", { count: unread }) : t("header.notifications")}
-                        badge={unread > 0}
-                        onPress={() => setNotificationsOpen(true)}
-                    />
-                    <HeaderIconButton image={emIcons.headerMore} label={t("header.more")} onPress={() => router.push("/more")} />
+                    <View className="flex-row items-center gap-1">
+                        <HeaderIconButton image={emIcons.headerCrown} label={t("header.premium")} onPress={onPremiumPress} />
+                        <HeaderIconButton
+                            image={emIcons.headerBell}
+                            label={unread > 0 ? t("header.notificationsUnread", { count: unread }) : t("header.notifications")}
+                            badge={unread > 0}
+                            onPress={() => setNotificationsOpen(true)}
+                        />
+                        <HeaderIconButton image={emIcons.headerMore} label={t("header.more")} onPress={() => router.push("/more")} />
+                    </View>
                 </View>
             </View>
 

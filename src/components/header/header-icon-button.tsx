@@ -14,16 +14,16 @@ type Props = {
     size?: number;
 };
 
-/** Header button in the filled box look (docs/color-system.md section 7): page-bg tile, border-clr edge, brand icon, no shadow. */
-export function HeaderIconButton({ image, label, onPress, badge = false, size = 36 }: Props) {
-    const icon = Math.round(size * 0.6);
+/** Brand icon action inside the shared header capsule. */
+export function HeaderIconButton({ image, label, onPress, badge = false, size = 32 }: Props) {
+    const icon = Math.round(size * 0.68);
     return (
         <Pressable
             onPress={onPress}
             accessibilityRole="button"
             accessibilityLabel={label}
             hitSlop={4}
-            className="items-center justify-center rounded-brand-12 border border-border-clr bg-page-bg active:opacity-70"
+            className="items-center justify-center rounded-full active:opacity-70"
             style={{ width: size, height: size }}>
             <Image source={image} contentFit="contain" style={{ width: icon, height: icon }} />
             {badge ? (

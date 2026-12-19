@@ -46,7 +46,7 @@ const GAP = 6; // even gap between the button and the notch
 const NOTCH_R = ORB / 2 + GAP; // notch = circle around the button centre, which sits on the bar edge
 const NOTCH_TILT = (35 * Math.PI) / 180; // where the shoulder curve meets the circle
 const SHOULDER = 10; // extra run-in of the shoulder curve along the bar edge
-const SHADOW = 6; // room above the bar for its soft top shadow
+const SHADOW = 5; // room above the bar for its subtle top shadow
 const BAR_LINE = "#ECE7E6";
 
 /**
@@ -86,13 +86,13 @@ export function AppTabBar({ state, descriptors, navigation, insets }: BottomTabB
     return (
         <View className="flex-row" style={{ paddingTop: PAD_TOP, paddingBottom: Math.max(insets.bottom, 8) }}>
             {/* Bar background. The notch is filled with the screens' page colour so it reads as a cut-out,
-                and a soft shadow follows the whole top edge (including the notch) so the bar looks raised. */}
+                and a subtle edge shadow keeps the fixed bar visible behind the AI orb. */}
             <Svg pointerEvents="none" width={width} height={svgH} style={{ position: "absolute", top: -SHADOW, left: 0 }}>
                 <Rect x={0} y={0} width={width} height={svgH} fill={colors["page-bg"]} />
                 <G transform={`translate(0 ${SHADOW})`}>
                     {/* shadow strokes: the white fill drawn next hides their lower half */}
-                    <Path d={edge} stroke={colors["bar-shadow"]} strokeOpacity={0.025} strokeWidth={12} fill="none" />
-                    <Path d={edge} stroke={colors["bar-shadow"]} strokeOpacity={0.035} strokeWidth={6} fill="none" />
+                    <Path d={edge} stroke={colors["bar-shadow"]} strokeOpacity={0.015} strokeWidth={10} fill="none" />
+                    <Path d={edge} stroke={colors["bar-shadow"]} strokeOpacity={0.02} strokeWidth={5} fill="none" />
                     <Path d={`${edge} L${width} ${notchH} L0 ${notchH} Z`} fill="#fff" />
                     <Path d={edge} stroke={BAR_LINE} strokeWidth={1} fill="none" />
                 </G>

@@ -29,7 +29,7 @@ export function StackHeader({ route, back, options }: Props) {
 
     return (
         <TopBar safeTop={false}>
-            <View className="h-12 flex-row items-center px-2">
+            <View className="h-14 flex-row items-center px-2">
                 {showBack ? (
                     <Pressable
                         accessibilityRole="button"

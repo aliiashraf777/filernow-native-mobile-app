@@ -6,18 +6,18 @@
 
 ## 1. The idea
 
-The app sits in a frame. The tab bar closes the bottom: a white bar with one hairline and a soft dark shadow on its top edge. The top bar closes the top the same way: a white bar under the status bar and the notch, with one hairline and the same soft shadow on its bottom edge. Between the two is the page (`page-bg`, or white on a screen with filled boxes).
+The app sits in a frame. The tab bar closes the bottom: a white bar with one hairline and a very subtle dark shadow on its top edge to distinguish it behind the AI orb. The top bar closes the top with a white surface and one hairline only, without a shadow. Between the two is the page (`page-bg`, or white on a screen with filled boxes).
 
 ## 2. The pieces
 
 | Piece | File | What it does |
 |---|---|---|
-| `TopBar` | `components/header/top-bar.tsx` | White bar. `safeTop` pads under the status bar and notch (only the first bar on a screen). `edge` draws the hairline (`border-clr`) and the soft shadow (`bar-shadow` at 6 %). |
-| `AppHeader` | `components/header/app-header.tsx` | The tab screens' bar: business switcher at the start; premium crown, notifications and More at the end. |
-| `HeaderIconButton` | `components/header/header-icon-button.tsx` | 36 px button in the filled box look (`page-bg`, `border-clr`), a brand icon, no shadow. |
-| `BusinessSwitcher` | `features/business/components/business-switcher.tsx` | Pill in the filled box look. |
+| `TopBar` | `components/header/top-bar.tsx` | White bar. `safeTop` pads under the status bar and notch (only the first bar on a screen). `edge` draws the hairline (`border-clr`), with no shadow. |
+| `AppHeader` | `components/header/app-header.tsx` | The tab screens' bar: one light capsule enclosing the business switcher, premium crown, notifications and More actions. |
+| `HeaderIconButton` | `components/header/header-icon-button.tsx` | Brand icon action with a comfortable hit area inside the shared capsule; no individual tile or shadow. |
+| `BusinessSwitcher` | `features/business/components/business-switcher.tsx` | Unboxed switcher inside the shared capsule, using the PRIMARY-FILLED-3D cash icon. |
 | `StackHeader` | `components/ui/stack-header.tsx` | The title row of a stack inside a tab (Khata). It continues the app header as one white block and draws the block's only edge. |
-| `AppTabBar` | `components/tab-bar/app-tab-bar.tsx` | The bottom of the frame. Its top edge shadow uses the same `bar-shadow` token. |
+| `AppTabBar` | `components/tab-bar/app-tab-bar.tsx` | The bottom of the frame. Its top edge has a very subtle `bar-shadow` to keep the fixed bar visible behind the AI orb. |
 
 ## 3. One top block, one edge
 
