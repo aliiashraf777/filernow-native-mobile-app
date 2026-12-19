@@ -28,7 +28,7 @@
 | 20 | Only one number per phone can have biometric login (one stored biometric phone) | `storage/secure-session.ts` | P4e | Auth sessions |
 | 21 | Expo Go never flips to right to left (`needsDirectionChange` is false there, by design: Expo Go can't restart the app). Not an app bug; Urdu layout must be checked on a development build | `i18n/direction.ts` | P4e | Testing session: set up a development build (Android and iOS) |
 | 22 | Unused assets stay until one cleanup pass: the More images P4e no longer shows, the old social logos, the More header image, and any others found then | `assets/images/` | P4e | Before the client APK |
-| 23 | Socials use plain lucide icons with names (lucide has no brand logos); brand style social icons to come | `more/data/social-links.ts` | P4e | Icons thread |
+| ~~23~~ | ~~Socials use plain lucide icons with names (lucide has no brand logos); brand style social icons to come~~ | `more/data/social-links.ts` | P4e | Closed 19 Dec: Follow us shows each platform's mark in our theme (brand icons, social set) |
 | 24 | No `eas.json`, no Android `versionCode`: EAS isn't set up | `app.json` | P4e | Release session, after P9 |
 | ~~25~~ | ~~App lock check steps missed the 30 s rule (it locks after 30 s in the background or on a cold start)~~ | `use-lock-on-background.ts` | P4e | Closed: the steps now say it |
 | 26 | Never tested on iOS (only Android: Expo Go on an emulator and phones) | the whole app | P4e | Testing session, before the client APK |

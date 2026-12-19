@@ -1,16 +1,16 @@
 // nativeApp\src\features\more\data\social-links.ts
 
-import { MessageCircle, Play, Users, type LucideIcon } from "lucide-react-native";
+import type { ImageSourcePropType } from "react-native";
 
 /**
- * `glyph` is a plain lucide icon with the name beside it. Lucide has no brand logos (Facebook, YouTube),
- * so brand style social icons come later from the icons thread (later list). The old logo images stay in assets.
+ * `icon` is the platform's own mark redrawn in our theme (brand icons, PRIMARY-FILLED-3D, social set).
+ * Other styles sit in assets/images/brand-icons/<style>/social/. The old logo images stay in assets.
  */
-export type SocialLink = { id: string; label: string; glyph: LucideIcon; url?: string };
+export type SocialLink = { id: string; label: string; icon: ImageSourcePropType; url?: string };
 
 // TODO: add the real page URLs; without one, tapping shows "coming soon".
 export const SOCIAL_LINKS: SocialLink[] = [
-    { id: "whatsapp", label: "WhatsApp", glyph: MessageCircle },
-    { id: "facebook", label: "Facebook", glyph: Users },
-    { id: "youtube", label: "YouTube", glyph: Play },
+    { id: "whatsapp", label: "WhatsApp", icon: require("@/assets/images/brand-icons/primary-filled-3d/social/whatsapp.png") },
+    { id: "facebook", label: "Facebook", icon: require("@/assets/images/brand-icons/primary-filled-3d/social/facebook.png") },
+    { id: "youtube", label: "YouTube", icon: require("@/assets/images/brand-icons/primary-filled-3d/social/youtube.png") },
 ];
