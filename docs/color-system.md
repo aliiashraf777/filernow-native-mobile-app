@@ -8,7 +8,7 @@
 
 Filernow is **red, white and black, with a touch of gold**. The model is the way Easypaisa keeps to green and white and adds only a little gold. Gold never becomes a second main colour.
 
-1. **White and the page background** carry most of each screen. Blocks are white on `page-bg`.
+1. **White and the page background** carry most of each screen. Plain blocks are white with a `border-clr` border; filled boxes are `page-bg` with a white icon tile (section 7).
 2. **Black** (`text-dark`) carries text and neutral icons.
 3. **Filernow red** (`primary`) marks the brand and the main action: one main button, icon accents, the active tab.
 4. **Gold** (`tertiary`) is rare. It is for premium (the crown, premium cards) and small "Soon" highlights. If a screen shows gold in more than two or three places, it is overused.
@@ -71,3 +71,15 @@ The last four rows are below 4.5:1, so they must not carry small text alone. Whe
 2. One colour, one meaning. A new need gets a new token, never a borrowed one.
 3. Check contrast with the formula above before adding a token, and add its row to section 4.
 4. Icons are generated from these tokens (`docs/brand-icons.md`, icons thread). When dark mode comes (TECH-DEBT 19), every token needs a dark value and the PNG icons need a second render, or a move to SVG components with token props.
+
+## 7. Filled boxes (the standard, P4f)
+
+A filled box is a block that should feel premium or "on": a shortcut tile, an open folding block, the account card. It uses the look of the sign out sheet blocks (Back up first, Keep, Erase):
+
+1. Block: `bg-page-bg` with `border border-border-clr`, radius `rounded-brand-12` or `rounded-brand-16`.
+2. Icon tile or avatar inside: `bg-white`.
+3. No red fill. Red stays on the icon, the initials or the one main action.
+
+A plain block is the mirror image: `bg-white` with `border-border-clr` and a `page-bg` icon tile. `SectionBlock` gives both: `tone="sheet"` and `highlighted` are filled, `tone="screen"` is plain. A screen that shows filled boxes uses a white page (`bg-white`), because a `page-bg` box on a `page-bg` page shows only its border. The More screen is the first one.
+
+Where it is used now: `MoreTile`, `AccountCard`, `SectionBlock` (sheet tone and `highlighted`), the sign out sheet.

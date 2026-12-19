@@ -22,7 +22,7 @@ type Props = {
     tone?: "sheet" | "screen";
     /** Makes the header a button, e.g. to fold the block open or closed. */
     onPress?: () => void;
-    /** Open or active state: a red tinted block with a white icon tile (More: Settings open). */
+    /** Open or active state on a screen: the filled box look (grey block, white icon tile), e.g. More: Settings open. */
     highlighted?: boolean;
     className?: string;
     children?: ReactNode;
@@ -45,10 +45,12 @@ export function SectionBlock({
     children,
 }: Props) {
     const screen = tone === "screen";
-    const blockBg = highlighted ? "border-primary/15 bg-primary-tint" : screen ? "border-border-clr bg-white" : "border-border-clr bg-page-bg";
-    const tileBg = highlighted || !screen ? "bg-white" : "bg-page-bg";
+    // Filled box standard (docs/color-system.md): a page-bg block with a white icon tile, as on the sign out sheet.
+    const filled = highlighted || !screen;
+    const blockBg = filled ? "bg-page-bg" : "bg-white";
+    const tileBg = filled ? "bg-white" : "bg-page-bg";
     return (
-        <View className={cn("rounded-brand-12 border p-3", blockBg, className)}>
+        <View className={cn("rounded-brand-12 border border-border-clr p-3", blockBg, className)}>
             <Pressable
                 disabled={!onPress}
                 onPress={onPress}

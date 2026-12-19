@@ -61,7 +61,7 @@ export default function MoreScreen() {
     };
 
     return (
-        <View className="flex-1 bg-page-bg">
+        <View className="flex-1 bg-white">
             <StatusBar style="dark" />
             {/* Header: a white bar over the page background, like the Khata screens */}
             <View className="border-b border-border-clr bg-white" style={{ paddingTop: insets.top }}>
@@ -92,7 +92,7 @@ export default function MoreScreen() {
                         <MoreTile icon="calculator" label={t("calculator")} soon onPress={() => soon(t("calculator"))} />
                     </View>
 
-                    {/* Settings: folds; open, the block turns red tinted with a white icon tile */}
+                    {/* Settings: folds; open, it takes the filled box look (grey block, white icon tile) */}
                     <SectionBlock
                         tone="screen"
                         icon={Settings}

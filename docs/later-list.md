@@ -35,3 +35,5 @@
 | 27 | Small text below 4.5:1: `text-secondary-muter` (2.5:1) carries some small text (for example the More version line); the Khata "in" amounts in `success` (3.3:1) are 14 px bold | `docs/color-system.md` section 4 | P4e | A contrast pass with the next UI polish guide |
 | 28 | Dark mode: the brand icons are PNGs from the light tokens, so they need a dark render or SVG components with token props | TECH-DEBT 19 | P4e | With dark mode |
 | ~~29~~ | ~~`tsc` failed with TS2882 on `global.css` wherever `expo start` had not generated `expo-env.d.ts` (fresh clones, CI, worktrees)~~ | `nativewind-env.d.ts` | P4f | Closed in P4f (`docs/typecheck-setup.md`) |
+| 31 | `MoreRow` icon tiles stay `bg-primary-tint` (the icons thread's tile); they are rows, not filled boxes. Recheck once the 5th icon style lands | `more/components/more-row.tsx` | P4f | Icons thread follow up |
+| 32 | Only the More page is white; other screens with plain white blocks stay on `page-bg`. If a filled box appears on one of them, that screen turns white too | `docs/color-system.md` section 7 | P4f | When it happens |

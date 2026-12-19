@@ -8,7 +8,7 @@ import { type EmIconName, emIcons } from "@/constants/expense-manager-icons";
 
 type Props = { icon: EmIconName; label: string; soon?: boolean; onPress: () => void };
 
-/** A filled shortcut block (Expense Card / Recycle Bin / Calculator): red tint, the brand icon on a white tile. */
+/** A filled shortcut block (Expense Card / Recycle Bin / Calculator): the filled box look, the brand icon on a white tile. */
 export function MoreTile({ icon, label, soon = false, onPress }: Props) {
     const { t } = useTranslation("more");
     return (
@@ -16,7 +16,7 @@ export function MoreTile({ icon, label, soon = false, onPress }: Props) {
             onPress={onPress}
             accessibilityRole="button"
             accessibilityLabel={label}
-            className="min-h-[112px] flex-1 items-center justify-center gap-2 rounded-brand-16 border border-primary/15 bg-primary-tint px-2 py-3 active:opacity-80">
+            className="min-h-[112px] flex-1 items-center justify-center gap-2 rounded-brand-16 border border-border-clr bg-page-bg px-2 py-3 active:opacity-80">
             <View className="h-12 w-12 items-center justify-center rounded-brand-12 bg-white">
                 <Image source={emIcons[icon]} contentFit="contain" style={{ width: 30, height: 30 }} />
             </View>
