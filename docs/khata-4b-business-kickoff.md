@@ -551,6 +551,7 @@ Every icon is drawn once and rendered in four named styles: LINE-2D, PRIMARY-FIL
 2. Type check: `nativewind-env.d.ts` references `expo/types`, so `import "../../global.css"` type checks without the generated `expo-env.d.ts`. New `docs/typecheck-setup.md` explains the cause.
 3. Filled box standard: `MoreTile` and the open Settings block (`SectionBlock highlighted`) drop the red tint for the sign out sheet look (`page-bg` block, `border-clr` border, white icon tile). The More page turns white so the filled boxes show. Written down in `docs/color-system.md` section 7 and AGENTS.md.
 4. Account card: new `more/components/account-card.tsx` replaces the plain account block. Business initials in red on a white circle, the business name in bold, the masked number, the email when one is linked (`account.email`), and the business type chip (`business:types.<type>.label`). No new locale keys; initials reuse `partyInitials`.
+5. The palette image is kept in the repo: `docs/img/color-palette.png`, shown in `docs/color-system.md` section 8.
 
 ---
 
