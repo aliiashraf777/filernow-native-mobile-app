@@ -34,4 +34,4 @@
 | 26 | Never tested on iOS (only Android: Expo Go on an emulator and phones) | the whole app | P4e | Testing session, before the client APK |
 | 27 | Small text below 4.5:1: `text-secondary-muter` (2.5:1) carries some small text (for example the More version line); the Khata "in" amounts in `success` (3.3:1) are 14 px bold | `docs/color-system.md` section 4 | P4e | A contrast pass with the next UI polish guide |
 | 28 | Dark mode: the brand icons are PNGs from the light tokens, so they need a dark render or SVG components with token props | TECH-DEBT 19 | P4e | With dark mode |
-
+| ~~29~~ | ~~`tsc` failed with TS2882 on `global.css` wherever `expo start` had not generated `expo-env.d.ts` (fresh clones, CI, worktrees)~~ | `nativewind-env.d.ts` | P4f | Closed in P4f (`docs/typecheck-setup.md`) |

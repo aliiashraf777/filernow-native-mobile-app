@@ -546,6 +546,10 @@ Every icon is drawn once and rendered in four named styles: LINE-2D, PRIMARY-FIL
 3. `assets/images/expense-manager/backgrounds/more-header.png` is back (P4c had deleted it). Rule from now on: no image is deleted in a feature change; unused assets are cleaned in one pass before the client APK (later list 22). The rule is in AGENTS.md.
 4. Docs: kickoff 11.27 item 2 corrected (two `Alert.alert` remain). Later list items 17 to 28 added (25 closed). TECH-DEBT 19 (dark theme) notes that the PNG icons need a dark render or SVG components with token props.
 
+### 11.33 Roadmap P4f: icons landed, type check fix, filled boxes, account block
+1. The icons PR is landed as two commits (the four styles as assets with `docs/brand-icons.md`, then the wiring). The tree is identical to the PR; only the history is clean.
+2. Type check: `nativewind-env.d.ts` references `expo/types`, so `import "../../global.css"` type checks without the generated `expo-env.d.ts`. New `docs/typecheck-setup.md` explains the cause.
+
 ---
 
 ## 12. Rules added during 4B0 (also in AGENTS.md)
