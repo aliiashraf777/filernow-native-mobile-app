@@ -1,6 +1,7 @@
 // nativeApp\src\features\more\screens\more-screen.tsx
 
 import Constants from "expo-constants";
+import { Image } from "expo-image";
 import { Redirect, router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { ChevronDown, ChevronLeft, LifeBuoy, Settings, Share2, ShieldCheck } from "lucide-react-native";
@@ -154,7 +155,7 @@ export default function MoreScreen() {
                         </MoreCard>
                     </SectionBlock>
 
-                    {/* Socials: plain icons with their names (no logo images) */}
+                    {/* Socials: each platform's mark in our theme, with its name */}
                     <SectionBlock tone="screen" icon={Share2} title={t("followUs")}>
                         <View className="flex-row flex-wrap justify-center gap-2">
                             {SOCIAL_LINKS.map((s) => (
@@ -164,7 +165,7 @@ export default function MoreScreen() {
                                     accessibilityRole="link"
                                     accessibilityLabel={s.label}
                                     className="min-h-10 flex-row items-center gap-2 rounded-full border border-border-clr bg-white px-3 active:bg-page-bg">
-                                    <Icon icon={s.glyph} size={16} color="primary" />
+                                    <Image source={s.icon} contentFit="contain" style={{ width: 20, height: 20 }} />
                                     <Text className="font-jakarta-semibold text-xs text-text-dark">{s.label}</Text>
                                 </Pressable>
                             ))}
