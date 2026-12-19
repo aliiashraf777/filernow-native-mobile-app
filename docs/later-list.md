@@ -42,3 +42,5 @@
 | 34 | The new top bar is not seen on a device yet: check a notched phone, a phone without a notch, and the Android shadow strength (`elevation: 3`) | `components/header/top-bar.tsx` | P4g | Your review |
 | 35 | The old `emIcons.gridMenu` (expense-manager header picture) is now unused by the header; it waits for the cleanup pass | `constants/expense-manager-icons.ts` | P4g | Before the client APK (with 22) |
 | 36 | The More page's back button logic (go Home when there is nothing to go back to) is still written in the screen, not in a shared header | `more/screens/more-screen.tsx` | P4g | More sessions (TECH-DEBT 39 item 2) |
+| 37 | The header crown does nothing: `AppHeader` takes `onPremiumPress`, no screen passes it | `components/header/app-header.tsx`, `app/(tabs)/_layout.tsx` | P4g | Header sessions (`plan/header-history.md`): a Premium screen or a coming soon modal |
+| 38 | `components/header/brand-logo.tsx` was never used | `components/header/brand-logo.tsx` | P4g | Cleanup pass, with 22 |
