@@ -53,6 +53,7 @@ Docs: https://docs.expo.dev/eas/index.md
 - Text: no hardcoded user-facing strings. Add the key to `en` first, then `ur` and `ur-Latn` with identical key order. Run `npm run check:i18n`.
 - Khata data: read only via `useBusinessData()`. Domain types only in `features/khata/types/` (`types.ts` for Khata, Udhaar and Party; `business.ts` for Business Khata). Never redeclare them in a feature folder. HTTP only via `apiRequest`; server→app mapping in `khata/lib/server-mapping.ts`. Udhaar sign/cash rules only in `khata/lib/debt.ts`. If a persisted store shape changes, bump `version` + `migrate`.
 - Settlements (a payment that also pays udhaar, P5): it settles at most what is owed in its direction (`settlementCap` in `khata/lib/debt.ts`); the rest stays income or expense. A settlement never flips a balance. Income/expense totals (stats, charts, export totals) use `ownAmounts`; cash and card balances keep the full payment. The UI disables the toggle when nothing is owed. Cashbook and bill payments in 4B follow the same rule.
+- App frame: every screen's top starts with `TopBar` (white, one hairline and soft shadow, safe area inside). Two stacked bars show one edge: the upper passes `edge={false}`. Header buttons are `HeaderIconButton` with a brand icon, no shadow (`docs/app-frame.md`).
 - Lists paginate (10/page, `PaginationBar`). Sheets use `BottomSheet`; chained modals use the existing `afterClose` / 350ms pattern.
 - Deletes: prefer `ConfirmModal` over `Alert.alert` in new code.
 - Backend is a separate repo: don't change endpoint shapes without agreement.

@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { TopBar } from "@/components/header/top-bar";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { Icon } from "@/components/ui/icon";
 import { SectionBlock } from "@/components/ui/section-block";
@@ -65,8 +66,8 @@ export default function MoreScreen() {
     return (
         <View className="flex-1 bg-white">
             <StatusBar style="dark" />
-            {/* Header: a white bar over the page background, like the Khata screens */}
-            <View className="border-b border-border-clr bg-white" style={{ paddingTop: insets.top }}>
+            {/* Header: the app frame's top bar, the same edge as the tab screens */}
+            <TopBar>
                 <View className="h-14 flex-row items-center px-4">
                     <Pressable
                         onPress={() => (router.canGoBack() ? router.back() : router.replace("/home"))}
@@ -76,11 +77,11 @@ export default function MoreScreen() {
                         className="h-10 w-10 items-start justify-center active:opacity-60">
                         <ChevronLeft size={22} color={colors["text-dark"]} strokeWidth={2.4} style={flipInRTL} />
                     </Pressable>
-                    <Text accessibilityRole="header" className="font-jakarta-bold text-base text-text-dark">
+                    <Text accessibilityRole="header" className="font-jakarta-bold text-heading-h5 text-text-dark">
                         {t("title")}
                     </Text>
                 </View>
-            </View>
+            </TopBar>
 
             <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }} showsVerticalScrollIndicator={false}>
                 <View className="gap-3 px-4 pt-4">

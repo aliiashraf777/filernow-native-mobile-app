@@ -7,6 +7,10 @@ export const emIcons = {
     // header
     gridMenu: require("@/assets/images/expense-manager/header/grid-menu.png"),
     wallet: require("@/assets/images/expense-manager/header/wallet.png"),
+    // app header buttons (P4g): the crown is the one gold mark (TERTIARY-FULL-FILLED-3D), the rest PRIMARY-FILLED-3D
+    headerCrown: require("@/assets/images/brand-icons/tertiary-full-filled-3d/home/crown.png"),
+    headerBell: require("@/assets/images/brand-icons/primary-filled-3d/home/bell.png"),
+    headerMore: require("@/assets/images/brand-icons/primary-filled-3d/home/grid-menu.png"),
     // home
     budget: require("@/assets/images/expense-manager/home/budget.png"),
     categories: require("@/assets/images/expense-manager/home/categories.png"),

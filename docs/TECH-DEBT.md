@@ -54,7 +54,7 @@
 ## Details
 
 ### 1. Hardcoded text → i18n
-`chart-card`, `trend-chart`, `category-breakdown`, `cards-balance-chart`, `KHATA_LABELS` (khata/types), `export-transactions-data` headers, `date-time-field` placeholder, `stack-header` label.
+`chart-card`, `trend-chart`, `category-breakdown`, `cards-balance-chart`, `KHATA_LABELS` (khata/types), `export-transactions-data` headers, `date-time-field` placeholder. (`stack-header` label done in P4g: `common:actions.back`.)
 Done in P3: `cards-manager`, `card-form-sheet`, `transfer-sheet`, `atm-card` (keys under `khata.daily.cards`). P3b: `Rs` is a currency symbol, not a word, so it is one constant, `CURRENCY` in `khata/lib/debt.ts`, used by `pkr`, the 5 amount inputs and `PKR_HIDDEN` (hidden balances); not a locale key.
 
 ### 2. Raw hex colours → tokens
@@ -208,8 +208,8 @@ Each is small and none is dropped. They live in one list, `docs/later-list.md` (
 ### 39. More screen: what is left for its own sessions (open)
 P4c moved the More screen onto the Khata background. Left for the dedicated More screen sessions, after Khata:
 1. ~~`MoreRow` raw hex tints, pressed colour, grey chevron and inline sizes~~ (P4e: token tiles).
-2. The header is written in the screen. The Khata stack's `StackHeader` doesn't fit directly: More is outside that stack and falls back to Home when there is nothing to go back to.
+2. The header is written in the screen. The Khata stack's `StackHeader` doesn't fit directly: More is outside that stack and falls back to Home when there is nothing to go back to. P4g: it now sits in the shared `TopBar` (same edge as the tab screens, `docs/app-frame.md`); only its back button logic stays in the screen.
 3. Expense Card, Recycle Bin, Calculator, Help, About and Delete account are "coming soon" (`openService`). Delete business waits on the API (17).
 4. No in-app "how it works" guide for the More screen yet.
-5. 🆕 Brand icons applied (PRIMARY-FILLED-3D) on More and Home; all four styles are in `assets/images/brand-icons/` (`docs/brand-icons.md`). Left: the replaced pictures wait for the one cleanup pass (later list 22), the header crown, bell and apps are still lucide, and dark mode needs a dark render (later list 28).
+5. 🆕 Brand icons applied (PRIMARY-FILLED-3D) on More and Home; all four styles are in `assets/images/brand-icons/` (`docs/brand-icons.md`). Left: the replaced pictures wait for the one cleanup pass (later list 22), ~~the header crown, bell and apps are still lucide~~ (P4g: brand icons), and dark mode needs a dark render (later list 28).
 6. P4f: the filled box standard (tiles and open Settings in the sign out sheet look, white page) and the account card are in. Left: the account card is not pressable (no profile screen yet), and `partyInitials` is borrowed from the party feature (later list 30).

@@ -14,7 +14,7 @@
 | 6 | Home has its own `cardShadow` and a commented out `// style={cardShadow}` | `features/home/components/section-card.tsx`, `khata-shortcuts.tsx` | P4c | Home sessions (TD 34) |
 | 7 | `BottomSheet` raw colours: handle `#E4DEDF`, close tile `#F3F1F0`, X `#3A3A3A`, subtitle `#8A8285` | `components/ui/bottom-sheet.tsx` | P4c | Next UI polish guide |
 | 8 | `SheetSectionLabel` raw `#9A9496` and physical `ml-1` | `components/ui/sheet-section-label.tsx` | P4c | Next UI polish guide |
-| 9 | `StackHeader` back button label hardcoded "Back" (not translated) | `components/ui/stack-header.tsx` | P4c | Next UI polish guide |
+| ~~9~~ | ~~`StackHeader` back button label hardcoded "Back" (not translated)~~ | `components/ui/stack-header.tsx` | P4c | Closed in P4g (`common:actions.back`) |
 | 10 | `ChoiceRow` draws lucide icons directly with a raw `"white"` check, not `<Icon>` | `components/ui/choice-row.tsx` | P4c | Next UI polish guide |
 | 11 | `PagedList` footer's `-mt-px` assumes every row has a 1 px bottom border | `khata/components/paged-list.tsx` | P4c | Keep; recheck if a new row type is added |
 | ~~12~~ | ~~Sign out header block scrolls with the body (X can scroll away)~~ | `sign-out-sheet.tsx` | P4c | Closed by LO16 (P4d) |
@@ -38,3 +38,7 @@
 | 30 | `partyInitials` lives in the party feature but the More account card uses it too; move it to `src/lib` if a third user appears | `party/lib/party.ts` | P4f | Next UI polish guide |
 | 31 | `MoreRow` icon tiles stay `bg-primary-tint` (the icons thread's tile); they are rows, not filled boxes. Recheck once the 5th icon style lands | `more/components/more-row.tsx` | P4f | Icons thread follow up |
 | 32 | Only the More page is white; other screens with plain white blocks stay on `page-bg`. If a filled box appears on one of them, that screen turns white too | `docs/color-system.md` section 7 | P4f | When it happens |
+| 33 | The tab bar still has raw hex for its active and inactive label colours and its hairline (`ACTIVE`, `INACTIVE`, `BAR_LINE`); only its shadow moved to the `bar-shadow` token | `components/tab-bar/app-tab-bar.tsx` | P4g | Next UI polish guide |
+| 34 | The new top bar is not seen on a device yet: check a notched phone, a phone without a notch, and the Android shadow strength (`elevation: 3`) | `components/header/top-bar.tsx` | P4g | Your review |
+| 35 | The old `emIcons.gridMenu` (expense-manager header picture) is now unused by the header; it waits for the cleanup pass | `constants/expense-manager-icons.ts` | P4g | Before the client APK (with 22) |
+| 36 | The More page's back button logic (go Home when there is nothing to go back to) is still written in the screen, not in a shared header | `more/screens/more-screen.tsx` | P4g | More sessions (TECH-DEBT 39 item 2) |

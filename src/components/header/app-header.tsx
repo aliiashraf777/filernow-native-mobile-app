@@ -1,69 +1,52 @@
 // nativeApp\src\components\header\app-header.tsx
 
 import { router } from "expo-router";
-import { Bell, Crown, LayoutGrid } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { emIcons } from "@/constants/expense-manager-icons";
 import { BusinessSwitcher } from "@/features/business/components/business-switcher";
 import { NotificationsSheet } from "@/features/notifications/components/notifications-sheet";
 import { useUnreadCount } from "@/features/notifications/store/notifications-store";
-import { colors } from "@/theme/tokens";
 
 import { HeaderIconButton } from "./header-icon-button";
+import { TopBar } from "./top-bar";
 
 type Props = {
     onPremiumPress?: () => void;
+    /** False when the tab shows its own stack header below, so both read as one top block with one edge. */
+    edge?: boolean;
 };
 
 /** Top bar shared by the tab screens: active business switcher, premium, notifications sheet, "More" page. */
-export function AppHeader({ onPremiumPress }: Props) {
-    const insets = useSafeAreaInsets();
+export function AppHeader({ onPremiumPress, edge = true }: Props) {
     const { t } = useTranslation();
     const unread = useUnreadCount();
     const [notificationsOpen, setNotificationsOpen] = useState(false);
 
     return (
-        <View className="border-b border-border-clr bg-page-bg" style={{ paddingTop: insets.top }}>
-            <View className="h-14 flex-row items-center px-brand">
-                {/* Left: active business */}
-                <View className="flex-1 items-start">
+        <TopBar edge={edge}>
+            <View className="h-14 flex-row items-center gap-3 px-brand">
+                {/* Start: active business */}
+                <View className="min-w-0 flex-1 items-start">
                     <BusinessSwitcher />
                 </View>
 
-                {/* Center: wordmark */}
-                {/* <Text
-                    accessibilityRole="header"
-                    className="font-wordmark text-text-dark"
-                    style={{ fontSize: 26, lineHeight: 32, letterSpacing: -0.5 }}>
-                    Filernow
-                </Text> */}
-
-                {/* Right: premium / notifications / apps */}
-                <View className="flex-1 flex-row items-center justify-end gap-1">
+                {/* End: premium (the one gold mark) / notifications / More */}
+                <View className="flex-row items-center gap-2">
+                    <HeaderIconButton image={emIcons.headerCrown} label={t("header.premium")} onPress={onPremiumPress} />
                     <HeaderIconButton
-                        icon={Crown}
-                        label={t("header.premium")}
-                        color={colors.tertiary}
-                        filled
-                        size={34}
-                        onPress={onPremiumPress}
-                    />
-                    <HeaderIconButton
-                        icon={Bell}
+                        image={emIcons.headerBell}
                         label={unread > 0 ? t("header.notificationsUnread", { count: unread }) : t("header.notifications")}
-                        filled
-                        size={34}
                         badge={unread > 0}
                         onPress={() => setNotificationsOpen(true)}
                     />
-                    <HeaderIconButton icon={LayoutGrid} label={t("header.more")} filled size={34} onPress={() => router.push("/more")} />
+                    <HeaderIconButton image={emIcons.headerMore} label={t("header.more")} onPress={() => router.push("/more")} />
                 </View>
             </View>
 
             <NotificationsSheet visible={notificationsOpen} onClose={() => setNotificationsOpen(false)} />
-        </View>
+        </TopBar>
     );
 }

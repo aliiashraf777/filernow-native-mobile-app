@@ -54,6 +54,7 @@ const colors = {
     "chip-red-bg": "#FEE2E2",
     "chip-red": "#DC2626",
 
+    "bar-shadow": "#3A1B22", // soft dark edge shadow of the app frame: tab bar top edge, top bar bottom edge
     "shadow-soft": "rgba(100, 22, 60, 0.22)", // soft plum drop shadow for 3D text (needs a raw value: RN textShadow can't use classes)
     "primary-glow": "#F2384F", // top highlight of the metallic red text
 };

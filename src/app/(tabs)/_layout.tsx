@@ -17,9 +17,9 @@ export default function TabsLayout() {
 
     return (
         <>
-            {/* Dark icons on the light header (auth screens switch it to light). */}
-            <StatusBar style="light" />
-            <Tabs tabBar={(props) => <AppTabBar {...props} />} screenOptions={{ header: () => <AppHeader /> }}>
+            {/* Dark status bar icons on the white header ("light" drew white icons on white, P4g). */}
+            <StatusBar style="dark" />
+            <Tabs tabBar={(props) => <AppTabBar {...props} />} screenOptions={{ header: ({ route }) => <AppHeader edge={!TAB_DEFS.find((d) => d.name === route.name)?.stackHeader} /> }}>
                 {TAB_DEFS.map(({ name, labelKey }) => (
                     <Tabs.Screen key={name} name={name} options={{ title: t(`tabs.${labelKey}`) }} />
                 ))}

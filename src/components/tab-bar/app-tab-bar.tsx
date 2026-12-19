@@ -22,12 +22,14 @@ type TabDef = {
     iconInactive?: EmIconName;
     /** The raised round button in the middle. */
     center?: boolean;
+    /** The tab shows its own stack header under the app header; the app header then drops its edge (one top block). */
+    stackHeader?: boolean;
 };
 
 // Order = order in the bar. Routes not listed here (e.g. settings) are not shown.
 export const TAB_DEFS: TabDef[] = [
     { name: "home", labelKey: "home", icon: "navHome", iconInactive: "navHomeInactive" },
-    { name: "khata", labelKey: "khata", icon: "navKhata", iconInactive: "navKhataInactive" },
+    { name: "khata", labelKey: "khata", icon: "navKhata", iconInactive: "navKhataInactive", stackHeader: true },
     { name: "ask-ai", labelKey: "askAi", icon: "navAiCircle", center: true },
     { name: "my-advocate", labelKey: "myAdvocate", icon: "navMyAdvocate", iconInactive: "navMyAdvocateInactive" },
     { name: "tax-advisor", labelKey: "taxAdvisor", icon: "navTaxAdvisor", iconInactive: "navTaxAdvisorInactive" },
@@ -89,8 +91,8 @@ export function AppTabBar({ state, descriptors, navigation, insets }: BottomTabB
                 <Rect x={0} y={0} width={width} height={svgH} fill={colors["page-bg"]} />
                 <G transform={`translate(0 ${SHADOW})`}>
                     {/* shadow strokes: the white fill drawn next hides their lower half */}
-                    <Path d={edge} stroke="#3A1B22" strokeOpacity={0.025} strokeWidth={12} fill="none" />
-                    <Path d={edge} stroke="#3A1B22" strokeOpacity={0.035} strokeWidth={6} fill="none" />
+                    <Path d={edge} stroke={colors["bar-shadow"]} strokeOpacity={0.025} strokeWidth={12} fill="none" />
+                    <Path d={edge} stroke={colors["bar-shadow"]} strokeOpacity={0.035} strokeWidth={6} fill="none" />
                     <Path d={`${edge} L${width} ${notchH} L0 ${notchH} Z`} fill="#fff" />
                     <Path d={edge} stroke={BAR_LINE} strokeWidth={1} fill="none" />
                 </G>

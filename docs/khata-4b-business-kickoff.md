@@ -558,6 +558,13 @@ Every icon is drawn once and rendered in four named styles: LINE-2D, PRIMARY-FIL
 ### 11.34 🆕 Icons: fifth style and the social set
 TERTIARY-FULL-FILLED-3D (gold body, red key part) added for More and Home, for premium hero spots only. The social set (WhatsApp, Facebook, YouTube) is drawn in all five styles in `assets/images/brand-icons/<style>/social/`. Follow us shows the PRIMARY-FILLED-3D marks with their names (`more/data/social-links.ts`, `more-screen.tsx`); later list 23 closed. Rules: `docs/brand-icons.md`.
 
+### 11.35 Roadmap P4g: the app frame top bar
+1. New `TopBar` (`components/header/top-bar.tsx`): a white bar with the safe area inside, one `border-clr` hairline and a soft `bar-shadow` edge, the mirror of the tab bar. `AppHeader`, `StackHeader` and the More page header use it.
+2. One top block, one edge: Khata sets `stackHeader: true` in `TAB_DEFS`, so the app header drops its edge and the stack title row draws the only one. Before, the app header and the stack header each drew a divider.
+3. Header buttons: filled box look (`page-bg`, `border-clr`), no red shadow, brand icons (gold crown TERTIARY-FULL-FILLED-3D; bell and More PRIMARY-FILLED-3D). The business switcher pill moved from raw hex to the same tokens.
+4. Status bar icons on the tab screens are dark again (`style="light"` drew white icons on the white bar).
+5. `StackHeader` back label is translated (later list 9 closed). New token `bar-shadow`; new doc `docs/app-frame.md`; AGENTS.md has the frame rule.
+
 ## 12. Rules added during 4B0 (also in AGENTS.md)
 
 1. Settlements: a payment settles at most what is owed in its direction (`settlementCap`); the rest stays income or expense; a settlement never flips a balance. Income/expense totals use `ownAmounts`; cash and card balances keep the full payment. The UI disables the toggle when nothing is owed. Cashbook and bill payments follow the same rule.

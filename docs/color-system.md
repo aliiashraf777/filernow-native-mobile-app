@@ -82,7 +82,7 @@ A filled box is a block that should feel premium or "on": a shortcut tile, an op
 
 A plain block is the mirror image: `bg-white` with `border-border-clr` and a `page-bg` icon tile. `SectionBlock` gives both: `tone="sheet"` and `highlighted` are filled, `tone="screen"` is plain. A screen that shows filled boxes uses a white page (`bg-white`), because a `page-bg` box on a `page-bg` page shows only its border. The More screen is the first one.
 
-Where it is used now: `MoreTile`, `AccountCard`, `SectionBlock` (sheet tone and `highlighted`), the sign out sheet.
+Where it is used now: `MoreTile`, `AccountCard`, `SectionBlock` (sheet tone and `highlighted`), the sign out sheet, and (P4g) the header buttons and the business switcher pill. The white top bar and the tab bar share the `bar-shadow` edge (`docs/app-frame.md`).
 
 ## 8. The palette image
 
