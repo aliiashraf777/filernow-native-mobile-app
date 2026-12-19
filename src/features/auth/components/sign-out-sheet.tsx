@@ -16,6 +16,7 @@ import { EMPTY_LOCAL, useKhataStore } from "@/features/khata/store/khata-store";
 import { purgeBusinessData } from "@/lib/business-data";
 import { cn } from "@/lib/cn";
 import { afterSheetClose } from "@/lib/sheet-swap";
+import { toast } from "@/lib/toast";
 import { clearPinVerifier } from "@/storage/secure-session";
 
 import { useLogout } from "../hooks/use-logout";
@@ -70,6 +71,8 @@ export function SignOutSheet({ visible, onClose }: { visible: boolean; onClose: 
             if (enrolledPhone === phone) await disableBiometric();
         }
         logout();
+        // LO15: show the result on the Welcome screen once the modal and the More page are gone
+        afterSheetClose(() => toast.success(t("erased")));
     };
 
     const keep = choice === "keep";

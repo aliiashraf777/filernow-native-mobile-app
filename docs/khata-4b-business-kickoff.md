@@ -567,6 +567,7 @@ TERTIARY-FULL-FILLED-3D (gold body, red key part) added for More and Home, for p
 
 ### 11.36 Logout LO14 and LO15: erase says the account stays
 1. LO14: the Erase hint and the erase confirm message say the account stays, signing in again asks for the PIN, and what was synced comes back; records only on this phone are gone without a backup. Keys `auth:logout.eraseHint` and `eraseMessage`, 3 languages, same key order. Before, "it asks for my PIN again" looked like the erase had failed.
+2. LO15: after Erase and sign out, a success toast on the Welcome screen says "This phone's records were erased. Your account stays." (`auth:logout.erased`, root `Toaster`, shown after `afterSheetClose` so the modal and the More page are gone first). Keep shows no toast.
 
 ## 12. Rules added during 4B0 (also in AGENTS.md)
 
