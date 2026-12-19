@@ -3,7 +3,7 @@
 import Constants from "expo-constants";
 import { Redirect, router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { ChevronDown, ChevronLeft, LifeBuoy, Settings, Share2, ShieldCheck, UserRound } from "lucide-react-native";
+import { ChevronDown, ChevronLeft, LifeBuoy, Settings, Share2, ShieldCheck } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, Pressable, ScrollView, Text, View } from "react-native";
@@ -14,12 +14,12 @@ import { Icon } from "@/components/ui/icon";
 import { SectionBlock } from "@/components/ui/section-block";
 import { ToggleSwitch } from "@/components/ui/toggle-switch";
 import { SignOutSheet } from "@/features/auth/components/sign-out-sheet";
-import { maskPhone } from "@/features/auth/lib/phone";
 import { useAuthStore, useIsSignedIn } from "@/features/auth/store/auth-store";
 import { currencyOf } from "@/features/business/data/business-options";
 import { useActiveBusiness } from "@/features/business/store/business-store";
 import { useOpenService } from "@/features/home/hooks/use-open-service";
 import { LanguageSheet } from "@/features/language/components/language-sheet";
+import { AccountCard } from "@/features/more/components/account-card";
 import { AppLockSheet } from "@/features/more/components/app-lock-sheet";
 import { CurrencySheet } from "@/features/more/components/currency-sheet";
 import { MoreCard, MoreDivider } from "@/features/more/components/more-card";
@@ -44,6 +44,7 @@ export default function MoreScreen() {
     const setQuickNotification = useAppStore((s) => s.setQuickNotification);
     const business = useActiveBusiness();
     const phone = useAuthStore((s) => s.phone);
+    const account = useAuthStore((s) => s.account);
     const language = useAppStore((s) => s.language);
     const appLock = useAppStore((s) => s.appLock);
 
@@ -82,8 +83,8 @@ export default function MoreScreen() {
 
             <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }} showsVerticalScrollIndicator={false}>
                 <View className="gap-3 px-4 pt-4">
-                    {/* Account at a glance: the active business and the signed in number */}
-                    <SectionBlock tone="screen" icon={UserRound} title={business.name} description={phone ? maskPhone(phone) : undefined} />
+                    {/* Account at a glance: initials, business name, masked number, email when linked, business type */}
+                    <AccountCard name={business.name} type={business.type} phone={phone} email={account?.email} />
 
                     {/* Shortcuts */}
                     <View className="flex-row gap-3">

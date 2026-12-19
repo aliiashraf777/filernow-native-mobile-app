@@ -212,3 +212,4 @@ P4c moved the More screen onto the Khata background. Left for the dedicated More
 3. Expense Card, Recycle Bin, Calculator, Help, About and Delete account are "coming soon" (`openService`). Delete business waits on the API (17).
 4. No in-app "how it works" guide for the More screen yet.
 5. 🆕 Brand icons applied (PRIMARY-FILLED-3D) on More and Home; all four styles are in `assets/images/brand-icons/` (`docs/brand-icons.md`). Left: the replaced pictures wait for the one cleanup pass (later list 22), brand style social icons (later list 23), the header crown, bell and apps are still lucide, and dark mode needs a dark render (later list 28).
+6. P4f: the filled box standard (tiles and open Settings in the sign out sheet look, white page) and the account card are in. Left: the account card is not pressable (no profile screen yet), and `partyInitials` is borrowed from the party feature (later list 30).
